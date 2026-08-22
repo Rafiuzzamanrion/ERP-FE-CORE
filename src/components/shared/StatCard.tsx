@@ -118,8 +118,8 @@ export const StatCard = memo(function StatCard({
             </div>
           </div>
 
-          {sparklineData && sparklineData.length > 0 && (
-            <div className="mt-4 h-10 w-full">
+          <div className="mt-4 h-10 w-full flex items-end">
+            {sparklineData && sparklineData.length > 0 ? (
               <Sparkline
                 data={sparklineData}
                 color={config.sparkline}
@@ -127,8 +127,10 @@ export const StatCard = memo(function StatCard({
                 strokeWidth={2}
                 height={40}
               />
-            </div>
-          )}
+            ) : (
+              <div className="h-full w-full" />
+            )}
+          </div>
         </CardContent>
       </Card>
     </motion.div>

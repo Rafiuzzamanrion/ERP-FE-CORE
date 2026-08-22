@@ -204,7 +204,11 @@ export default function DashboardPage() {
           icon={<Package className="h-5 w-5" />}
           accent="teal"
           index={0}
-          sparklineData={stats?.categoryRevenue.map((c) => c.revenue)}
+          sparklineData={
+            stats?.categoryRevenue && stats.categoryRevenue.length > 0
+              ? stats.categoryRevenue.map((c) => c.revenue)
+              : [Number(stats?.totalProducts ?? 0)]
+          }
         />
         <StatCard
           title="Total Sales"
@@ -212,7 +216,7 @@ export default function DashboardPage() {
           icon={<ShoppingCart className="h-5 w-5" />}
           accent="blue"
           index={1}
-          sparklineData={stats?.dailyRevenue.map((d) => d.sales)}
+          sparklineData={stats?.dailyRevenue?.map((d) => d.sales) ?? []}
         />
         <StatCard
           title="Low Stock"
@@ -220,7 +224,11 @@ export default function DashboardPage() {
           icon={<AlertTriangle className="h-5 w-5" />}
           accent="amber"
           index={2}
-          sparklineData={stats?.lowStockProducts.map((p) => p.stockQuantity)}
+          sparklineData={
+            stats?.lowStockProducts && stats.lowStockProducts.length > 0
+              ? stats.lowStockProducts.map((p) => p.stockQuantity)
+              : [0]
+          }
         />
         <StatCard
           title="Total Revenue"
@@ -228,7 +236,7 @@ export default function DashboardPage() {
           icon={<DollarSign className="h-5 w-5" />}
           accent="rose"
           index={3}
-          sparklineData={stats?.dailyRevenue.map((d) => d.revenue)}
+          sparklineData={stats?.dailyRevenue?.map((d) => d.revenue) ?? []}
         />
       </motion.div>
 
