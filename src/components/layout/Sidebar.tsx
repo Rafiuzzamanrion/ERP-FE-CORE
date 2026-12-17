@@ -3,19 +3,7 @@
 import { memo, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  Receipt,
-  Users,
-  Shield,
-  Tag,
-  ChevronLeft,
-  ChevronRight,
-  Menu,
-  X,
-} from "lucide-react";
+import { LayoutDashboard, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { toggleSidebar, setMobileOpen } from "@/store/slices/uiSlice";
 import { cn } from "@/lib/utils";
@@ -45,69 +33,26 @@ const navSections: { title: string; items: NavItem[] }[] = [
       },
     ],
   },
-  {
-    title: "Inventory",
-    items: [
-      {
-        to: "/products",
-        label: "Products",
-        icon: <Package className="h-5 w-5" />,
-      },
-      {
-        to: "/categories",
-        label: "Categories",
-        icon: <Tag className="h-5 w-5" />,
-        roles: ["admin", "manager"],
-      },
-    ],
-  },
-  {
-    title: "Sales",
-    items: [
-      {
-        to: "/sales/new",
-        label: "New Sale",
-        icon: <ShoppingCart className="h-5 w-5" />,
-      },
-      {
-        to: "/sales",
-        label: "Sale History",
-        icon: <Receipt className="h-5 w-5" />,
-      },
-    ],
-  },
-  {
-    title: "Admin",
-    items: [
-      {
-        to: "/users",
-        label: "Users",
-        icon: <Users className="h-5 w-5" />,
-        roles: ["admin"],
-      },
-      {
-        to: "/roles",
-        label: "Roles",
-        icon: <Shield className="h-5 w-5" />,
-        roles: ["admin"],
-      },
-    ],
-  },
+  // TODO(hrm): add the HRM section here.
 ];
 
-export const Sidebar = memo(function Sidebar() {
+interface SidebarProps {
+  /** Nav items that list `roles` show only when this matches one of them. */
+  userRole?: string;
+}
+
+export const Sidebar = memo(function Sidebar({ userRole }: SidebarProps) {
   const dispatch = useAppDispatch();
   const sidebarCollapsed = useAppSelector((state) => state.ui.sidebarCollapsed);
   const mobileOpen = useAppSelector((state) => state.ui.mobileOpen);
-  const user = useAppSelector((state) => state.auth.user);
   const pathname = usePathname();
 
   const isItemVisible = useCallback(
     (item: NavItem) => {
       if (!item.roles) return true;
-      return user ? item.roles.includes(user.role.toLowerCase()) : false;
+      return userRole ? item.roles.includes(userRole.toLowerCase()) : false;
     },
-    [user]
+    [userRole]
   );
 
   const NavLinkContent = ({

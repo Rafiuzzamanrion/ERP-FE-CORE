@@ -36,13 +36,13 @@ export const Pagination = memo(function Pagination({
   const visiblePages = getVisiblePages();
 
   return (
-    <div className="flex items-center justify-between px-1">
+    <div className="flex flex-wrap items-center justify-between gap-3 px-1">
       <p className="text-sm text-muted-foreground">
         {total !== undefined
           ? `Showing ${(page - 1) * 10 + 1}-${Math.min(page * 10, total)} of ${total} entries`
           : `Page ${page} of ${totalPages}`}
       </p>
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         <Button
           variant="outline"
           size="icon"

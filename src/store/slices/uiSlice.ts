@@ -7,27 +7,23 @@ interface UiState {
   primaryColor: string | null;
 }
 
-function getInitialTheme(): "light" | "dark" {
-  if (typeof window === "undefined") return "light";
-  return (localStorage.getItem("theme") as "light" | "dark") || "light";
-}
-
-function getInitialPrimaryColor(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem("primaryColor");
-}
-
 const initialState: UiState = {
   sidebarCollapsed: false,
   mobileOpen: false,
-  theme: getInitialTheme(),
-  primaryColor: getInitialPrimaryColor(),
+  theme: "light",
+  primaryColor: null,
 };
 
 const uiSlice = createSlice({
   name: "ui",
   initialState,
   reducers: {
+    // The server cannot read localStorage, so the first render must use the
+    // defaults above. Dispatch this after mount, or hydration fails.
+    restorePreferences: (state) => {
+      state.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
+      state.primaryColor = localStorage.getItem("primaryColor");
+    },
     toggleSidebar: (state) => {
       state.sidebarCollapsed = !state.sidebarCollapsed;
     },
@@ -53,6 +49,11 @@ const uiSlice = createSlice({
   },
 });
 
-export const { toggleSidebar, setMobileOpen, setTheme, setPrimaryColor } =
-  uiSlice.actions;
+export const {
+  restorePreferences,
+  toggleSidebar,
+  setMobileOpen,
+  setTheme,
+  setPrimaryColor,
+} = uiSlice.actions;
 export default uiSlice.reducer;

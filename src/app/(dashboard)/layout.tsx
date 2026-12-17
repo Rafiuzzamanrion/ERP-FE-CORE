@@ -1,6 +1,3 @@
-"use client";
-
-import { ProtectedRoute } from "./_components/ProtectedRoute";
 import AppShell from "@/components/layout/AppShell";
 
 export default function DashboardLayout({
@@ -8,9 +5,5 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <ProtectedRoute>
-      <AppShell>{children}</AppShell>
-    </ProtectedRoute>
-  );
+  return <AppShell>{children}</AppShell>;
 }

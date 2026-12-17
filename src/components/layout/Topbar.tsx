@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useCallback, useMemo, useState, useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   Sun,
@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { useDebounce } from "@/hooks/useDebounce";
-import { logout } from "@/features/auth/api/authSlice";
 import {
   setTheme,
   setPrimaryColor,
@@ -31,54 +30,43 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { ShellUser } from "@/types";
 
 const breadcrumbMap: Record<string, { label: string; to?: string }[]> = {
   "/": [{ label: "Dashboard" }],
-  "/products": [{ label: "Inventory" }, { label: "Products" }],
-  "/products/:id/edit": [
-    { label: "Inventory" },
-    { label: "Products", to: "/products" },
-    { label: "Edit Product" },
-  ],
-  "/categories": [{ label: "Inventory" }, { label: "Categories" }],
-  "/sales": [{ label: "Sales" }, { label: "Sale History" }],
-  "/sales/new": [{ label: "Sales" }, { label: "New Sale" }],
-  "/users": [{ label: "Admin" }, { label: "Users" }],
-  "/roles": [{ label: "Admin" }, { label: "Roles" }],
+  // TODO(hrm): add breadcrumbs for the HRM routes here.
 };
 
 function getBreadcrumbs(pathname: string) {
   if (breadcrumbMap[pathname]) return breadcrumbMap[pathname];
-  if (pathname.startsWith("/products/") && pathname.endsWith("/edit")) {
-    return breadcrumbMap["/products/:id/edit"];
-  }
   return [{ label: pathname.replace("/", "") || "Dashboard" }];
 }
 
-export const Topbar = memo(function Topbar() {
+interface TopbarProps {
+  user?: ShellUser | null;
+  /** The Logout item is hidden when this is not given. */
+  onLogout?: () => void;
+}
+
+export const Topbar = memo(function Topbar({ user, onLogout }: TopbarProps) {
   const dispatch = useAppDispatch();
-  const router = useRouter();
   const pathname = usePathname();
-  const user = useAppSelector((state) => state.auth.user);
   const theme = useAppSelector((state) => state.ui.theme);
   const primaryColorHex = useAppSelector((state) => state.ui.primaryColor);
 
-  const [localColor, setLocalColor] = useState<string | null>(primaryColorHex);
-  const debouncedColor = useDebounce(localColor, 150);
+  // The colour being picked, shown at once and saved after a short pause.
+  const [pickedColor, setPickedColor] = useState<string | null>(null);
+  const debouncedColor = useDebounce(pickedColor, 150);
+  const displayColor = pickedColor ?? primaryColorHex;
 
   useEffect(() => {
-    setLocalColor(primaryColorHex);
-  }, [primaryColorHex]);
+    if (debouncedColor) dispatch(setPrimaryColor(debouncedColor));
+  }, [debouncedColor, dispatch]);
 
-  useEffect(() => {
-    if (debouncedColor === primaryColorHex) return;
-    dispatch(setPrimaryColor(debouncedColor));
-  }, [debouncedColor, dispatch, primaryColorHex]);
-
-  const handleLogout = useCallback(() => {
-    dispatch(logout());
-    router.push("/login");
-  }, [dispatch, router]);
+  const resetColor = useCallback(() => {
+    setPickedColor(null);
+    dispatch(setPrimaryColor(null));
+  }, [dispatch]);
 
   const toggleTheme = useCallback(() => {
     dispatch(setTheme(theme === "light" ? "dark" : "light"));
@@ -148,24 +136,24 @@ export const Topbar = memo(function Topbar() {
             className="rounded-full hover:bg-muted/80 transition-all duration-300 overflow-hidden relative cursor-pointer"
             aria-label="Change primary color"
           >
-            {localColor ? (
+            {displayColor ? (
               <div
                 className="h-4 w-4 rounded-full border border-black/10 dark:border-white/10"
-                style={{ backgroundColor: localColor }}
+                style={{ backgroundColor: displayColor }}
               />
             ) : (
               <Palette className="h-[18px] w-[18px] text-muted-foreground" />
             )}
             <input
               type="color"
-              value={localColor || "#19998e"}
-              onChange={(e) => setLocalColor(e.target.value)}
+              value={displayColor || "#19998e"}
+              onChange={(e) => setPickedColor(e.target.value)}
               className="absolute inset-0 opacity-0 cursor-pointer h-full w-full"
             />
           </Button>
           {primaryColorHex && (
             <button
-              onClick={() => dispatch(setPrimaryColor(null))}
+              onClick={resetColor}
               className="absolute -top-1 -right-1 h-4 w-4 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"
               title="Reset to default color"
             >
@@ -249,14 +237,18 @@ export const Topbar = memo(function Topbar() {
                 {user?.role ?? "user"}
               </Badge>
             </div>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={handleLogout}
-              className="rounded-lg mx-1 mb-0.5 text-destructive focus:text-destructive cursor-pointer"
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
-            </DropdownMenuItem>
+            {onLogout && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={onLogout}
+                  className="rounded-lg mx-1 mb-0.5 text-destructive focus:text-destructive cursor-pointer"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

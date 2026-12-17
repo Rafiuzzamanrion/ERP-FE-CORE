@@ -3,8 +3,8 @@ import { Providers } from "./providers";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "ERP — Inventory & Sales Management",
-  description: "Inventory & Sales Management System",
+  title: "ERP",
+  description: "ERP management system",
   icons: {
     icon: "/favicon.svg",
   },

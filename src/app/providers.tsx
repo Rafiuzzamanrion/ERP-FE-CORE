@@ -1,22 +1,28 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Provider } from "react-redux";
 import { PopupProvider } from "@/components/shared/popup";
 import { store } from "@/store";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { setUser, logout } from "@/features/auth/api/authSlice";
-import { useGetMeQuery } from "@/features/auth/api/authApi";
+import { restorePreferences } from "@/store/slices/uiSlice";
 import { DynamicThemeProvider } from "@/components/layout/DynamicThemeProvider";
 
-function SessionHydrator({ children }: { children: React.ReactNode }) {
+// What the server rendered with: the defaults, before restorePreferences().
+// Parts of the page inside a Suspense boundary hydrate later than this provider,
+// and must still start from the same state as the server.
+const serverState = store.getState();
+
+// TODO(auth): the Auth.js session provider goes here in the next prompt.
+function ThemeSync({ children }: { children: React.ReactNode }) {
   const dispatch = useAppDispatch();
-  const token = useAppSelector((state) => state.auth.token);
-  const user = useAppSelector((state) => state.auth.user);
   const theme = useAppSelector((state) => state.ui.theme);
 
-  const { data, error } = useGetMeQuery(undefined, { skip: !token || !!user });
+  // A layout effect, so a saved dark theme is restored before the first paint.
+  useLayoutEffect(() => {
+    dispatch(restorePreferences());
+  }, [dispatch]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -27,25 +33,16 @@ function SessionHydrator({ children }: { children: React.ReactNode }) {
     }
   }, [theme]);
 
-  useEffect(() => {
-    if (data?.data && !user) {
-      dispatch(setUser(data.data));
-    }
-    if (error) {
-      dispatch(logout());
-    }
-  }, [data, error, user, dispatch]);
-
   return <>{children}</>;
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <Provider store={store}>
+    <Provider store={store} serverState={serverState}>
       <ErrorBoundary>
-        <SessionHydrator>
+        <ThemeSync>
           <DynamicThemeProvider>{children}</DynamicThemeProvider>
-        </SessionHydrator>
+        </ThemeSync>
         <PopupProvider />
       </ErrorBoundary>
     </Provider>
