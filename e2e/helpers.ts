@@ -1,0 +1,150 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
+
+const MAILPIT = "http://127.0.0.1:8035/api/v1";
+export const API = "http://127.0.0.1:8000/api/v1";
+
+/** From the backend's own seed, so that it is written down in one place. */
+export const DEV_PASSWORD = (() => {
+  const seed = readFileSync("../ERP-BE-CORE/app/seeds/dev_accounts.py", "utf8");
+  const match = /^DEV_PASSWORD = "([^"]+)"/m.exec(seed);
+  if (!match?.[1]) throw new Error("DEV_PASSWORD not found in the seed");
+  return match[1];
+})();
+
+/** What this run creates. The clean-up knows it by "E2E " and "e2e-". */
+const run = Date.now().toString(36);
+export const guest = {
+  company: `E2E ${run}`,
+  name: "E2E Owner",
+  email: `e2e-${run}@example.com`,
+  password: `e2e-password-${run}`,
+};
+
+interface Mail {
+  ID: string;
+  Created: string;
+}
+
+async function search(query: string): Promise<Mail[]> {
+  const response = await fetch(
+    `${MAILPIT}/search?query=${encodeURIComponent(query)}`
+  );
+  return ((await response.json()) as { messages: Mail[] }).messages;
+}
+
+/** The text of the newest mail to this address that came after `since`. */
+export async function readMail(to: string, since: number): Promise<string> {
+  let text = "";
+  await expect(async () => {
+    const [mail] = await search(`to:"${to}"`);
+    if (!mail || Date.parse(mail.Created) < since) throw new Error("No mail");
+    const response = await fetch(`${MAILPIT}/message/${mail.ID}`);
+    text = ((await response.json()) as { Text: string }).Text;
+  }).toPass({ timeout: 20_000 });
+  return text;
+}
+
+export async function enterCode(page: Page, email: string, since: number) {
+  await expect(page).toHaveURL(/\/two-factor$/);
+  const code = /\b\d{6}\b/.exec(await readMail(email, since))?.[0];
+  if (!code) throw new Error("The mail has no code");
+  // Entering the last digit sends the form.
+  await page.getByLabel(/6-digit code/).pressSequentially(code);
+}
+
+export async function signIn(page: Page, email: string, password: string) {
+  await page.goto("/login");
+  await page.getByLabel(/^Email or phone/).fill(email);
+  await page.getByLabel(/^Password/).fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+}
+
+export async function signOut(page: Page) {
+  await page.getByRole("button", { name: /Account menu$/ }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+}
+
+/** The initials arrive with the profile. A check before that would miss part of the page. */
+export async function expectSignedIn(page: Page) {
+  await expect(
+    page.getByRole("button", { name: /^[A-Z]{2} ?Account menu$/ })
+  ).toBeVisible();
+}
+
+export async function expectAccessible(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    violations.map(({ id, nodes }) => ({ id, at: nodes.map((n) => n.html) }))
+  ).toEqual([]);
+}
+
+const PHONE = { width: 390, height: 844 };
+
+/** Takes a phone screenshot, and fails when the page is wider than the phone. */
+export async function phoneScreenshot(page: Page, name: string) {
+  const before = page.viewportSize();
+  await page.setViewportSize(PHONE);
+  await page.waitForTimeout(400);
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  await page.screenshot({
+    path: `e2e/screenshots/${name}.png`,
+    fullPage: true,
+  });
+  expect(width, `${name} scrolls sideways`).toBeLessThanOrEqual(PHONE.width);
+  if (before) await page.setViewportSize(before);
+}
+
+/** Collects what goes wrong in the browser. */
+export function watchConsole(page: Page): string[] {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (["error", "warning"].includes(message.type())) {
+      problems.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => problems.push(error.message));
+  return problems;
+}
+
+/**
+ * Removes the guests of this run, and of earlier runs that were interrupted, with their
+ * companies. The API has no way to delete a company. The container's name keeps this away
+ * from any other database.
+ */
+export async function removeGuests() {
+  const sql = `
+    begin;
+    create temp table t on commit drop as
+      select t.id from tenants t where t.name like 'E2E %' and exists (
+        select 1 from memberships m join users u on u.id = m.user_id
+        where m.tenant_id = t.id and u.email like 'e2e-%@example.com');
+    create temp table u on commit drop as
+      select id from users where email like 'e2e-%@example.com';
+    delete from notifications where tenant_id in (select id from t);
+    delete from membership_roles where tenant_id in (select id from t);
+    delete from memberships where tenant_id in (select id from t);
+    delete from role_permissions where tenant_id in (select id from t);
+    delete from roles where tenant_id in (select id from t);
+    delete from tenant_modules where tenant_id in (select id from t);
+    delete from subscriptions where tenant_id in (select id from t);
+    delete from audit_logs where tenant_id in (select id from t)
+      or actor_id in (select id from u);
+    delete from tenants where id in (select id from t);
+    delete from users where id in (select id from u);
+    commit;`;
+  execFileSync("docker", [
+    ...["exec", "erp-dev-postgres-1", "psql", "-U", "postgres", "-d", "erp"],
+    ...["-v", "ON_ERROR_STOP=1", "-qc", sql],
+  ]);
+  await fetch(
+    `${MAILPIT}/search?query=${encodeURIComponent(`to:"${guest.email}"`)}`,
+    { method: "DELETE" }
+  );
+}

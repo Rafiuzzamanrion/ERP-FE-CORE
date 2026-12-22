@@ -1,0 +1,252 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "tryAgain": "Try again",
+    "goHome": "Go to home",
+    "search": "Search",
+    "clearSearch": "Clear search",
+    "loading": "Loading",
+    "copy": "Copy",
+    "copied": "Copied",
+    "required": "required",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "pickDate": "Pick a date",
+    "clearFilters": "Clear filters",
+    "all": "All"
+  },
+  "table": {
+    "rowsPerPage": "Rows per page",
+    "range": "{from}–{to} of {total}",
+    "noEntries": "No entries",
+    "previous": "Previous page",
+    "next": "Next page",
+    "goToPage": "Go to page {page}",
+    "columns": "Columns",
+    "refresh": "Refresh",
+    "sortBy": "Sort by {column}",
+    "rowActions": "Actions",
+    "selectAll": "Select all rows on this page",
+    "selectRow": "Select row",
+    "selected": "{count} selected",
+    "emptyTitle": "Nothing here yet",
+    "emptySearchTitle": "No results",
+    "emptySearchDescription": "Try another search or clear the filters."
+  },
+  "upload": {
+    "prompt": "Drop a file here, or click to choose one",
+    "limit": "Up to {size} MB",
+    "uploading": "Uploading {progress}%",
+    "remove": "Remove file",
+    "tooLarge": "This file is larger than {size} MB",
+    "wrongType": "This type of file is not accepted",
+    "failed": "This file could not be used"
+  },
+  "states": {
+    "errorTitle": "Something went wrong",
+    "errorDescription": "This is on our side. Try again in a moment.",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page does not exist, or it has moved."
+  },
+  "theme": {
+    "toDark": "Switch to dark mode",
+    "toLight": "Switch to light mode"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "description": "The pages you can open",
+    "toggle": "Toggle sidebar",
+    "breadcrumb": "Breadcrumb",
+    "sections": {
+      "overview": "Overview",
+      "administration": "Administration"
+    },
+    "items": {
+      "dashboard": "Dashboard",
+      "users": "Users",
+      "roles": "Roles",
+      "audit": "Audit log",
+      "tenants": "Companies"
+    }
+  },
+  "shell": {
+    "platform": "Platform",
+    "account": "Account menu",
+    "signOut": "Sign out",
+    "switchTenant": "Switch company",
+    "currentTenant": "Current company: {name}",
+    "suspended": "Suspended",
+    "switched": "You are now in {name}",
+    "notifications": "Notifications",
+    "unread": "{count, plural, =0 {No unread notifications} one {# unread notification} other {# unread notifications}}",
+    "notificationsEmpty": "You are all caught up",
+    "markAllRead": "Mark all as read",
+    "suspendedTitle": "This company is suspended",
+    "suspendedDescription": "Its data is safe. Contact support to open it again, or switch to another company.",
+    "noTenantTitle": "You are not in a company yet",
+    "noTenantDescription": "Ask your administrator for an invitation, or register your own company."
+  },
+  "pages": {
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Overview of your company.",
+      "emptyTitle": "Nothing here yet",
+      "emptyDescription": "Your overview appears here once your first module is ready."
+    },
+    "platformDashboard": {
+      "title": "Platform",
+      "description": "Overview of every company.",
+      "emptyTitle": "Nothing here yet",
+      "emptyDescription": "Figures about companies and subscriptions will appear here."
+    },
+    "users": {
+      "title": "Users",
+      "description": "The people in your company.",
+      "emptyTitle": "This screen is on its way",
+      "emptyDescription": "You will invite and manage people here."
+    },
+    "roles": {
+      "title": "Roles",
+      "description": "What each person may do.",
+      "emptyTitle": "This screen is on its way",
+      "emptyDescription": "You will create and edit roles here."
+    },
+    "audit": {
+      "title": "Audit log",
+      "description": "Who changed what, and when.",
+      "emptyTitle": "This screen is on its way",
+      "emptyDescription": "Every change will be listed here."
+    },
+    "tenants": {
+      "title": "Companies",
+      "description": "Every company on the platform.",
+      "emptyTitle": "This screen is on its way",
+      "emptyDescription": "You will create, suspend and resume companies here."
+    }
+  },
+  "auth": {
+    "fields": {
+      "identifier": "Email or phone number",
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password",
+      "code": "6-digit code",
+      "companyName": "Company name",
+      "name": "Your name",
+      "phone": "Phone number"
+    },
+    "hints": {
+      "password": "At least 10 characters",
+      "phone": "Optional"
+    },
+    "login": {
+      "title": "Sign in",
+      "description": "Welcome back.",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "noAccount": "New here?",
+      "register": "Register your company",
+      "google": "Continue with Google",
+      "or": "or"
+    },
+    "twoFactor": {
+      "title": "Check your email",
+      "description": "We sent a code to {email}. It works for 10 minutes.",
+      "submit": "Continue",
+      "resend": "Send a new code",
+      "resent": "A new code is on its way",
+      "back": "Back to sign in",
+      "missingTitle": "Sign in first",
+      "missingDescription": "This step needs a code that we send when you sign in."
+    },
+    "register": {
+      "title": "Register your company",
+      "description": "You get a free trial. No payment needed.",
+      "submit": "Create company",
+      "terms": "I accept the terms of service and the privacy policy",
+      "haveAccount": "Already registered?",
+      "login": "Sign in"
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "description": "Enter your email and we will send you a link.",
+      "submit": "Send link",
+      "sentTitle": "Check your email",
+      "sentDescription": "If this account exists, a link is on its way. It works for one hour."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "description": "You will be signed out everywhere else.",
+      "submit": "Change password",
+      "done": "Password changed. Sign in with your new password."
+    },
+    "invite": {
+      "title": "Accept your invitation",
+      "description": "Join your company on ERP-SoftQare.",
+      "passwordHint": "Leave empty if you already have an account",
+      "submit": "Join company",
+      "done": "Welcome! You can sign in now."
+    },
+    "badLinkTitle": "This link does not work",
+    "badLinkDescription": "It may be incomplete, used already or expired.",
+    "requestNewLink": "Ask for a new link"
+  },
+  "validation": {
+    "required": "Fill this in",
+    "email": "Enter a valid email address",
+    "phone": "Enter a valid phone number",
+    "passwordMin": "Use at least 10 characters",
+    "passwordMax": "Use at most 72 characters",
+    "code": "Enter the 6 digits from the email",
+    "terms": "Accept the terms to continue",
+    "tooLong": "This is too long"
+  },
+  "errors": {
+    "UNKNOWN": "Something went wrong. Try again in a moment.",
+    "NETWORK_ERROR": "We cannot reach the server. Check your connection and try again.",
+    "INTERNAL_ERROR": "Something went wrong on our side. Try again in a moment.",
+    "BAD_REQUEST": "The request could not be processed.",
+    "VALIDATION_ERROR": "Check the details and try again.",
+    "UNAUTHORIZED": "Sign in to continue.",
+    "FORBIDDEN": "You do not have permission to do this.",
+    "NOT_FOUND": "We could not find this.",
+    "CONFLICT": "This conflicts with existing data.",
+    "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
+    "INVALID_CREDENTIALS": "The email, phone number or password is not correct.",
+    "INVALID_TOKEN": "Your session is not valid. Sign in again.",
+    "TOKEN_EXPIRED": "Your session has expired. Sign in again.",
+    "INVALID_REFRESH_TOKEN": "Your session has ended. Sign in again.",
+    "REFRESH_TOKEN_REUSED": "This session was closed for your safety. Sign in again.",
+    "INVALID_CODE": "The code is not correct.",
+    "CODE_EXPIRED": "The code has expired. Sign in again.",
+    "CODE_LOCKED": "Too many wrong codes. Sign in again.",
+    "TWO_FACTOR_REQUIRED": "Your role needs two-step sign-in. Sign in again.",
+    "NOT_A_MEMBER": "You do not have access to this company.",
+    "NO_TENANT": "Choose a company first.",
+    "INVALID_LINK": "This link is not valid or has expired.",
+    "PASSWORD_REQUIRED": "Choose a password to finish.",
+    "GOOGLE_SIGN_IN_DISABLED": "Google sign-in is not available.",
+    "NOT_IMPLEMENTED": "This is not available yet.",
+    "TENANT_NOT_FOUND": "Company not found.",
+    "TENANT_SUSPENDED": "This company's account is suspended.",
+    "TENANT_STATUS_UNCHANGED": "The company already has this status.",
+    "PLAN_NOT_FOUND": "Plan not found.",
+    "UNKNOWN_MODULE": "This module does not exist.",
+    "MODULE_NOT_ENABLED": "Your plan does not include this module.",
+    "INVALID_END_DATE": "The end date must be in the future.",
+    "USER_NOT_FOUND": "User not found.",
+    "EMAIL_TAKEN": "An account with this email already exists.",
+    "PHONE_TAKEN": "An account with this phone number already exists.",
+    "ALREADY_MEMBER": "This person is already a member.",
+    "MEMBERSHIP_STATUS": "This is not possible in the user's current status.",
+    "LAST_OWNER": "The company must keep at least one active owner.",
+    "OWN_ACCOUNT": "You cannot do this to your own account.",
+    "ROLE_NOT_FOUND": "Role not found.",
+    "SYSTEM_ROLE_READ_ONLY": "System roles cannot be changed.",
+    "ROLE_NAME_TAKEN": "A role with this name already exists.",
+    "ROLE_IN_USE": "This role is still assigned to users.",
+    "GRANT_EXCEEDS_OWN": "You cannot give permissions that you do not have."
+  }
+}

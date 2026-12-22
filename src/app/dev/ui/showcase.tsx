@@ -1,0 +1,581 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMemo, useState, type ReactNode } from "react";
+import { useForm } from "react-hook-form";
+import { LuPlus, LuTrash2, LuUsers, LuWallet } from "react-icons/lu";
+import { z } from "zod";
+
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { DynamicThemeProvider } from "@/components/providers/dynamic-theme-provider";
+import { AvatarWithName } from "@/components/shared/avatar-with-name";
+import { ChartCard } from "@/components/shared/chart-card";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { CopyButton } from "@/components/shared/copy-button";
+import {
+  DataTable,
+  type DataTableColumn,
+} from "@/components/shared/data-table/data-table";
+import { useTableParams } from "@/components/shared/data-table/use-table-params";
+import { DateTime } from "@/components/shared/date-time";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { FormAlert } from "@/components/shared/form/form-alert";
+import { FormCheckbox } from "@/components/shared/form/form-checkbox";
+import { FormCode } from "@/components/shared/form/form-code";
+import { FormDatePicker } from "@/components/shared/form/form-date-picker";
+import { FormInput } from "@/components/shared/form/form-input";
+import { FormPhone } from "@/components/shared/form/form-phone";
+import { FormSelect } from "@/components/shared/form/form-select";
+import { FormSwitch } from "@/components/shared/form/form-switch";
+import { FormTextarea } from "@/components/shared/form/form-textarea";
+import { IconButton } from "@/components/shared/icon-button";
+import { LoadingButton } from "@/components/shared/loading-button";
+import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
+import { Modal } from "@/components/shared/modal";
+import { Money } from "@/components/shared/money";
+import { FadeIn } from "@/components/shared/motion/fade-in";
+import { NavTabs } from "@/components/shared/nav-tabs";
+import { PageHeader } from "@/components/shared/page-header";
+import { SearchInput } from "@/components/shared/search-input";
+import { SectionHeader } from "@/components/shared/section-header";
+import { StatCard } from "@/components/shared/stat-card";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { FileDropzone } from "@/components/shared/upload/file-dropzone";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { FieldGroup } from "@/components/ui/field";
+import { formatMoney } from "@/lib/money";
+import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { setAccentHue } from "@/redux/slices/ui.slice";
+
+/* This page is a tool for developers, so its text is not in the messages. */
+
+const tokens = [
+  ["bg-background text-foreground", "background"],
+  ["bg-card text-card-foreground", "card"],
+  ["bg-primary text-primary-foreground", "primary"],
+  ["bg-secondary text-secondary-foreground", "secondary"],
+  ["bg-muted text-muted-foreground", "muted"],
+  ["bg-accent text-accent-foreground", "accent"],
+  ["bg-destructive text-destructive-foreground", "destructive"],
+  ["bg-success text-success-foreground", "success"],
+  ["bg-warning text-warning-foreground", "warning"],
+  ["bg-info text-info-foreground", "info"],
+] as const;
+
+const hues = [
+  ["Brand", null],
+  ["Blue", 215],
+  ["Purple", 270],
+  ["Rose", 340],
+  ["Yellow", 55],
+] as const;
+
+interface Person {
+  id: string;
+  name: string;
+  email: string;
+  salary: number;
+  joined: string;
+  isActive: boolean;
+}
+
+const names = [
+  "Rahim Uddin",
+  "Fatema Akter",
+  "Kamal Hossain",
+  "Nusrat Jahan",
+  "Tanvir Ahmed",
+  "Sadia Islam",
+  "Arif Chowdhury",
+];
+const people: Person[] = Array.from({ length: 43 }, (_, index) => {
+  const name = names[index % names.length] ?? "";
+  return {
+    id: String(index + 1),
+    name: `${name} ${index + 1}`,
+    email: `${name.split(" ")[0]?.toLowerCase()}${index + 1}@example.com`,
+    salary: 3_500_000 + index * 125_050,
+    joined: new Date(Date.UTC(2026, index % 12, 3, 4)).toISOString(),
+    isActive: index % 4 !== 0,
+  };
+});
+
+const columns: DataTableColumn<Person>[] = [
+  {
+    accessorKey: "name",
+    header: "Name",
+    enableSorting: true,
+    cell: ({ row }) => (
+      <AvatarWithName name={row.original.name} detail={row.original.email} />
+    ),
+  },
+  {
+    accessorKey: "isActive",
+    header: "Status",
+    cell: ({ row }) => (
+      <StatusBadge tone={row.original.isActive ? "success" : "neutral"}>
+        {row.original.isActive ? "Active" : "Deactivated"}
+      </StatusBadge>
+    ),
+  },
+  {
+    accessorKey: "salary",
+    header: "Salary",
+    enableSorting: true,
+    cell: ({ row }) => <Money amount={row.original.salary} />,
+  },
+  {
+    accessorKey: "joined",
+    header: "Joined",
+    cell: ({ row }) => <DateTime value={row.original.joined} />,
+  },
+];
+
+const filters = [
+  {
+    key: "status",
+    label: "Status",
+    options: [
+      { value: "active", label: "Active" },
+      { value: "deactivated", label: "Deactivated" },
+    ],
+  },
+];
+
+/** Does in the browser what the API does for a real table. */
+function TableDemo() {
+  const params = useTableParams();
+  const { page, limit, sort } = params;
+  const { search = "", status } = params.filters;
+  const { rows, total } = useMemo(() => {
+    const found = people.filter(
+      (person) =>
+        person.name.toLowerCase().includes(search.toLowerCase()) &&
+        (!status || person.isActive === (status === "active"))
+    );
+    if (sort) {
+      const direction = sort.desc ? -1 : 1;
+      found.sort((a, b) =>
+        sort.id === "salary"
+          ? (a.salary - b.salary) * direction
+          : a.name.localeCompare(b.name) * direction
+      );
+    }
+    return {
+      rows: found.slice((page - 1) * limit, page * limit),
+      total: found.length,
+    };
+  }, [page, limit, sort, search, status]);
+
+  return (
+    <DataTable
+      label="People"
+      columns={columns}
+      data={rows}
+      params={params}
+      meta={{ page, limit, total, total_pages: Math.ceil(total / limit) }}
+      onRefresh={() => toast.info("Refreshed")}
+      toolbar={
+        <FilterBar
+          filters={filters}
+          values={params.filters}
+          onChange={params.setFilters}
+        />
+      }
+      rowActions={[
+        { label: "Open", onSelect: (row) => toast.info(row.name) },
+        {
+          label: "Remove",
+          isDestructive: true,
+          onSelect: (row) => toast.error(row.name),
+        },
+      ]}
+      bulkActions={(selected) => (
+        <Button size="sm" onClick={() => toast.info(String(selected.length))}>
+          Export
+        </Button>
+      )}
+    />
+  );
+}
+
+const formSchema = z.object({
+  name: z.string().min(1, { error: "Fill this in" }),
+  password: z.string().min(10, { error: "Use at least 10 characters" }),
+  department: z.string().min(1, { error: "Choose one" }),
+  phone: z.string(),
+  joined: z.string().min(1, { error: "Pick a date" }),
+  code: z.string(),
+  about: z.string(),
+  terms: z.boolean().refine((value) => value, { error: "Accept to continue" }),
+  alerts: z.boolean(),
+});
+
+function FormDemo() {
+  const { control, handleSubmit } = useForm({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      password: "",
+      department: "",
+      phone: "",
+      joined: "",
+      code: "",
+      about: "",
+      terms: false,
+      alerts: true,
+    },
+  });
+  return (
+    <form
+      onSubmit={handleSubmit(() => toast.success("Saved"))}
+      noValidate
+      aria-label="Example form"
+    >
+      <FieldGroup className="grid gap-5 sm:grid-cols-2">
+        <FormInput control={control} name="name" label="Name" required />
+        <FormInput
+          control={control}
+          name="password"
+          type="password"
+          label="Password"
+          hint="At least 10 characters"
+          autoComplete="new-password"
+          required
+        />
+        <FormSelect
+          control={control}
+          name="department"
+          label="Department"
+          placeholder="Choose a department"
+          options={[
+            { value: "hr", label: "Human resources" },
+            { value: "sales", label: "Sales" },
+          ]}
+          required
+        />
+        <FormPhone control={control} name="phone" label="Phone number" />
+        <FormDatePicker
+          control={control}
+          name="joined"
+          label="Joining date"
+          required
+        />
+        <FormInput control={control} name="about" label="Disabled" disabled />
+        <FormTextarea
+          control={control}
+          name="about"
+          label="About"
+          className="sm:col-span-2"
+        />
+        <FormCheckbox
+          control={control}
+          name="terms"
+          label="I accept the terms"
+          required
+        />
+        <FormSwitch
+          control={control}
+          name="alerts"
+          label="Email alerts"
+          hint="At most one a day"
+        />
+        <Button type="submit" className="justify-self-start">
+          Save
+        </Button>
+      </FieldGroup>
+    </form>
+  );
+}
+
+function CodeDemo() {
+  const { control } = useForm({ defaultValues: { code: "" } });
+  return <FormCode control={control} name="code" label="6-digit code" />;
+}
+
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="space-y-4">
+      <SectionHeader title={title} description={description} />
+      {children}
+    </section>
+  );
+}
+
+function HuePicker() {
+  const dispatch = useAppDispatch();
+  const current = useAppSelector((state) => state.ui.accentHue);
+  return (
+    <div className="flex flex-wrap gap-2">
+      {hues.map(([name, hue]) => (
+        <Button
+          key={name}
+          size="sm"
+          variant={hue === current ? "default" : "outline"}
+          aria-pressed={hue === current}
+          onClick={() => dispatch(setAccentHue(hue))}
+        >
+          {name}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map(
+  (month, index) => ({
+    month,
+    sales: 4_200_000 + index * 610_000,
+    costs: 3_100_000 + (index % 3) * 420_000,
+  })
+);
+
+export function Showcase() {
+  const [search, setSearch] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+  return (
+    <DynamicThemeProvider>
+      <main className="mx-auto max-w-6xl space-y-12 p-4 sm:p-8">
+        <PageHeader
+          title="UI kit"
+          description="Every shared component. Switch the theme to see both."
+          actions={<ThemeToggle />}
+        />
+
+        <Section title="Colours" description="Tokens from globals.css.">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {tokens.map(([classes, name]) => (
+              <div
+                key={name}
+                className={cn("rounded-lg border p-4 text-sm", classes)}
+              >
+                {name}
+              </div>
+            ))}
+          </div>
+          <HuePicker />
+        </Section>
+
+        <Section title="Type">
+          <Card>
+            <CardContent className="space-y-3">
+              <p className="text-3xl font-semibold tracking-tight">Figure</p>
+              <p className="text-2xl font-semibold tracking-tight">
+                Page title
+              </p>
+              <p className="text-lg font-semibold">Section title</p>
+              <p>Body text</p>
+              <p className="text-sm text-muted-foreground">Supporting text</p>
+            </CardContent>
+          </Card>
+        </Section>
+
+        <Section title="Buttons and badges">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button>
+              <LuPlus aria-hidden />
+              Primary
+            </Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Button variant="destructive">Destructive</Button>
+            <Button disabled>Disabled</Button>
+            <LoadingButton isLoading>Saving</LoadingButton>
+            <IconButton label="Delete">
+              <LuTrash2 />
+            </IconButton>
+            <CopyButton value="INV-2026-0042" />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <StatusBadge tone="success">Active</StatusBadge>
+            <StatusBadge tone="warning">Past due</StatusBadge>
+            <StatusBadge tone="danger">Suspended</StatusBadge>
+            <StatusBadge tone="info">Trial</StatusBadge>
+            <StatusBadge tone="neutral">Draft</StatusBadge>
+            <Badge variant="outline">Outline</Badge>
+          </div>
+        </Section>
+
+        <Section title="Figures">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              <StatCard
+                key="people"
+                title="People"
+                value="1,284"
+                icon={LuUsers}
+                trend={{
+                  label: "12% more than last month",
+                  direction: "up",
+                  isGood: true,
+                }}
+                history={[12, 14, 13, 17, 16, 21, 24]}
+              />,
+              <StatCard
+                key="payroll"
+                title="Payroll"
+                value={<Money amount={1_845_000_00} />}
+                icon={LuWallet}
+                trend={{
+                  label: "4% more than last month",
+                  direction: "up",
+                  isGood: false,
+                }}
+                history={[30, 31, 31, 33, 32, 34, 36]}
+              />,
+              <StatCard key="open" title="Open tasks" value="37" />,
+            ].map((card, index) => (
+              <FadeIn key={card.key} index={index}>
+                {card}
+              </FadeIn>
+            ))}
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <ChartCard
+              title="Sales and costs"
+              description="First half of 2026"
+              data={months}
+              category={{ key: "month", label: "Month" }}
+              series={[
+                { key: "sales", label: "Sales" },
+                { key: "costs", label: "Costs" },
+              ]}
+              formatValue={(value) => formatMoney(value)}
+            />
+            <ChartCard
+              title="Sales"
+              type="line"
+              data={months}
+              category={{ key: "month", label: "Month" }}
+              series={[{ key: "sales", label: "Sales" }]}
+              formatValue={(value) => formatMoney(value)}
+            />
+          </div>
+        </Section>
+
+        <Section
+          title="Table"
+          description="Paging, sorting and filters live in the address."
+        >
+          <TableDemo />
+        </Section>
+
+        <Section title="Form" description="Save it empty to see the errors.">
+          <Card>
+            <CardContent className="space-y-6">
+              <FormAlert message="An error that belongs to no field." />
+              <FormDemo />
+              <CodeDemo />
+              <FileDropzone
+                label="Upload a photo"
+                value={file}
+                onChange={setFile}
+              />
+            </CardContent>
+          </Card>
+        </Section>
+
+        <Section title="Navigation and search">
+          <NavTabs
+            label="Example tabs"
+            tabs={[
+              { href: "/dev/ui", label: "Overview" },
+              { href: "/login", label: "Login" },
+              { href: "/register", label: "Register" },
+            ]}
+          />
+          <SearchInput
+            value={search}
+            onSearch={setSearch}
+            className="max-w-sm"
+          />
+        </Section>
+
+        <Section title="Dialogs and toasts">
+          <div className="flex flex-wrap gap-3">
+            <Button variant="outline" onClick={() => setIsModalOpen(true)}>
+              Open modal
+            </Button>
+            <Button variant="outline" onClick={() => setIsConfirmOpen(true)}>
+              Open confirmation
+            </Button>
+            <Button variant="outline" onClick={() => toast.success("Saved")}>
+              Success toast
+            </Button>
+            <Button variant="outline" onClick={() => toast.error("Not saved")}>
+              Error toast
+            </Button>
+          </div>
+          <Modal
+            open={isModalOpen}
+            onOpenChange={setIsModalOpen}
+            title="Edit profile"
+            description="Changes are visible to your company."
+            footer={<Button onClick={() => setIsModalOpen(false)}>Done</Button>}
+          >
+            <p>Any content goes here.</p>
+          </Modal>
+          <ConfirmDialog
+            open={isConfirmOpen}
+            onOpenChange={setIsConfirmOpen}
+            title="Remove this person?"
+            description="They lose access at once."
+            confirmLabel="Remove"
+            isDestructive
+            onConfirm={() => setIsConfirmOpen(false)}
+          />
+        </Section>
+
+        <Section title="States">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <EmptyState
+              title="No invoices yet"
+              description="Create your first invoice to see it here."
+              action={<Button>Create invoice</Button>}
+            />
+            <Card>
+              <ErrorState onRetry={() => toast.info("Trying again")} />
+            </Card>
+            <Card>
+              <CardContent>
+                <LoadingSkeleton />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="space-y-3">
+                <AvatarWithName
+                  name="Fatema Akter"
+                  detail="fatema@example.com"
+                />
+                <p>
+                  <DateTime value="2026-12-22T09:30:00Z" />
+                </p>
+                <p>
+                  <Money amount={12_345_678_90} />
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </Section>
+      </main>
+    </DynamicThemeProvider>
+  );
+}

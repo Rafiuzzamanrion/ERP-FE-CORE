@@ -1,0 +1,86 @@
+import { readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+import { contrast, type Hsl } from "@/lib/contrast";
+
+const css = readFileSync("src/app/globals.css", "utf8");
+
+function tokensOf(selector: string): Map<string, string> {
+  const block = css.split(`${selector} {`)[1]?.split("\n}")[0] ?? "";
+  return new Map(
+    [...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((match) => [
+      match[1] ?? "",
+      match[2] ?? "",
+    ])
+  );
+}
+
+const light = tokensOf(":root");
+const themes = { light, dark: new Map([...light, ...tokensOf(".dark")]) };
+
+function read(tokens: Map<string, string>, name: string): Hsl {
+  const value = (tokens.get(name) ?? "").replace(
+    /var\(--([\w-]+)\)/g,
+    (_, key: string) => tokens.get(key) ?? ""
+  );
+  const match = /^hsl\(([\d.]+) ([\d.]+)% ([\d.]+)%\)$/.exec(value);
+  if (!match) throw new Error(`--${name} is not a plain HSL colour: ${value}`);
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+const TEXT = 4.5;
+const SHAPE = 3;
+const surfaces = ["background", "card", "popover"];
+
+const pairs: [string, string, number][] = [
+  // Every token that has a -foreground partner.
+  ...[...light.keys()]
+    .filter((name) => light.has(`${name}-foreground`))
+    .map((name): [string, string, number] => [
+      `${name}-foreground`,
+      name,
+      TEXT,
+    ]),
+  // Text that sits straight on a surface.
+  ...surfaces.flatMap((surface) =>
+    [
+      "foreground",
+      "muted-foreground",
+      "primary",
+      "destructive",
+      "success",
+      "warning",
+      "info",
+    ].map((text): [string, string, number] => [text, surface, TEXT])
+  ),
+  ["foreground", "muted", TEXT],
+  ["foreground", "background", TEXT],
+  ["sidebar-foreground", "sidebar", TEXT],
+  // Outlines and marks that carry meaning.
+  ...surfaces.flatMap((surface): [string, string, number][] => [
+    ["input", surface, SHAPE],
+    ["ring", surface, SHAPE],
+  ]),
+  ["sidebar-ring", "sidebar", SHAPE],
+  ...[1, 2, 3, 4, 5].map((n): [string, string, number] => [
+    `chart-${n}`,
+    "card",
+    SHAPE,
+  ]),
+];
+
+describe.each(Object.entries(themes))("%s theme", (_, tokens) => {
+  it.each(pairs)("%s on %s is at least %d", (front, back, minimum) => {
+    const ratio = contrast(read(tokens, front), read(tokens, back));
+    expect(ratio).toBeGreaterThanOrEqual(minimum);
+  });
+});
+
+it("defines the same colours in both themes", () => {
+  const dark = tokensOf(".dark");
+  const missing = [...light.keys()].filter(
+    (name) => !dark.has(name) && !["brand-hue", "radius"].includes(name)
+  );
+  expect(missing).toEqual([]);
+});
