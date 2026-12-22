@@ -1,10 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { UiShowcase } from "./_components/UiShowcase";
+import { Suspense } from "react";
 
-export const metadata: Metadata = { title: "UI kit (dev only)" };
+import { AuthProviders } from "@/components/providers/auth-providers";
 
+import { Showcase } from "./showcase";
+
+export const metadata: Metadata = { title: "UI kit" };
+
+/** The approved visual reference. It does not exist in production. */
 export default function DevUiPage() {
   if (process.env.NODE_ENV === "production") notFound();
-  return <UiShowcase />;
+  return (
+    <AuthProviders>
+      <Suspense>
+        <Showcase />
+      </Suspense>
+    </AuthProviders>
+  );
 }

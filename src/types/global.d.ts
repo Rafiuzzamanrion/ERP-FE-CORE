@@ -1,7 +1,8 @@
-declare module "*.css";
+import type messages from "../../messages/en.json";
 
-declare namespace NodeJS {
-  interface ProcessEnv {
-    NEXT_PUBLIC_API_URL: string;
+declare module "next-intl" {
+  interface AppConfig {
+    Locale: "en";
+    Messages: typeof messages;
   }
 }

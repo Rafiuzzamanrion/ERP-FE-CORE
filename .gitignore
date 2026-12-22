@@ -54,3 +54,14 @@ next-env.d.ts
 
 # Vite
 vite.config.ts.timestamp-*
+
+# Yarn Berry
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+
+# Playwright
+playwright-report/
+e2e/.auth/
+e2e/screenshots/
