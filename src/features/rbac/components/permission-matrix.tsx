@@ -7,6 +7,8 @@ import { useSession } from "@/components/providers/session-provider";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
+  FieldContent,
+  FieldDescription,
   FieldGroup,
   FieldLabel,
   FieldLegend,
@@ -61,11 +63,13 @@ export function PermissionMatrix({
     onChange(scope ? { ...rest, [code]: scope } : rest);
   };
 
-  const row = ({ code, description, scopes }: PermissionInfo) => {
+  const row = ({ code, description, scopes, owner_only }: PermissionInfo) => {
     const fieldId = `${id}-${code}`;
     const scope = value[code];
     // Nobody can give a permission that they do not have.
-    const grantable = scopes.filter((item) => covers(own, { [code]: item }));
+    const grantable = owner_only
+      ? []
+      : scopes.filter((item) => covers(own, { [code]: item }));
     const isLocked = disabled || (grantable.length === 0 && !scope);
     const widest = grantable.at(-1);
     const name = label("permissions", code, description);
@@ -83,11 +87,19 @@ export function PermissionMatrix({
             id={fieldId}
             checked={scope !== undefined}
             disabled={isLocked}
+            aria-describedby={owner_only ? `${fieldId}-hint` : undefined}
             onCheckedChange={(checked) =>
               set(code, checked === true ? (widest ?? null) : null)
             }
           />
-          <FieldLabel htmlFor={fieldId}>{name}</FieldLabel>
+          <FieldContent>
+            <FieldLabel htmlFor={fieldId}>{name}</FieldLabel>
+            {owner_only ? (
+              <FieldDescription id={`${fieldId}-hint`}>
+                {t("ownerOnly")}
+              </FieldDescription>
+            ) : null}
+          </FieldContent>
         </Field>
         {scopes.length > 1 && scope ? (
           <Select

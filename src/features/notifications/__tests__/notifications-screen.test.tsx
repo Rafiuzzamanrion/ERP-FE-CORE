@@ -30,7 +30,7 @@ it("marks one or all of them as read", async () => {
     "POST /notifications/n1/read": item,
     "POST /notifications/read-all": null,
   });
-  const { user } = renderWithProviders(<NotificationsScreen />, {
+  const { user } = renderWithProviders(<NotificationsScreen area="tenant" />, {
     session: sessionFixture(),
   });
   await user.click(await screen.findByRole("button", { name: /Your roles/ }));
@@ -48,7 +48,7 @@ it("keeps the choice for unread ones in the address", async () => {
     "GET /notifications": pageOf([]),
     "GET /notifications/unread-count": { unread: 0 },
   });
-  const { user } = renderWithProviders(<NotificationsScreen />, {
+  const { user } = renderWithProviders(<NotificationsScreen area="tenant" />, {
     session: sessionFixture(),
   });
   expect(await screen.findByText("No notifications yet")).toBeVisible();
@@ -58,4 +58,25 @@ it("keeps the choice for unread ones in the address", async () => {
   expect(api.of("GET /notifications").at(-1)?.query).toMatchObject({
     unread_only: "true",
   });
+});
+
+it("shows platform staff their own inbox", async () => {
+  const api = mockApi({
+    "GET /platform/notifications": pageOf([{ ...item, tenant_id: null }]),
+    "GET /platform/notifications/unread-count": { unread: 1 },
+    "POST /platform/notifications/n1/read": item,
+    "POST /platform/notifications/read-all": null,
+  });
+  const { user } = renderWithProviders(
+    <NotificationsScreen area="platform" />,
+    { session: sessionFixture({ tenantId: null, tenants: [] }) }
+  );
+  await user.click(await screen.findByRole("button", { name: /Your roles/ }));
+  await waitFor(() =>
+    expect(api.of("POST /platform/notifications/n1/read")).toHaveLength(1)
+  );
+  await user.click(screen.getByRole("button", { name: "Mark all as read" }));
+  await waitFor(() =>
+    expect(api.of("POST /platform/notifications/read-all")).toHaveLength(1)
+  );
 });

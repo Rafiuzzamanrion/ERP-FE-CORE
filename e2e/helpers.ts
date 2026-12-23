@@ -145,6 +145,8 @@ export function watchConsole(page: Page): string[] {
  * from any other database.
  */
 export async function removeGuests() {
+  // Set by global-setup.ts.
+  const startedAt = new Date(process.env.E2E_STARTED_AT!).toISOString();
   const sql = `
     begin;
     create temp table t on commit drop as
@@ -160,7 +162,13 @@ export async function removeGuests() {
     delete from roles where tenant_id in (select id from t);
     delete from tenant_modules where tenant_id in (select id from t);
     delete from subscriptions where tenant_id in (select id from t);
-    delete from platform_audit_logs where tenant_id in (select id from t);
+    delete from platform_audit_logs where tenant_id in (select id from t)
+      or entity_id in (select id from u);
+    -- Sign-ins of the dev accounts, and wrong ones, since this run began.
+    delete from audit_logs
+      where action like 'auth.%' and created_at >= '${startedAt}';
+    delete from platform_audit_logs
+      where action like 'auth.%' and created_at >= '${startedAt}';
     delete from audit_logs where tenant_id in (select id from t)
       or actor_id in (select id from u);
     delete from tenants where id in (select id from t);

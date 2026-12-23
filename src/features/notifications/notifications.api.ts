@@ -3,30 +3,40 @@ import type { ApiResponse, Paginated } from "@/types/api";
 
 import type {
   AppNotification,
+  NotificationArea,
   NotificationListQuery,
 } from "./types/notifications.types";
+
+const inbox = (area: NotificationArea) =>
+  area === "platform" ? "/platform/notifications" : "/notifications";
 
 export const notificationsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     listNotifications: build.query<
       Paginated<AppNotification>,
-      NotificationListQuery
+      { area: NotificationArea; query: NotificationListQuery }
     >({
-      query: (params) => ({ url: "/notifications", params }),
+      query: ({ area, query }) => ({ url: inbox(area), params: query }),
       providesTags: ["Notification"],
     }),
-    getUnreadCount: build.query<number, void>({
-      query: () => "/notifications/unread-count",
+    getUnreadCount: build.query<number, NotificationArea>({
+      query: (area) => `${inbox(area)}/unread-count`,
       transformResponse: (response: ApiResponse<{ unread: number }>) =>
         response.data.unread,
       providesTags: ["Notification"],
     }),
-    markNotificationRead: build.mutation<void, string>({
-      query: (id) => ({ url: `/notifications/${id}/read`, method: "POST" }),
+    markNotificationRead: build.mutation<
+      void,
+      { area: NotificationArea; id: string }
+    >({
+      query: ({ area, id }) => ({
+        url: `${inbox(area)}/${id}/read`,
+        method: "POST",
+      }),
       invalidatesTags: ["Notification"],
     }),
-    markAllNotificationsRead: build.mutation<void, void>({
-      query: () => ({ url: "/notifications/read-all", method: "POST" }),
+    markAllNotificationsRead: build.mutation<void, NotificationArea>({
+      query: (area) => ({ url: `${inbox(area)}/read-all`, method: "POST" }),
       invalidatesTags: ["Notification"],
     }),
   }),

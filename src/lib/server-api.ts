@@ -1,6 +1,6 @@
 /** Calls the API from the Next.js server. The browser uses RTK Query instead. */
 import { toApiError } from "@/lib/error-messages";
-import { publicEnv } from "@/lib/env";
+import { publicEnv, serverEnv } from "@/lib/env";
 import type { ApiResponse } from "@/types/api";
 
 export class ServerApiError extends Error {
@@ -39,9 +39,11 @@ export async function callBackend<T>(
   }
   if (visitor?.userAgent) headers.set("User-Agent", visitor.userAgent);
 
+  // In production, going out and back in through Nginx would lose the visitor's address.
+  const base = serverEnv().API_INTERNAL_URL ?? publicEnv.NEXT_PUBLIC_API_URL;
   let response: Response;
   try {
-    response = await fetch(`${publicEnv.NEXT_PUBLIC_API_URL}${path}`, {
+    response = await fetch(`${base}${path}`, {
       method: body === undefined ? "GET" : "POST",
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),

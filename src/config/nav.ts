@@ -119,6 +119,13 @@ export const nav: Record<"tenant" | "platform", NavSection[]> = {
     {
       key: "personal",
       items: [
+        {
+          key: "notifications",
+          href: "/platform/notifications",
+          icon: LuBell,
+          // Every platform role has it, and the API asks for it.
+          permission: "platform.tenant.read",
+        },
         { key: "account", href: "/platform/account", icon: LuCircleUser },
       ],
     },

@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-import { expectAccessible, phoneScreenshot, watchConsole } from "./helpers";
+import {
+  expectAccessible,
+  phoneScreenshot,
+  removeGuests,
+  watchConsole,
+} from "./helpers";
+
+test.afterAll(removeGuests);
 
 const screens = [
   ["/login", "login", "Sign in"],

@@ -4,5 +4,5 @@ import { pageMetadata } from "@/lib/page-metadata";
 export const generateMetadata = () => pageMetadata("notifications");
 
 export default function Page() {
-  return <NotificationsScreen />;
+  return <NotificationsScreen area="tenant" />;
 }

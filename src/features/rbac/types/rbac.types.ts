@@ -21,6 +21,8 @@ export interface PermissionInfo {
   module: string;
   description: string;
   scopes: Scope[];
+  /** Only the system role of the owner may have it (ADR-020). */
+  owner_only: boolean;
 }
 
 export interface RoleInput {

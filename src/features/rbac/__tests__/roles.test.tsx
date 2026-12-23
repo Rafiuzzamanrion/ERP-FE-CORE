@@ -41,24 +41,35 @@ const permissions: PermissionInfo[] = [
     module: "users",
     description: "See users",
     scopes: ["own", "team", "all"],
+    owner_only: false,
   },
   {
     code: "users.user.invite",
     module: "users",
     description: "Invite users",
     scopes: ["all"],
+    owner_only: false,
   },
   {
     code: "audit.log.read",
     module: "audit",
     description: "See the log",
     scopes: ["all"],
+    owner_only: false,
   },
   {
     code: "stock.item.read",
     module: "stock",
     description: "See the stock",
     scopes: ["all"],
+    owner_only: false,
+  },
+  {
+    code: "tenants.tenant.manage",
+    module: "tenants",
+    description: "Manage the company",
+    scopes: ["all"],
+    owner_only: true,
   },
 ];
 const session = sessionFixture({
@@ -179,6 +190,46 @@ describe("RoleEditor", () => {
     expect(
       screen.getByRole("checkbox", { name: "See users" })
     ).not.toBeChecked();
+  });
+
+  describe("a permission that only the owner has", () => {
+    const owner = sessionFixture({
+      permissions: { ...session.permissions, "tenants.tenant.manage": "all" },
+    });
+    const old = role({
+      id: "r-old",
+      name: "Old",
+      permissions: { "tenants.tenant.manage": "all" },
+    });
+    const name = "Manage the company and its subscription";
+    const open = (props: { roleId?: string; copyOf?: string }) => {
+      mockApi({ ...routes, "GET /roles": [old] });
+      return renderWithProviders(<RoleEditor {...props} />, { session: owner });
+    };
+
+    it("is locked and says why, even for the owner", async () => {
+      open({});
+      const box = await screen.findByRole("checkbox", { name });
+      expect(box).toBeDisabled();
+      expect(box).toHaveAccessibleDescription(/Only the Owner role/);
+      expect(
+        screen.getByRole("checkbox", { name: "See the stock" })
+      ).not.toHaveAccessibleDescription();
+    });
+
+    it("is left out of a copy", async () => {
+      open({ copyOf: "r-old" });
+      expect(await screen.findByRole("checkbox", { name })).not.toBeChecked();
+    });
+
+    it("can be taken from an old role, but not given back", async () => {
+      const { user } = open({ roleId: "r-old" });
+      const box = await screen.findByRole("checkbox", { name });
+      expect(box).toBeChecked();
+      await user.click(box);
+      expect(box).not.toBeChecked();
+      expect(box).toBeDisabled();
+    });
   });
 
   it("shows a taken name on its field", async () => {

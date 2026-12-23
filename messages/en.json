@@ -160,6 +160,10 @@
     "platformAudit": {
       "title": "Audit log",
       "description": "What platform staff did, on the platform and to companies."
+    },
+    "platformNotifications": {
+      "title": "Notifications",
+      "description": "What needs your attention on the platform."
     }
   },
   "auth": {
@@ -336,7 +340,8 @@
       "title": "Delete the role {name}?",
       "description": "Nobody has this role. It cannot be restored.",
       "done": "Role {name} deleted"
-    }
+    },
+    "ownerOnly": "Only the Owner role has this. It cannot be part of another role."
   },
   "staff": {
     "search": "Search by name or email",
@@ -399,7 +404,10 @@
     "noChanges": "No fields were changed.",
     "field": "Field",
     "before": "Before",
-    "after": "After"
+    "after": "After",
+    "notSignedIn": "Not signed in",
+    "account": "Account",
+    "allSignIns": "All sign-in events"
   },
   "company": {
     "details": "Details",
@@ -607,7 +615,8 @@
       "role": "Role",
       "module": "Module",
       "plan": "Plan",
-      "audit_log": "Audit log"
+      "audit_log": "Audit log",
+      "session": "Session"
     },
     "auditActions": {
       "tenants_tenant_register": "Company registered",
@@ -634,7 +643,15 @@
       "platform_staff_set": "Platform role given",
       "platform_staff_remove": "Platform role removed",
       "audit_log_export": "Audit log exported",
-      "platform_audit_export": "Platform audit log exported"
+      "platform_audit_export": "Platform audit log exported",
+      "auth_login_success": "Signed in",
+      "auth_login_failure": "Sign-in failed",
+      "auth_code_failure": "Wrong sign-in code",
+      "auth_code_lockout": "Locked after wrong codes",
+      "auth_session_logout": "Signed out",
+      "auth_session_end": "Signed out another device",
+      "auth_session_reuse": "Signed out: old session key used again",
+      "auth_tenant_switch": "Switched to this company"
     },
     "auditFields": {
       "name": "Name",
@@ -658,7 +675,13 @@
       "price_minor": "Price in poisha",
       "period_days": "Period in days",
       "max_users": "Most users",
-      "module_codes": "Modules"
+      "module_codes": "Modules",
+      "session": "Session"
+    },
+    "auditReasons": {
+      "wrong_password": "Wrong password",
+      "unknown_account": "No such account",
+      "disabled_account": "The account is disabled"
     }
   },
   "validation": {
@@ -724,10 +747,12 @@
     "STAFF_NOT_FOUND": "This person has no platform role.",
     "EXPORT_TOO_LARGE": "There are too many entries for one file. Choose a shorter period.",
     "INVALID_IMAGE": "This file is not a picture we can use. Choose a PNG, JPEG or WebP.",
+    "BODY_TOO_LARGE": "This is too large to send. Choose a smaller file.",
     "IMAGE_TOO_LARGE": "The picture is too large. The limit is 5 MB.",
     "IMAGES_DISABLED": "Pictures cannot be saved at the moment.",
     "PLAN_UNCHANGED": "The company already has this plan.",
     "INVALID_CURRENT_PASSWORD": "This is not your current password.",
-    "SESSION_NOT_FOUND": "This session has ended already."
+    "SESSION_NOT_FOUND": "This session has ended already.",
+    "OWNER_ONLY_PERMISSION": "Only the owner of the company can have this permission."
   }
 }

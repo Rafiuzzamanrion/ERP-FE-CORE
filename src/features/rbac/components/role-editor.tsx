@@ -192,11 +192,15 @@ export function RoleEditor({ roleId, copyOf }: RoleEditorProps) {
   }
 
   const isReadOnly = Boolean(roleId && (source?.is_system || !canManage));
+  const ownerOnly = new Set(
+    permissions.data.filter((item) => item.owner_only).map(({ code }) => code)
+  );
   // A copy holds only what this person can give.
   const copied = (from: Role): Permissions =>
     Object.fromEntries(
-      Object.entries(from.permissions).filter(([code, scope]) =>
-        covers(held, { [code]: scope })
+      Object.entries(from.permissions).filter(
+        ([code, scope]) =>
+          !ownerOnly.has(code) && covers(held, { [code]: scope })
       )
     );
   const initial: RoleInput = !source

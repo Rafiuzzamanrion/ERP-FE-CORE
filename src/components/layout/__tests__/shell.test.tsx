@@ -128,7 +128,7 @@ describe("NotificationsBell", () => {
   it("counts a live notification at once", async () => {
     const { user } = renderWithProviders(
       <SocketProvider>
-        <NotificationsBell />
+        <NotificationsBell area="tenant" />
       </SocketProvider>,
       { session: sessionFixture() }
     );
@@ -177,6 +177,40 @@ describe("Topbar and TenantGate", () => {
     expect(screen.queryByRole("button", { name: /Notifications/ })).toBeNull();
     expect(screen.getByText("You are not in a company yet")).toBeVisible();
     expect(screen.queryByText("secret")).toBeNull();
+  });
+
+  it("has the platform's bell in the platform area", async () => {
+    server.use(
+      http.get(`${API}/platform/notifications/unread-count`, () =>
+        HttpResponse.json({ success: true, message: "", data: { unread: 3 } })
+      ),
+      http.get(`${API}/platform/notifications`, () =>
+        HttpResponse.json({
+          success: true,
+          message: "",
+          data: [],
+          meta: { page: 1, limit: 10, total: 0, total_pages: 0 },
+        })
+      )
+    );
+    const { user } = renderWithProviders(
+      <SidebarProvider>
+        <Topbar area="platform" />
+      </SidebarProvider>,
+      {
+        session: sessionFixture({
+          tenantId: null,
+          tenants: [],
+          platformPermissions: ["platform.tenant.read"],
+        }),
+      }
+    );
+    await user.click(
+      await screen.findByRole("button", { name: /3 unread notifications/ })
+    );
+    expect(
+      screen.getByRole("link", { name: "See all notifications" })
+    ).toHaveAttribute("href", "/platform/notifications");
   });
 
   it("explains a suspended company, and opens it once it is resumed", async () => {

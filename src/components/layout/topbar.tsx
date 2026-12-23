@@ -42,8 +42,10 @@ export function Topbar({ area }: { area: Area }) {
       ) : null}
       <div className="ms-auto flex min-w-0 items-center gap-1">
         {area === "tenant" ? <TenantSwitcher /> : null}
-        {/* Notifications belong to a company. */}
-        {tenant && !tenant.suspended ? <NotificationsBell /> : null}
+        {/* In a company, notifications belong to that company. */}
+        {area === "platform" || (tenant && !tenant.suspended) ? (
+          <NotificationsBell area={area} />
+        ) : null}
         <ThemeToggle />
         <SessionSync />
         <UserMenu

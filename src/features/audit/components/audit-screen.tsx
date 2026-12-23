@@ -27,6 +27,7 @@ import {
   useListAuditLogsQuery,
 } from "../audit.api";
 import type { AuditArea, AuditLog } from "../types/audit.types";
+import { isSignInEvent, SIGN_IN_PREFIX } from "../utils/sign-in";
 import { AuditDetailSheet } from "./audit-detail-sheet";
 
 /** The codes that can be chosen are those that have a text. */
@@ -84,7 +85,10 @@ export function AuditScreen({ area }: { area: AuditArea }) {
         header: t("columns.actor"),
         cell: ({ row: { original } }) => (
           <div className="space-y-0.5">
-            <p>{original.actor_name ?? t("system")}</p>
+            <p>
+              {original.actor_name ??
+                t(isSignInEvent(original.action) ? "notSignedIn" : "system")}
+            </p>
             {original.actor_email ? (
               <p className="text-xs text-muted-foreground">
                 {original.actor_email}
@@ -101,8 +105,16 @@ export function AuditScreen({ area }: { area: AuditArea }) {
       {
         id: "entity_type",
         header: t("columns.entity"),
-        cell: ({ row: { original } }) =>
-          label("entities", original.entity_type),
+        cell: ({ row: { original } }) => (
+          <div className="space-y-0.5">
+            <p>{label("entities", original.entity_type)}</p>
+            {original.entity_email ? (
+              <p className="text-xs text-muted-foreground">
+                {original.entity_email}
+              </p>
+            ) : null}
+          </div>
+        ),
       },
       ...(area === "platform"
         ? [
@@ -157,12 +169,15 @@ export function AuditScreen({ area }: { area: AuditArea }) {
               {
                 key: "action",
                 label: t("columns.action"),
-                options: ACTIONS.filter(
-                  (key) => area === "platform" || !isPlatformOnly(key)
-                ).map((key) => ({
-                  value: toCode(key),
-                  label: label("auditActions", key),
-                })),
+                options: [
+                  { value: SIGN_IN_PREFIX, label: t("allSignIns") },
+                  ...ACTIONS.filter(
+                    (key) => area === "platform" || !isPlatformOnly(key)
+                  ).map((key) => ({
+                    value: toCode(key),
+                    label: label("auditActions", key),
+                  })),
+                ],
               },
               {
                 key: "entity_type",

@@ -5,16 +5,24 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { useMarkNotificationReadMutation } from "../notifications.api";
-import type { AppNotification } from "../types/notifications.types";
+import type {
+  AppNotification,
+  NotificationArea,
+} from "../types/notifications.types";
+
+interface NotificationItemProps {
+  area: NotificationArea;
+  item: AppNotification;
+}
 
 /** Clicking it marks it as read. */
-export function NotificationItem({ item }: { item: AppNotification }) {
+export function NotificationItem({ area, item }: NotificationItemProps) {
   const [markRead] = useMarkNotificationReadMutation();
   return (
     <Button
       variant="ghost"
       className="h-auto w-full items-start justify-start gap-3 rounded-none px-4 py-3 text-start whitespace-normal"
-      onClick={() => !item.read_at && void markRead(item.id)}
+      onClick={() => !item.read_at && void markRead({ area, id: item.id })}
     >
       <span
         className={cn(

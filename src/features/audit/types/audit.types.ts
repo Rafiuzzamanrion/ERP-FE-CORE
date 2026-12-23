@@ -19,6 +19,9 @@ export interface AuditLog {
   action: string;
   entity_type: string;
   entity_id: string | null;
+  /** Only when the entry is about an account. */
+  entity_name: string | null;
+  entity_email: string | null;
   changes: Record<string, AuditChange>;
   ip: string | null;
   request_id: string;
@@ -27,6 +30,7 @@ export interface AuditLog {
 
 export interface AuditLogFilter {
   search?: string;
+  /** One code, or a beginning that ends in a dot, such as "auth.". */
   action?: string;
   entity_type?: string;
   /** Moments in ISO 8601. The end is not included. */

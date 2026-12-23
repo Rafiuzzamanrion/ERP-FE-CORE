@@ -178,6 +178,15 @@ describe("DataTable", () => {
     expect(onSelect).toHaveBeenCalledWith(rows[0]);
   });
 
+  it("keeps a row's menu open while the page updates", async () => {
+    const rowActions = () => [{ label: "Open", onSelect: vi.fn() }];
+    const { user, rerender } = show({ rowActions: rowActions() });
+    const [button] = screen.getAllByRole("button", { name: "Actions" });
+    await user.click(button as HTMLElement);
+    rerender(<People rowActions={rowActions()} />);
+    expect(screen.getByRole("menuitem", { name: "Open" })).toBeVisible();
+  });
+
   it("hides a column", async () => {
     const { user } = show();
     await user.click(screen.getByRole("button", { name: "Columns" }));

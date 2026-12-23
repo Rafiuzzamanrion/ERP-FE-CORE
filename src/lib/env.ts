@@ -18,6 +18,8 @@ const serverSchema = z
     AUTH_URL: z.url(),
     AUTH_GOOGLE_ID: optional,
     AUTH_GOOGLE_SECRET: optional,
+    /** Where this server reaches the API, if not at the public address. */
+    API_INTERNAL_URL: optional.pipe(z.url().optional()),
   })
   .refine(
     (env) =>

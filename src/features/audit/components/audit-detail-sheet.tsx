@@ -24,6 +24,7 @@ import {
 import { useLabel } from "@/hooks/use-label";
 
 import type { AuditArea, AuditLog } from "../types/audit.types";
+import { isSignInEvent } from "../utils/sign-in";
 
 function show(value: unknown): string {
   if (value === undefined || value === null || value === "") return "–";
@@ -44,6 +45,7 @@ export function AuditDetailSheet({
 }: AuditDetailSheetProps) {
   const t = useTranslations("audit");
   const label = useLabel();
+  const isSignIn = isSignInEvent(log.action);
   const changes = Object.entries(log.changes);
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
@@ -59,13 +61,21 @@ export function AuditDetailSheet({
             items={[
               {
                 label: t("columns.actor"),
-                value: log.actor_name ?? t("system"),
+                value: log.actor_name ?? t(isSignIn ? "notSignedIn" : "system"),
               },
               { label: t("email"), value: log.actor_email },
               {
                 label: t("columns.entity"),
                 value: label("entities", log.entity_type),
               },
+              ...(log.entity_email
+                ? [
+                    {
+                      label: t("account"),
+                      value: `${log.entity_name} (${log.entity_email})`,
+                    },
+                  ]
+                : []),
               { label: t("entityId"), value: log.entity_id },
               ...(area === "platform"
                 ? [{ label: t("columns.tenant"), value: log.tenant_name }]
@@ -105,7 +115,9 @@ export function AuditDetailSheet({
                           {show(change.before)}
                         </TableCell>
                         <TableCell className="align-top wrap-anywhere whitespace-normal">
-                          {show(change.after)}
+                          {isSignIn && field === "reason"
+                            ? label("auditReasons", show(change.after))
+                            : show(change.after)}
                         </TableCell>
                       </TableRow>
                     ))}

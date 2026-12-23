@@ -91,8 +91,45 @@ interface DataTableProps<TRow extends RowData & { id: string }> {
   className?: string;
 }
 
+const ACTIONS = "_actions";
 const NO_ROWS: never[] = [];
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
+
+/**
+ * Not a `cell` of the columns: screens make new actions at every render, which
+ * would make a new cell and close the open menu.
+ */
+function RowMenu<TRow>({
+  row,
+  actions,
+}: {
+  row: TRow;
+  actions: RowAction<TRow>[];
+}) {
+  const t = useTranslations("table");
+  const shown = actions.filter((action) => !action.isHidden?.(row));
+  if (shown.length === 0) return null;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon-sm" aria-label={t("rowActions")}>
+          <LuEllipsis />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {shown.map((action) => (
+          <DropdownMenuItem
+            key={action.label}
+            variant={action.isDestructive ? "destructive" : "default"}
+            onSelect={() => action.onSelect(row)}
+          >
+            {action.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 /** The server does the paging, sorting and filtering. The address holds the choices. */
 export function DataTable<TRow extends RowData & { id: string }>({
@@ -116,6 +153,7 @@ export function DataTable<TRow extends RowData & { id: string }>({
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [columnVisibility, setColumnVisibility] = useState({});
   const isSelectable = Boolean(bulkActions);
+  const hasActions = Boolean(rowActions?.length);
 
   const columns = useMemo(() => {
     const select: DataTableColumn<TRow> = {
@@ -143,47 +181,17 @@ export function DataTable<TRow extends RowData & { id: string }>({
       ),
     };
     const actions: DataTableColumn<TRow> = {
-      id: "_actions",
+      id: ACTIONS,
       enableSorting: false,
       enableHiding: false,
       header: () => <span className="sr-only">{t("rowActions")}</span>,
-      cell: ({ row }) => {
-        const shown = rowActions?.filter(
-          (action) => !action.isHidden?.(row.original)
-        );
-        if (!shown?.length) return null;
-        return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t("rowActions")}
-              >
-                <LuEllipsis />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {shown.map((action) => (
-                <DropdownMenuItem
-                  key={action.label}
-                  variant={action.isDestructive ? "destructive" : "default"}
-                  onSelect={() => action.onSelect(row.original)}
-                >
-                  {action.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        );
-      },
     };
     return [
       ...(isSelectable ? [select] : []),
       ...ownColumns,
-      ...(rowActions?.length ? [actions] : []),
+      ...(hasActions ? [actions] : []),
     ];
-  }, [isSelectable, ownColumns, rowActions, t]);
+  }, [hasActions, isSelectable, ownColumns, t]);
 
   const sorting = useMemo<SortingState>(
     () => (params.sort ? [params.sort] : []),
@@ -258,7 +266,11 @@ export function DataTable<TRow extends RowData & { id: string }>({
       >
         {row.getVisibleCells().map((cell) => (
           <TableCell key={cell.id}>
-            <table.FlexRender cell={cell} />
+            {rowActions && cell.column.id === ACTIONS ? (
+              <RowMenu row={row.original} actions={rowActions} />
+            ) : (
+              <table.FlexRender cell={cell} />
+            )}
           </TableCell>
         ))}
       </TableRow>

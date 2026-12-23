@@ -23,14 +23,20 @@ import {
   useListNotificationsQuery,
   useMarkAllNotificationsReadMutation,
 } from "../notifications.api";
+import type { NotificationArea } from "../types/notifications.types";
 import { NotificationItem } from "./notification-item";
 
 const MAX_SHOWN = 99;
 
-function LatestNotifications() {
+interface AreaProps {
+  area: NotificationArea;
+}
+
+function LatestNotifications({ area }: AreaProps) {
   const t = useTranslations("shell");
   const { data, isLoading, isError, refetch } = useListNotificationsQuery({
-    limit: 10,
+    area,
+    query: { limit: 10 },
   });
 
   if (isLoading) return <LoadingSkeleton className="p-4" count={3} />;
@@ -49,7 +55,7 @@ function LatestNotifications() {
       <ul className="divide-y">
         {data.data.map((item) => (
           <li key={item.id}>
-            <NotificationItem item={item} />
+            <NotificationItem area={area} item={item} />
           </li>
         ))}
       </ul>
@@ -57,10 +63,10 @@ function LatestNotifications() {
   );
 }
 
-export function NotificationsBell() {
+export function NotificationsBell({ area }: AreaProps) {
   const t = useTranslations("shell");
   const [isOpen, setIsOpen] = useState(false);
-  const { data: unread = 0 } = useGetUnreadCountQuery();
+  const { data: unread = 0 } = useGetUnreadCountQuery(area);
   const [markAllRead, { isLoading }] = useMarkAllNotificationsReadMutation();
   useLiveNotifications();
 
@@ -97,17 +103,21 @@ export function NotificationsBell() {
               variant="ghost"
               size="sm"
               disabled={isLoading}
-              onClick={() => void markAllRead()}
+              onClick={() => void markAllRead(area)}
             >
               {t("markAllRead")}
             </Button>
           ) : null}
         </div>
-        <LatestNotifications />
+        <LatestNotifications area={area} />
         <div className="border-t p-1">
           <Button variant="ghost" size="sm" className="w-full" asChild>
             <Link
-              href="/app/settings/notifications"
+              href={
+                area === "platform"
+                  ? "/platform/notifications"
+                  : "/app/settings/notifications"
+              }
               onClick={() => setIsOpen(false)}
             >
               {t("allNotifications")}

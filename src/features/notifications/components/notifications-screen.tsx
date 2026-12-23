@@ -19,21 +19,23 @@ import {
   useListNotificationsQuery,
   useMarkAllNotificationsReadMutation,
 } from "../notifications.api";
+import type { NotificationArea } from "../types/notifications.types";
 import { NotificationItem } from "./notification-item";
 
 /** The bell listens for new ones, and reloads this list too. */
-export function NotificationsScreen() {
+export function NotificationsScreen({ area }: { area: NotificationArea }) {
   const t = useTranslations("notifications");
-  const tp = useTranslations("pages.notifications");
+  const tp = useTranslations(
+    area === "platform" ? "pages.platformNotifications" : "pages.notifications"
+  );
   const params = useTableParams();
   const { page, limit } = params;
   const isUnreadOnly = params.filters.show === "unread";
   const { data, isLoading, isError, refetch } = useListNotificationsQuery({
-    page,
-    limit,
-    unread_only: isUnreadOnly || undefined,
+    area,
+    query: { page, limit, unread_only: isUnreadOnly || undefined },
   });
-  const { data: unread = 0 } = useGetUnreadCountQuery();
+  const { data: unread = 0 } = useGetUnreadCountQuery(area);
   const [markAll, { isLoading: isMarking }] =
     useMarkAllNotificationsReadMutation();
   const act = useApiAction();
@@ -54,7 +56,7 @@ export function NotificationsScreen() {
       <ul className="divide-y">
         {data.data.map((item) => (
           <li key={item.id}>
-            <NotificationItem item={item} />
+            <NotificationItem area={area} item={item} />
           </li>
         ))}
       </ul>
@@ -71,7 +73,7 @@ export function NotificationsScreen() {
             <LoadingButton
               variant="outline"
               isLoading={isMarking}
-              onClick={() => void act(markAll(), t("allRead"))}
+              onClick={() => void act(markAll(area), t("allRead"))}
             >
               {t("markAllRead")}
             </LoadingButton>

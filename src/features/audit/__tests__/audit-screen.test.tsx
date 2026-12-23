@@ -22,6 +22,8 @@ const log = (extra: Partial<AuditLog>): AuditLog => ({
   actor_id: "u1",
   actor_name: "Rahim Uddin",
   actor_email: "rahim@example.com",
+  entity_name: null,
+  entity_email: null,
   action: "users.user.set_roles",
   entity_type: "user",
   entity_id: "m1",
@@ -88,6 +90,54 @@ describe("AuditScreen", () => {
     ).toBeVisible();
     expect(sheet.getByText("203.0.113.9")).toBeVisible();
     expect(sheet.queryByRole("link", { name: "Open company" })).toBeNull();
+  });
+
+  it("filters all sign-in events at once", async () => {
+    const api = mockApi({ "GET /audit-logs": logs });
+    const { user } = renderWithProviders(<AuditScreen area="tenant" />, {
+      session,
+    });
+    await screen.findByText("stock.item.count");
+    await user.click(screen.getByRole("combobox", { name: "Action" }));
+    expect(
+      screen.getByRole("option", { name: "Sign-in failed" })
+    ).toBeVisible();
+    await user.click(
+      screen.getByRole("option", { name: "All sign-in events" })
+    );
+    await waitFor(() =>
+      expect(api.of("GET /audit-logs").at(-1)?.query.action).toBe("auth.")
+    );
+  });
+
+  it("names the account of a failed sign-in, but nobody as the actor", async () => {
+    mockApi({
+      "GET /audit-logs": pageOf([
+        log({
+          actor_id: null,
+          actor_name: null,
+          actor_email: null,
+          entity_name: "Karim Ali",
+          entity_email: "karim@example.com",
+          action: "auth.login.failure",
+          changes: { reason: { before: null, after: "wrong_password" } },
+        }),
+      ]),
+    });
+    const { user } = renderWithProviders(<AuditScreen area="tenant" />, {
+      session,
+    });
+    const cell = await screen.findByRole("cell", { name: /karim@example.com/ });
+    expect(cell).toBeVisible();
+    expect(screen.getByRole("cell", { name: "Not signed in" })).toBeVisible();
+    expect(screen.queryByText("System")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Actions" }));
+    await user.click(screen.getByRole("menuitem", { name: "Show details" }));
+    const sheet = within(await screen.findByRole("dialog"));
+    expect(
+      sheet.getByRole("row", { name: "Reason – Wrong password" })
+    ).toBeVisible();
+    expect(sheet.getByText(/Karim Ali/)).toBeVisible();
   });
 
   it("saves the export with the same filters", async () => {

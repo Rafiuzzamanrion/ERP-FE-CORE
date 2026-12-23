@@ -121,6 +121,10 @@ test("a custom role changes the menu of who gets it", async () => {
   await owner.goto("/app/settings/roles");
   await owner.getByRole("link", { name: "New role" }).click();
   await owner.getByLabel(/^Name/).fill(ROLE);
+  // Only the Owner role may hold this one.
+  await expect(
+    owner.getByRole("checkbox", { name: /^Manage the company/ })
+  ).toBeDisabled();
   await owner.getByRole("checkbox", { name: "See the audit log" }).click();
   await owner.getByRole("button", { name: "Create role" }).click();
   await expect(row(owner, ROLE)).toContainText("Custom");
@@ -143,6 +147,12 @@ test("a custom role changes the menu of who gets it", async () => {
   await owner.goto("/app/settings/roles");
   await chooseAction(owner, ROLE, "Delete");
   await expect(owner.getByText(/1 person has the role/)).toBeVisible();
+});
+
+test("the audit log shows who signed in", async () => {
+  await owner.goto("/app/settings/audit?action=auth.");
+  await expect(row(owner, "Signed in").first()).toBeVisible();
+  await expect(row(owner, "Company registered")).toHaveCount(0);
 });
 
 test("the audit log can be saved as an Excel file", async () => {
@@ -220,7 +230,7 @@ test("platform staff grant a module, suspend and resume", async ({
   await enterCode(platform, PLATFORM, since);
   await expect(platform).toHaveURL(/\/platform$/);
   await checkPages(platform, "/platform", [
-    ...["tenants", "plans", "staff", "audit", "account"],
+    ...["tenants", "plans", "staff", "audit", "notifications", "account"],
   ]);
 
   await platform.goto(
