@@ -17,7 +17,7 @@ import { Topbar } from "../topbar";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/app/users",
+  usePathname: () => "/app/settings/users",
   useRouter: () => router,
 }));
 vi.mock("@/lib/auth-client", { spy: true });
@@ -78,7 +78,12 @@ describe("AppSidebar", () => {
     const names = within(menu)
       .getAllByRole("link")
       .map((link) => link.textContent);
-    expect(names).toEqual(["Dashboard", "Users"]);
+    expect(names).toEqual([
+      "Dashboard",
+      "Users",
+      "Notifications",
+      "My account",
+    ]);
     expect(within(menu).getByRole("link", { name: "Users" })).toHaveAttribute(
       "aria-current",
       "page"
@@ -174,12 +179,16 @@ describe("Topbar and TenantGate", () => {
     expect(screen.queryByText("secret")).toBeNull();
   });
 
-  it("explains a suspended company", () => {
+  it("explains a suspended company, and opens it once it is resumed", async () => {
+    vi.mocked(authClient.changeSession).mockResolvedValue(sessionFixture());
     const [first] = sessionFixture().tenants;
     const tenants = first ? [{ ...first, suspended: true }] : [];
-    renderWithProviders(<TenantGate>secret</TenantGate>, {
+    const { user } = renderWithProviders(<TenantGate>secret</TenantGate>, {
       session: sessionFixture({ tenants }),
     });
     expect(screen.getByText("This company is suspended")).toBeVisible();
+    expect(screen.queryByText("secret")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Check again" }));
+    expect(await screen.findByText("secret")).toBeVisible();
   });
 });

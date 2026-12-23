@@ -6,13 +6,14 @@ import Google from "next-auth/providers/google";
 import { z } from "zod";
 
 import type { Challenge, TokenPair } from "@/features/auth/types/auth.types";
+import { authCookies } from "@/lib/auth-cookies";
 import {
   renewIfNeeded,
   startSession,
   switchTenant,
 } from "@/lib/backend-session";
 import { serverEnv } from "@/lib/env";
-import { ServerApiError, callBackend } from "@/lib/server-api";
+import { ServerApiError, callBackend, type Visitor } from "@/lib/server-api";
 import { encodeChallenge } from "@/lib/sign-in-code";
 
 /** Its `code` reaches the browser. It is a backend code or a two-factor challenge. */
@@ -33,19 +34,25 @@ const updateInput = z.discriminatedUnion("action", [
   z.object({ action: z.literal("switch-tenant"), tenantId: z.uuid() }),
 ]);
 
-const visitorAddress = async () => (await headers()).get("x-forwarded-for");
+async function currentVisitor(): Promise<Visitor> {
+  const incoming = await headers();
+  return {
+    forwardedFor: incoming.get("x-forwarded-for"),
+    userAgent: incoming.get("user-agent"),
+  };
+}
 
 async function signInAtBackend(path: string, body: unknown): Promise<User> {
-  const forwardedFor = await visitorAddress();
+  const visitor = await currentVisitor();
   try {
     const result = await callBackend<TokenPair | Challenge>(path, {
       body,
-      forwardedFor,
+      visitor,
     });
     if (result.status === "two_factor_required") {
       throw new SignInRefused(encodeChallenge(result));
     }
-    const backend = await startSession(result, forwardedFor);
+    const backend = await startSession(result, visitor);
     return { id: backend.userId, backend };
   } catch (error) {
     if (error instanceof ServerApiError) throw new SignInRefused(error.code);
@@ -57,11 +64,12 @@ export const isGoogleEnabled = () => Boolean(serverEnv().AUTH_GOOGLE_ID);
 
 export const { handlers, auth } = NextAuth(() => {
   const env = serverEnv();
+  const isSecure = env.AUTH_URL.startsWith("https:");
   return {
     secret: env.AUTH_SECRET,
     trustHost: true,
-    // Gives the cookies their __Secure- names.
-    useSecureCookies: env.AUTH_URL.startsWith("https:"),
+    useSecureCookies: isSecure,
+    cookies: authCookies(isSecure),
     pages: { signIn: "/login", error: "/login" },
     // As long as the backend's refresh token.
     session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
@@ -110,7 +118,7 @@ export const { handlers, auth } = NextAuth(() => {
         if (!token.backend) return null;
 
         const { backend } = token;
-        const forwardedFor = await visitorAddress();
+        const visitor = await currentVisitor();
         const change =
           trigger === "update"
             ? updateInput.safeParse(session).data
@@ -120,22 +128,18 @@ export const { handlers, auth } = NextAuth(() => {
           try {
             return {
               sub: token.sub,
-              backend: await switchTenant(
-                backend,
-                change.tenantId,
-                forwardedFor
-              ),
+              backend: await switchTenant(backend, change.tenantId, visitor),
             };
           } catch (error) {
             const refused = error instanceof ServerApiError ? error : null;
             if (refused?.status === 401) return null;
             const code = refused?.code ?? "UNKNOWN";
-            const current = await renewIfNeeded(backend, forwardedFor);
+            const current = await renewIfNeeded(backend, visitor);
             return current && { sub: token.sub, backend: current, error: code };
           }
         }
 
-        const renewed = await renewIfNeeded(backend, forwardedFor, {
+        const renewed = await renewIfNeeded(backend, visitor, {
           force: change?.action === "refresh",
         });
         return renewed && { sub: token.sub, backend: renewed };
@@ -160,12 +164,12 @@ export const { handlers, auth } = NextAuth(() => {
       async signOut(message) {
         const backend = "token" in message ? message.token?.backend : undefined;
         if (!backend) return;
-        const forwardedFor = await visitorAddress();
-        const current = await renewIfNeeded(backend, forwardedFor);
+        const visitor = await currentVisitor();
+        const current = await renewIfNeeded(backend, visitor);
         if (!current) return;
         await callBackend("/auth/logout", {
           body: { refresh_token: current.refreshToken },
-          forwardedFor,
+          visitor,
         }).catch(() => undefined);
       },
     },

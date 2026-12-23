@@ -11,7 +11,7 @@ import type {
   TenantOption,
   TokenPair,
 } from "@/features/auth/types/auth.types";
-import { ServerApiError, callBackend } from "@/lib/server-api";
+import { ServerApiError, callBackend, type Visitor } from "@/lib/server-api";
 import type { Permissions } from "@/types/roles";
 
 export interface BackendSession {
@@ -36,8 +36,8 @@ const tokensOf = (pair: TokenPair) => ({
     Math.max(pair.expires_in - 300, (pair.expires_in * 2) / 3) * 1000,
 });
 
-async function loadProfile(accessToken: string, forwardedFor: string | null) {
-  const me = await callBackend<Me>("/auth/me", { accessToken, forwardedFor });
+async function loadProfile(accessToken: string, visitor: Visitor | null) {
+  const me = await callBackend<Me>("/auth/me", { accessToken, visitor });
   return {
     userId: me.user.id,
     tenantId: me.tenant_id,
@@ -50,9 +50,9 @@ async function loadProfile(accessToken: string, forwardedFor: string | null) {
 
 export async function startSession(
   pair: TokenPair,
-  forwardedFor: string | null
+  visitor: Visitor | null
 ): Promise<BackendSession> {
-  const profile = await loadProfile(pair.access_token, forwardedFor);
+  const profile = await loadProfile(pair.access_token, visitor);
   return { ...tokensOf(pair), ...profile };
 }
 
@@ -88,17 +88,17 @@ function rotate(
   session: BackendSession,
   path: string,
   body: Record<string, string>,
-  forwardedFor: string | null
+  visitor: Visitor | null
 ): Promise<BackendSession> {
   const key = session.refreshToken;
   const running = (async () => {
     const pair = await callBackend<TokenPair>(path, {
       body: { ...body, refresh_token: key },
       accessToken: session.accessToken,
-      forwardedFor,
+      visitor,
     });
     try {
-      return await startSession(pair, forwardedFor);
+      return await startSession(pair, visitor);
     } catch (error) {
       // The old token is spent, so the new ones must survive a failing profile.
       if (error instanceof ServerApiError && error.status === 401) throw error;
@@ -119,7 +119,7 @@ function rotate(
 /** The session to continue with, or null when it has ended. */
 export async function renewIfNeeded(
   session: BackendSession,
-  forwardedFor: string | null,
+  visitor: Visitor | null,
   { force = false } = {}
 ): Promise<BackendSession | null> {
   try {
@@ -128,7 +128,7 @@ export async function renewIfNeeded(
       const isEnough = !force || current !== session;
       return isEnough && Date.now() < current.refreshAt
         ? current
-        : rotate(current, "/auth/refresh", {}, forwardedFor);
+        : rotate(current, "/auth/refresh", {}, visitor);
     });
   } catch (error) {
     if (error instanceof ServerApiError && error.status === 401) return null;
@@ -140,11 +140,11 @@ export async function renewIfNeeded(
 export async function switchTenant(
   session: BackendSession,
   tenantId: string,
-  forwardedFor: string | null
+  visitor: Visitor | null
 ): Promise<BackendSession> {
-  const current = await renewIfNeeded(session, forwardedFor);
+  const current = await renewIfNeeded(session, visitor);
   if (!current) throw new ServerApiError("INVALID_REFRESH_TOKEN", 401);
   return withNewest(current, (newest) =>
-    rotate(newest, "/auth/switch-tenant", { tenant_id: tenantId }, forwardedFor)
+    rotate(newest, "/auth/switch-tenant", { tenant_id: tenantId }, visitor)
   );
 }

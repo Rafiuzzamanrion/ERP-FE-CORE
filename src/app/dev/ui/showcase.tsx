@@ -8,7 +8,10 @@ import { z } from "zod";
 
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { DynamicThemeProvider } from "@/components/providers/dynamic-theme-provider";
-import { AvatarWithName } from "@/components/shared/avatar-with-name";
+import {
+  AvatarWithName,
+  PictureAvatar,
+} from "@/components/shared/avatar-with-name";
 import { ChartCard } from "@/components/shared/chart-card";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { CopyButton } from "@/components/shared/copy-button";
@@ -17,19 +20,25 @@ import {
   type DataTableColumn,
 } from "@/components/shared/data-table/data-table";
 import { useTableParams } from "@/components/shared/data-table/use-table-params";
+import { DatePicker } from "@/components/shared/date-picker";
 import { DateTime } from "@/components/shared/date-time";
+import { DetailsList } from "@/components/shared/details-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { FormAlert } from "@/components/shared/form/form-alert";
 import { FormCheckbox } from "@/components/shared/form/form-checkbox";
+import { FormCheckboxGroup } from "@/components/shared/form/form-checkbox-group";
 import { FormCode } from "@/components/shared/form/form-code";
+import { FormCombobox } from "@/components/shared/form/form-combobox";
 import { FormDatePicker } from "@/components/shared/form/form-date-picker";
 import { FormInput } from "@/components/shared/form/form-input";
+import { FormModal } from "@/components/shared/form/form-modal";
 import { FormPhone } from "@/components/shared/form/form-phone";
 import { FormSelect } from "@/components/shared/form/form-select";
 import { FormSwitch } from "@/components/shared/form/form-switch";
 import { FormTextarea } from "@/components/shared/form/form-textarea";
+import { FormTimezone } from "@/components/shared/form/form-timezone";
 import { IconButton } from "@/components/shared/icon-button";
 import { LoadingButton } from "@/components/shared/loading-button";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
@@ -39,10 +48,13 @@ import { FadeIn } from "@/components/shared/motion/fade-in";
 import { NavTabs } from "@/components/shared/nav-tabs";
 import { PageHeader } from "@/components/shared/page-header";
 import { SearchInput } from "@/components/shared/search-input";
+import { SectionCard } from "@/components/shared/section-card";
 import { SectionHeader } from "@/components/shared/section-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { FileDropzone } from "@/components/shared/upload/file-dropzone";
+import { ImageUpload } from "@/components/shared/upload/image-upload";
+import { useConfirm } from "@/components/shared/use-confirm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -299,6 +311,102 @@ function CodeDemo() {
   return <FormCode control={control} name="code" label="6-digit code" />;
 }
 
+const modules = [
+  { value: "hrm", label: "Human resources", hint: "Staff and leave" },
+  { value: "crm", label: "Customer relations" },
+  { value: "pos", label: "Point of sale", disabled: true },
+];
+
+function SettingsDemo() {
+  const [day, setDay] = useState("2026-12-22");
+  const [isEditing, setIsEditing] = useState(false);
+  const { ask, dialog } = useConfirm();
+  const { control, handleSubmit } = useForm({
+    defaultValues: { module: "hrm", timezone: "Asia/Dhaka", modules: ["hrm"] },
+  });
+  const pretend = async () => {
+    toast.success("Saved");
+    return true;
+  };
+  return (
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+      <SectionCard title="Company" description="A card of a settings page">
+        <ImageUpload
+          label="Upload a logo"
+          preview={<PictureAvatar name="Dev Company" imageUrl={null} />}
+          hasImage
+          onSave={pretend}
+          onRemove={pretend}
+        />
+        <DetailsList
+          items={[
+            { label: "Plan", value: "Trial" },
+            { label: "Phone", value: null },
+          ]}
+        />
+      </SectionCard>
+      <SectionCard
+        title="Choices"
+        actions={
+          <Button size="sm" onClick={() => setIsEditing(true)}>
+            Open form
+          </Button>
+        }
+      >
+        <FieldGroup className="gap-5">
+          <FormCombobox
+            control={control}
+            name="module"
+            label="Combobox"
+            options={modules}
+          />
+          <FormTimezone control={control} name="timezone" label="Time zone" />
+          <FormCheckboxGroup
+            control={control}
+            name="modules"
+            label="Modules"
+            options={modules}
+          />
+        </FieldGroup>
+        <div className="flex flex-wrap gap-3">
+          <DatePicker aria-label="A day" value={day} onChange={setDay} />
+          <Button
+            variant="outline"
+            onClick={() =>
+              ask({
+                title: "End this session?",
+                description: "The device has to sign in again.",
+                confirmLabel: "End",
+                run: pretend,
+              })
+            }
+          >
+            Ask first
+          </Button>
+        </div>
+      </SectionCard>
+      {isEditing ? (
+        <FormModal
+          title="A form in a dialog"
+          submitLabel="Save"
+          isLoading={false}
+          alert={null}
+          onClose={() => setIsEditing(false)}
+          onSubmit={handleSubmit(() => setIsEditing(false))}
+        >
+          <FormCheckboxGroup
+            control={control}
+            name="modules"
+            label="Modules"
+            options={modules}
+          />
+        </FormModal>
+      ) : null}
+      {dialog}
+    </div>
+  );
+}
+
 function Section({
   title,
   description,
@@ -491,6 +599,10 @@ export function Showcase() {
               />
             </CardContent>
           </Card>
+        </Section>
+
+        <Section title="Settings pages">
+          <SettingsDemo />
         </Section>
 
         <Section title="Navigation and search">

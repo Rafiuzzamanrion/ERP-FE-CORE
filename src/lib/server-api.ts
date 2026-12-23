@@ -13,21 +13,31 @@ export class ServerApiError extends Error {
   }
 }
 
+/** Who is really asking. The backend sees only this server otherwise. */
+export interface Visitor {
+  /** Without the address, all visitors share one rate limit. */
+  forwardedFor: string | null;
+  /** Names the browser in the list of active sessions. */
+  userAgent: string | null;
+}
+
 interface CallOptions {
   body?: unknown;
   accessToken?: string;
-  /** The visitor's address. Without it, all visitors share one rate limit. */
-  forwardedFor: string | null;
+  visitor: Visitor | null;
 }
 
 export async function callBackend<T>(
   path: string,
-  { body, accessToken, forwardedFor }: CallOptions
+  { body, accessToken, visitor }: CallOptions
 ): Promise<T> {
   const headers = new Headers();
   if (body !== undefined) headers.set("Content-Type", "application/json");
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
-  if (forwardedFor) headers.set("X-Forwarded-For", forwardedFor);
+  if (visitor?.forwardedFor) {
+    headers.set("X-Forwarded-For", visitor.forwardedFor);
+  }
+  if (visitor?.userAgent) headers.set("User-Agent", visitor.userAgent);
 
   let response: Response;
   try {

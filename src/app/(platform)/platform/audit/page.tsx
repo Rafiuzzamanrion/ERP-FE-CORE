@@ -1,10 +1,8 @@
-import {
-  pageMetadata,
-  PlaceholderPage,
-} from "@/components/layout/placeholder-page";
+import { AuditScreen } from "@/features/audit/components/audit-screen";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const generateMetadata = () => pageMetadata("audit");
+export const generateMetadata = () => pageMetadata("platformAudit");
 
 export default function Page() {
-  return <PlaceholderPage page="audit" />;
+  return <AuditScreen area="platform" />;
 }

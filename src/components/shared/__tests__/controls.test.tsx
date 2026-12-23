@@ -12,7 +12,9 @@ import { pageList, Pagination } from "../pagination";
 import { SearchInput } from "../search-input";
 import { FileDropzone } from "../upload/file-dropzone";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/app/users/42" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/app/settings/users/42",
+}));
 
 describe("Modal", () => {
   it("has a title and a description, and closes with Escape", async () => {
@@ -191,13 +193,13 @@ it("NavTabs marks the tab that the page is under", () => {
       label="People"
       tabs={[
         { href: "/app", label: "Home" },
-        { href: "/app/users", label: "Users" },
+        { href: "/app/settings/users", label: "Users" },
       ]}
     />
   );
   const tab = screen.getByRole("tab", { name: "Users" });
   expect(tab).toHaveAttribute("aria-selected", "true");
-  expect(tab).toHaveAttribute("href", "/app/users");
+  expect(tab).toHaveAttribute("href", "/app/settings/users");
   expect(screen.getByRole("tab", { name: "Home" })).toHaveAttribute(
     "aria-selected",
     "false"

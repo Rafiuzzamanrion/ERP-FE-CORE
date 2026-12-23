@@ -10,6 +10,6 @@ export default async function warmUp() {
     "/accept-invite",
     "/dev/ui",
   ]) {
-    await fetch(`http://localhost:3000${path}`);
+    await fetch(`http://localhost:3010${path}`);
   }
 }

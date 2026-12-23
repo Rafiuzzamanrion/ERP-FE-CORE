@@ -13,6 +13,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { findNavItem } from "@/config/nav";
+import { SessionSync } from "@/features/auth/components/session-sync";
 import { UserMenu } from "@/features/auth/components/user-menu";
 import { NotificationsBell } from "@/features/notifications/components/notifications-bell";
 import { TenantSwitcher } from "@/features/tenants/components/tenant-switcher";
@@ -44,7 +45,12 @@ export function Topbar({ area }: { area: Area }) {
         {/* Notifications belong to a company. */}
         {tenant && !tenant.suspended ? <NotificationsBell /> : null}
         <ThemeToggle />
-        <UserMenu />
+        <SessionSync />
+        <UserMenu
+          accountHref={
+            area === "platform" ? "/platform/account" : "/app/settings/account"
+          }
+        />
       </div>
     </header>
   );

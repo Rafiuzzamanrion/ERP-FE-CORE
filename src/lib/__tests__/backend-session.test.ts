@@ -141,16 +141,22 @@ describe("renewIfNeeded", () => {
     });
   });
 
-  it("passes on the visitor's address, for the backend's rate limits", async () => {
+  it("passes on the visitor's address and browser", async () => {
     const seen = vi.fn();
     server.use(
       http.post(`${API}/auth/refresh`, ({ request }) => {
-        seen(request.headers.get("x-forwarded-for"));
+        seen(
+          request.headers.get("x-forwarded-for"),
+          request.headers.get("user-agent")
+        );
         return ok(pair("2"));
       })
     );
-    await renewIfNeeded(session(), "203.0.113.9");
-    expect(seen).toHaveBeenCalledWith("203.0.113.9");
+    await renewIfNeeded(session(), {
+      forwardedFor: "203.0.113.9",
+      userAgent: "Browser/1.0",
+    });
+    expect(seen).toHaveBeenCalledWith("203.0.113.9", "Browser/1.0");
   });
 });
 

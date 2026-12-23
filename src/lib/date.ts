@@ -33,6 +33,35 @@ export function fromNow(iso: string): string {
   return dayjs.utc(iso).fromNow();
 }
 
+/** The moment a day begins for the viewer, in ISO 8601. `plusDays` moves to a later day. */
+export function startOfDay(
+  date: string,
+  timezone = DEFAULT_TIMEZONE,
+  plusDays = 0
+): string {
+  const day = dayjs.utc(date, API_DATE, true).add(plusDays, "day");
+  return dayjs.tz(day.format(API_DATE), API_DATE, timezone).toISOString();
+}
+
+/** The viewer's calendar date at that moment, as the API writes dates. */
+export function calendarDateOf(
+  iso: string,
+  timezone = DEFAULT_TIMEZONE
+): string {
+  return dayjs.utc(iso).tz(timezone).format(API_DATE);
+}
+
+let zones: { value: string; label: string }[] | undefined;
+
+/** Every time zone that the browser knows. */
+export function timezones() {
+  zones ??= Intl.supportedValuesOf("timeZone").map((value) => ({
+    value,
+    label: value.replaceAll("_", " "),
+  }));
+  return zones;
+}
+
 /** A calendar date has no time zone, so these two never go through UTC. */
 export function toApiDate(date: Date): string {
   return dayjs(date).format(API_DATE);

@@ -32,6 +32,19 @@ export function readTableParams(params: URLSearchParams) {
   };
 }
 
+/** What every list endpoint takes. Each screen adds the filters that it knows. */
+export function toListQuery({
+  page,
+  limit,
+  sort,
+}: Pick<ReturnType<typeof readTableParams>, "page" | "limit" | "sort">) {
+  return {
+    page,
+    limit,
+    sort: sort ? `${sort.desc ? "-" : ""}${sort.id}` : undefined,
+  };
+}
+
 type Changes = Record<string, string | number | null>;
 
 /** Any change except of the page itself goes back to the first page. */

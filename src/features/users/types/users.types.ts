@@ -8,6 +8,14 @@ export interface Profile {
   name: string;
   timezone: string;
   locale: string;
+  avatar_url: string | null;
+}
+
+export interface ProfileInput {
+  name?: string;
+  /** Null removes it. */
+  phone?: string | null;
+  timezone?: string;
 }
 
 export type MembershipStatus = "invited" | "active" | "deactivated";
@@ -19,6 +27,7 @@ export interface Member {
   name: string;
   email: string;
   phone: string | null;
+  avatar_url: string | null;
   status: MembershipStatus;
   joined_at: string | null;
   roles: RoleSummary[];
@@ -26,5 +35,13 @@ export interface Member {
 
 export interface UserListQuery extends ListQuery {
   search?: string;
-  status?: MembershipStatus;
+  status?: string;
+  role_id?: string;
+  sort?: string;
+}
+
+export interface InviteInput {
+  email: string;
+  name: string;
+  role_ids: string[];
 }

@@ -10,7 +10,7 @@ const sections: NavSection[] = [
       { key: "dashboard", href: "/app", icon },
       {
         key: "users",
-        href: "/app/users",
+        href: "/app/settings/users",
         icon,
         permission: "users.user.read",
       },
@@ -21,7 +21,7 @@ const sections: NavSection[] = [
     items: [
       {
         key: "roles",
-        href: "/app/roles",
+        href: "/app/settings/roles",
         icon,
         permission: "rbac.role.read",
         module: "hrm",
@@ -57,12 +57,12 @@ describe("filterNav", () => {
 
 describe("findNavItem", () => {
   it("prefers the longest match, and covers pages below it", () => {
-    expect(findNavItem("/app/users/42")?.key).toBe("users");
+    expect(findNavItem("/app/settings/users/42")?.key).toBe("users");
     expect(findNavItem("/app")?.key).toBe("dashboard");
   });
 
   it("does not match half a segment", () => {
-    expect(findNavItem("/app/users-archive")?.key).toBe("dashboard");
+    expect(findNavItem("/app/settings/users-archive")?.key).toBe("dashboard");
   });
 
   it("knows both areas", () => {

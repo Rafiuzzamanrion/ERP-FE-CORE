@@ -7,6 +7,7 @@ import {
 } from "@reduxjs/toolkit/query/react";
 
 import { publicEnv } from "@/lib/env";
+import { toApiError } from "@/lib/error-messages";
 
 import type { SessionBridge } from "./session-bridge";
 
@@ -46,6 +47,11 @@ export const baseQueryWithAuth: BaseQueryFn<
   const bridge = api.extra as SessionBridge;
   const token = bridge.getAccessToken();
   const result = await rawBaseQuery(args, api, extraOptions);
+  if (result.error && toApiError(result.error).code === "TENANT_SUSPENDED") {
+    // The renewed session says so too, and then the page explains it.
+    await renew(bridge).catch(() => null);
+    return result;
+  }
   if (result.error?.status !== 401 || !token) return result;
 
   // Another request may have renewed it while this one was on its way.
@@ -59,6 +65,16 @@ export const baseQueryWithAuth: BaseQueryFn<
 export const baseApi = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithAuth,
-  tagTypes: ["Me", "Tenant", "User", "Role", "AuditLog", "Notification"],
+  tagTypes: [
+    "Me",
+    "Session",
+    "Tenant",
+    "Plan",
+    "User",
+    "Role",
+    "Staff",
+    "AuditLog",
+    "Notification",
+  ],
   endpoints: () => ({}),
 });

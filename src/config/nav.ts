@@ -1,10 +1,14 @@
 import type { Route } from "next";
 import type { IconType } from "react-icons";
 import {
+  LuBell,
   LuBuilding2,
+  LuCircleUser,
+  LuLayers,
   LuLayoutDashboard,
   LuScrollText,
   LuShieldCheck,
+  LuUserCog,
   LuUsers,
 } from "react-icons/lu";
 
@@ -42,22 +46,39 @@ export const nav: Record<"tenant" | "platform", NavSection[]> = {
       items: [
         {
           key: "users",
-          href: "/app/users",
+          href: "/app/settings/users",
           icon: LuUsers,
           permission: "users.user.read",
         },
         {
           key: "roles",
-          href: "/app/roles",
+          href: "/app/settings/roles",
           icon: LuShieldCheck,
           permission: "rbac.role.read",
         },
         {
           key: "audit",
-          href: "/app/audit",
+          href: "/app/settings/audit",
           icon: LuScrollText,
           permission: "audit.log.read",
         },
+        {
+          key: "company",
+          href: "/app/settings/company",
+          icon: LuBuilding2,
+          permission: "tenants.tenant.read",
+        },
+      ],
+    },
+    {
+      key: "personal",
+      items: [
+        {
+          key: "notifications",
+          href: "/app/settings/notifications",
+          icon: LuBell,
+        },
+        { key: "account", href: "/app/settings/account", icon: LuCircleUser },
       ],
     },
   ],
@@ -76,11 +97,29 @@ export const nav: Record<"tenant" | "platform", NavSection[]> = {
           permission: "platform.tenant.read",
         },
         {
+          key: "plans",
+          href: "/platform/plans",
+          icon: LuLayers,
+          permission: "platform.tenant.read",
+        },
+        {
+          key: "staff",
+          href: "/platform/staff",
+          icon: LuUserCog,
+          permission: "platform.staff.manage",
+        },
+        {
           key: "audit",
           href: "/platform/audit",
           icon: LuScrollText,
           permission: "platform.audit.read",
         },
+      ],
+    },
+    {
+      key: "personal",
+      items: [
+        { key: "account", href: "/platform/account", icon: LuCircleUser },
       ],
     },
   ],

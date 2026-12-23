@@ -5,7 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
 const MAILPIT = "http://127.0.0.1:8035/api/v1";
-export const API = "http://127.0.0.1:8000/api/v1";
+export const API = "http://127.0.0.1:8010/api/v1";
 
 /** From the backend's own seed, so that it is written down in one place. */
 export const DEV_PASSWORD = (() => {
@@ -17,12 +17,18 @@ export const DEV_PASSWORD = (() => {
 
 /** What this run creates. The clean-up knows it by "E2E " and "e2e-". */
 const run = Date.now().toString(36);
-export const guest = {
-  company: `E2E ${run}`,
-  name: "E2E Owner",
-  email: `e2e-${run}@example.com`,
-  password: `e2e-password-${run}`,
-};
+export interface Guest {
+  company: string;
+  name: string;
+  email: string;
+  password: string;
+}
+export const newGuest = (key: string, name = "E2E Owner"): Guest => ({
+  company: `E2E ${key} ${run}`,
+  name,
+  email: `e2e-${key}-${run}@example.com`,
+  password: `e2e-password-${key}-${run}`,
+});
 
 interface Mail {
   ID: string;
@@ -67,6 +73,26 @@ export async function signOut(page: Page) {
   await page.getByRole("button", { name: /Account menu$/ }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
+}
+
+/** Fills in the form. The code from the mail is still needed after it. */
+export async function register(page: Page, guest: Guest) {
+  await page.goto("/register");
+  await page.getByLabel(/^Company name/).fill(guest.company);
+  await page.getByLabel(/^Your name/).fill(guest.name);
+  await page.getByLabel(/^Email/).fill(guest.email);
+  await page.getByLabel(/^Password/).fill(guest.password);
+  await page.getByRole("checkbox").click();
+  await page.getByRole("button", { name: "Create company" }).click();
+  await expect(page).toHaveURL(/\/two-factor$/);
+}
+
+/** The path of the link in the newest mail, such as "/accept-invite#token=…". */
+export async function readLink(path: string, to: string, since: number) {
+  const mail = await readMail(to, since);
+  const link = new RegExp(`${path}#token=[\\w.~-]+`).exec(mail)?.[0];
+  if (!link) throw new Error(`The mail has no link to ${path}`);
+  return link;
 }
 
 /** The initials arrive with the profile. A check before that would miss part of the page. */
@@ -134,6 +160,7 @@ export async function removeGuests() {
     delete from roles where tenant_id in (select id from t);
     delete from tenant_modules where tenant_id in (select id from t);
     delete from subscriptions where tenant_id in (select id from t);
+    delete from platform_audit_logs where tenant_id in (select id from t);
     delete from audit_logs where tenant_id in (select id from t)
       or actor_id in (select id from u);
     delete from tenants where id in (select id from t);
@@ -143,8 +170,7 @@ export async function removeGuests() {
     ...["exec", "erp-dev-postgres-1", "psql", "-U", "postgres", "-d", "erp"],
     ...["-v", "ON_ERROR_STOP=1", "-qc", sql],
   ]);
-  await fetch(
-    `${MAILPIT}/search?query=${encodeURIComponent(`to:"${guest.email}"`)}`,
-    { method: "DELETE" }
-  );
+  await fetch(`${MAILPIT}/search?query=${encodeURIComponent("to:e2e-")}`, {
+    method: "DELETE",
+  });
 }

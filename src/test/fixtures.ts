@@ -26,11 +26,13 @@ export const meFixture = (extra: Partial<Me> = {}): Me => ({
     name: "Rahim Uddin",
     timezone: "Asia/Dhaka",
     locale: "en",
+    avatar_url: null,
   },
   tenants: sessionFixture().tenants,
   platform_permissions: [],
   tenant_id: "t1",
   permissions: { "users.user.read": "all" },
   modules: ["hrm"],
+  two_factor_required: false,
   ...extra,
 });

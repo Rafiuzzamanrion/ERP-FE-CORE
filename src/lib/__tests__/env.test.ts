@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { parsePublicEnv, parseServerEnv } from "../env";
 
 const DEV_SECRET = "dev-only-secret-dev-only-secret-dev-only";
-const server = { AUTH_SECRET: DEV_SECRET, AUTH_URL: "http://localhost:3000" };
+const server = { AUTH_SECRET: DEV_SECRET, AUTH_URL: "http://localhost:3010" };
 
 describe("environment variables", () => {
   it("names every variable that is missing", () => {

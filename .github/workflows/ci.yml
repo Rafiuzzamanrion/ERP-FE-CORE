@@ -15,8 +15,8 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: 1
       COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
-      NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api/v1
-      NEXT_PUBLIC_SOCKET_URL: http://127.0.0.1:8000
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:8010/api/v1
+      NEXT_PUBLIC_SOCKET_URL: http://127.0.0.1:8010
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

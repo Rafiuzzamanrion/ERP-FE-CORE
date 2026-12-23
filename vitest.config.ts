@@ -16,10 +16,10 @@ export default defineConfig({
     // Typing into whole forms is slow on a busy machine.
     testTimeout: 20_000,
     env: {
-      NEXT_PUBLIC_API_URL: "http://127.0.0.1:8000/api/v1",
-      NEXT_PUBLIC_SOCKET_URL: "http://127.0.0.1:8000",
+      NEXT_PUBLIC_API_URL: "http://127.0.0.1:8010/api/v1",
+      NEXT_PUBLIC_SOCKET_URL: "http://127.0.0.1:8010",
       AUTH_SECRET: "test-only-secret-test-only-secret-test",
-      AUTH_URL: "http://localhost:3000",
+      AUTH_URL: "http://localhost:3010",
     },
   },
 });

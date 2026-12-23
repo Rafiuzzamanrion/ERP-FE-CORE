@@ -19,7 +19,7 @@ The look is described in `../docs/DESIGN_SYSTEM.md`.
 ```bash
 corepack enable        # once; Yarn's version comes from package.json
 yarn install
-yarn dev               # http://localhost:3000, UI kit at /dev/ui
+yarn dev               # http://localhost:3010, UI kit at /dev/ui
 yarn lint
 yarn typecheck
 yarn test
@@ -28,7 +28,7 @@ yarn build
 yarn test:e2e          # local only: needs the whole local backend and its dev accounts
 ```
 
-Before the first e2e run: `yarn playwright install --only-shell chromium`. The tests delete what they create. Phone screenshots go to `e2e/screenshots/`. The tests use whatever runs on port 3000. On a slow PC, start the production build there and add `--grep-invert "UI kit"`: that page exists only in development.
+Before the first e2e run: `yarn playwright install --only-shell chromium`. The tests delete what they create. Phone screenshots go to `e2e/screenshots/`. The tests use whatever runs on port 3010. On a slow PC, start the production build there and add `--grep-invert "UI kit"`: that page exists only in development.
 
 Start the server in its own window, so that it keeps running after the agent stops. See `../CLAUDE.md`.
 

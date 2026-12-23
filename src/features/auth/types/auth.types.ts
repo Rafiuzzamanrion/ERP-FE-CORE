@@ -30,6 +30,17 @@ export interface Me {
   tenant_id: string | null;
   permissions: Permissions;
   modules: string[];
+  /** One of their roles asks for a code at every sign-in. */
+  two_factor_required: boolean;
+}
+
+export interface ActiveSession {
+  id: string;
+  started_at: string;
+  last_seen_at: string;
+  ip: string | null;
+  user_agent: string | null;
+  current: boolean;
 }
 
 export interface RegisterInput {

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  calendarDateOf,
   formatDate,
   formatDateTime,
   fromApiDate,
+  startOfDay,
+  timezones,
   toApiDate,
   zoneName,
 } from "../date";
@@ -30,5 +33,26 @@ describe("dates", () => {
 
   it("keeps a calendar date the same through the API format", () => {
     expect(toApiDate(fromApiDate("2026-02-28"))).toBe("2026-02-28");
+  });
+
+  it("begins a day at the viewer's own midnight", () => {
+    expect(startOfDay("2026-12-23", "Asia/Dhaka")).toBe(
+      "2026-12-22T18:00:00.000Z"
+    );
+    expect(startOfDay("2026-12-31", "Asia/Dhaka", 1)).toBe(
+      "2026-12-31T18:00:00.000Z"
+    );
+    // The clock changes on this day, so it has 23 hours.
+    expect(startOfDay("2026-03-29", "Europe/London", 1)).toBe(
+      "2026-03-29T23:00:00.000Z"
+    );
+    expect(calendarDateOf(MOMENT, "Asia/Dhaka")).toBe("2026-12-23");
+  });
+
+  it("offers every time zone, the default one included", () => {
+    expect(timezones()).toContainEqual({
+      value: "Asia/Dhaka",
+      label: "Asia/Dhaka",
+    });
   });
 });

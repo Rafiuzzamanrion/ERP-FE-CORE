@@ -1,7 +1,5 @@
-import {
-  pageMetadata,
-  PlaceholderPage,
-} from "@/components/layout/placeholder-page";
+import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { pageMetadata } from "@/lib/page-metadata";
 
 export const generateMetadata = () => pageMetadata("dashboard");
 

@@ -87,6 +87,21 @@ describe("baseQueryWithAuth", () => {
     expect(seen).toHaveLength(2);
   });
 
+  it("renews the session once the company is suspended, and does not sign out", async () => {
+    token = "new";
+    server.use(
+      http.get(`${API}/probe/:id`, () =>
+        HttpResponse.json(
+          { success: false, code: "TENANT_SUSPENDED", message: "m" },
+          { status: 403 }
+        )
+      )
+    );
+    expect((await probe(makeStore(bridge), "1")).isError).toBe(true);
+    expect(bridge.refresh).toHaveBeenCalledTimes(1);
+    expect(bridge.signOut).not.toHaveBeenCalled();
+  });
+
   it("does not renew for somebody who is not signed in", async () => {
     token = null;
     await probe(makeStore(bridge), "1");

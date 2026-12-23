@@ -15,6 +15,8 @@ const ViewerTimezone = createContext(DEFAULT_TIMEZONE);
 /** Set from the profile of the person who is signed in. */
 export const ViewerTimezoneProvider = ViewerTimezone.Provider;
 
+export const useViewerTimezone = () => useContext(ViewerTimezone);
+
 interface DateTimeProps {
   /** ISO 8601 in UTC, as the API sends it. */
   value: string;
@@ -27,7 +29,7 @@ export function DateTime({
   format = "datetime",
   className,
 }: DateTimeProps) {
-  const timezone = useContext(ViewerTimezone);
+  const timezone = useViewerTimezone();
   const full = formatDateTime(value, timezone);
   const text = {
     datetime: () => full,

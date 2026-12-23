@@ -15,7 +15,7 @@ const staff = viewer({
 });
 
 describe("decideRoute, signed out", () => {
-  it.each(["/app", "/app/users", "/platform"])(
+  it.each(["/app", "/app/settings/users", "/platform"])(
     "sends %s to sign in",
     (path) => {
       expect(decideRoute(path, null)).toBe(
@@ -57,9 +57,9 @@ describe("decideRoute, signed in", () => {
   });
 
   it("guards a page and the pages below it by permission", () => {
-    expect(decideRoute("/app/users/42", viewer())).toBe("/app");
+    expect(decideRoute("/app/settings/users/42", viewer())).toBe("/app");
     const allowed = viewer({ permissions: { "users.user.read": "own" } });
-    expect(decideRoute("/app/users/42", allowed)).toBeNull();
+    expect(decideRoute("/app/settings/users/42", allowed)).toBeNull();
   });
 
   it("guards platform pages by platform permission", () => {
@@ -81,7 +81,9 @@ describe("decideRoute, signed in", () => {
 
 describe("safeNext", () => {
   it("accepts only paths inside the two areas", () => {
-    expect(safeNext("/app/users?page=2")).toBe("/app/users?page=2");
+    expect(safeNext("/app/settings/users?page=2")).toBe(
+      "/app/settings/users?page=2"
+    );
     expect(safeNext("/platform")).toBe("/platform");
   });
 

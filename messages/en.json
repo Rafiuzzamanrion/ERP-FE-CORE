@@ -15,7 +15,8 @@
     "hidePassword": "Hide password",
     "pickDate": "Pick a date",
     "clearFilters": "Clear filters",
-    "all": "All"
+    "all": "All",
+    "noMatches": "No matches"
   },
   "table": {
     "rowsPerPage": "Rows per page",
@@ -42,7 +43,9 @@
     "remove": "Remove file",
     "tooLarge": "This file is larger than {size} MB",
     "wrongType": "This type of file is not accepted",
-    "failed": "This file could not be used"
+    "failed": "This file could not be used",
+    "save": "Save picture",
+    "removeImage": "Remove picture"
   },
   "states": {
     "errorTitle": "Something went wrong",
@@ -61,14 +64,20 @@
     "breadcrumb": "Breadcrumb",
     "sections": {
       "overview": "Overview",
-      "administration": "Administration"
+      "administration": "Administration",
+      "personal": "Personal"
     },
     "items": {
       "dashboard": "Dashboard",
       "users": "Users",
       "roles": "Roles",
       "audit": "Audit log",
-      "tenants": "Companies"
+      "tenants": "Companies",
+      "company": "Company",
+      "notifications": "Notifications",
+      "account": "My account",
+      "plans": "Plans",
+      "staff": "Platform users"
     }
   },
   "shell": {
@@ -86,7 +95,9 @@
     "suspendedTitle": "This company is suspended",
     "suspendedDescription": "Its data is safe. Contact support to open it again, or switch to another company.",
     "noTenantTitle": "You are not in a company yet",
-    "noTenantDescription": "Ask your administrator for an invitation, or register your own company."
+    "noTenantDescription": "Ask your administrator for an invitation, or register your own company.",
+    "checkAgain": "Check again",
+    "allNotifications": "See all notifications"
   },
   "pages": {
     "dashboard": {
@@ -103,27 +114,52 @@
     },
     "users": {
       "title": "Users",
-      "description": "The people in your company.",
-      "emptyTitle": "This screen is on its way",
-      "emptyDescription": "You will invite and manage people here."
+      "description": "The people in your company."
     },
     "roles": {
       "title": "Roles",
-      "description": "What each person may do.",
-      "emptyTitle": "This screen is on its way",
-      "emptyDescription": "You will create and edit roles here."
+      "description": "What each person may do."
     },
     "audit": {
       "title": "Audit log",
-      "description": "Who changed what, and when.",
-      "emptyTitle": "This screen is on its way",
-      "emptyDescription": "Every change will be listed here."
+      "description": "Who changed what, and when."
     },
     "tenants": {
       "title": "Companies",
-      "description": "Every company on the platform.",
-      "emptyTitle": "This screen is on its way",
-      "emptyDescription": "You will create, suspend and resume companies here."
+      "description": "Every company on the platform."
+    },
+    "newRole": {
+      "title": "New role"
+    },
+    "role": {
+      "title": "Role"
+    },
+    "company": {
+      "title": "Company",
+      "description": "Your company's details, plan and modules."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "What happened in your company that concerns you."
+    },
+    "account": {
+      "title": "My account",
+      "description": "Your profile, password and devices."
+    },
+    "tenant": {
+      "title": "Company"
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "What companies can subscribe to."
+    },
+    "staff": {
+      "title": "Platform users",
+      "description": "The people who run the platform."
+    },
+    "platformAudit": {
+      "title": "Audit log",
+      "description": "What platform staff did, on the platform and to companies."
     }
   },
   "auth": {
@@ -193,6 +229,438 @@
     "badLinkDescription": "It may be incomplete, used already or expired.",
     "requestNewLink": "Ask for a new link"
   },
+  "users": {
+    "search": "Search by name or email",
+    "role": "Role",
+    "noRoles": "No roles",
+    "rolesHint": "You can only give roles whose permissions you have yourself.",
+    "columns": {
+      "name": "Name",
+      "roles": "Roles",
+      "status": "Status",
+      "joined": "Joined"
+    },
+    "statuses": {
+      "active": "Active",
+      "invited": "Invited",
+      "deactivated": "Deactivated"
+    },
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "roles": "Roles"
+    },
+    "actions": {
+      "changeRoles": "Change roles",
+      "resend": "Send invitation again",
+      "cancel": "Cancel invitation",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate"
+    },
+    "invite": {
+      "open": "Invite user",
+      "title": "Invite a user",
+      "description": "They get an email with a link that works for 7 days.",
+      "submit": "Send invitation",
+      "done": "Invitation sent to {email}"
+    },
+    "resent": "A new invitation is on its way to {email}",
+    "changeRoles": {
+      "title": "Roles of {name}",
+      "description": "The change applies at once.",
+      "submit": "Save roles",
+      "done": "Roles of {name} changed"
+    },
+    "cancel": {
+      "title": "Cancel the invitation of {name}?",
+      "description": "The link in their email stops working. You can invite them again later.",
+      "done": "Invitation of {name} cancelled"
+    },
+    "deactivate": {
+      "title": "Deactivate {name}?",
+      "description": "They are signed out and can no longer open this company. Nothing is deleted, and you can reactivate them at any time.",
+      "done": "{name} deactivated"
+    },
+    "reactivate": {
+      "title": "Reactivate {name}?",
+      "description": "They can open this company again with the roles they had.",
+      "inviteDescription": "They never joined, so they get a new invitation by email.",
+      "done": "{name} reactivated"
+    }
+  },
+  "roles": {
+    "new": "New role",
+    "back": "Back to roles",
+    "system": "System",
+    "custom": "Custom",
+    "required": "Required",
+    "optional": "Not required",
+    "columns": {
+      "name": "Name",
+      "type": "Type",
+      "members": "Members",
+      "twoFactor": "Two-step sign-in"
+    },
+    "actions": {
+      "view": "View",
+      "edit": "Edit",
+      "duplicate": "Duplicate",
+      "delete": "Delete"
+    },
+    "fields": {
+      "name": "Name",
+      "description": "Description",
+      "twoFactor": "Require two-step sign-in"
+    },
+    "twoFactorHint": "People with this role enter a code from their email at every sign-in.",
+    "about": "About this role",
+    "permissions": "Permissions",
+    "permissionsHint": "You can only give permissions that you have yourself.",
+    "systemDescription": "A system role cannot be changed. Duplicate it to make your own version.",
+    "editorDescription": "Choose what people with this role may do.",
+    "copyName": "Copy of {name}",
+    "create": "Create role",
+    "save": "Save role",
+    "created": "Role {name} created",
+    "saved": "Role {name} saved",
+    "scopeOf": "How far: {permission}",
+    "scopes": {
+      "own": "Only their own",
+      "team": "Their team",
+      "all": "Everyone"
+    },
+    "notFound": "This role does not exist",
+    "notAllowed": "You cannot create roles",
+    "inUse": "{count, plural, one {# person has} other {# people have}} the role {name}. Give them another role first.",
+    "delete": {
+      "title": "Delete the role {name}?",
+      "description": "Nobody has this role. It cannot be restored.",
+      "done": "Role {name} deleted"
+    }
+  },
+  "staff": {
+    "search": "Search by name or email",
+    "columns": {
+      "name": "Name",
+      "role": "Platform role"
+    },
+    "fields": {
+      "email": "Email",
+      "role": "Platform role"
+    },
+    "roles": {
+      "platform_owner": "Owner",
+      "platform_support": "Support",
+      "platform_billing": "Billing"
+    },
+    "roleHint": "Owners can do everything. Support can see companies. Billing manages plans and modules.",
+    "actions": {
+      "change": "Change role",
+      "remove": "Remove from the platform"
+    },
+    "add": {
+      "open": "Add platform user",
+      "title": "Add a platform user",
+      "description": "The person needs an account already.",
+      "submit": "Add"
+    },
+    "change": {
+      "title": "Platform role of {name}",
+      "submit": "Save role"
+    },
+    "remove": {
+      "title": "Remove {name} from the platform?",
+      "description": "They lose their platform role. Their account and companies stay, and you can add them again.",
+      "done": "{name} removed from the platform"
+    },
+    "saved": "Platform role of {name} saved"
+  },
+  "audit": {
+    "search": "Search by person",
+    "system": "System",
+    "details": "Show details",
+    "export": "Export to Excel",
+    "exported": "The file is in your downloads",
+    "columns": {
+      "time": "Time",
+      "actor": "Who",
+      "action": "Action",
+      "entity": "Changed item",
+      "tenant": "Company"
+    },
+    "from": "From",
+    "to": "To",
+    "email": "Email",
+    "entityId": "ID of the item",
+    "ip": "IP address",
+    "request": "Request ID",
+    "openCompany": "Open company",
+    "changes": "Changes",
+    "noChanges": "No fields were changed.",
+    "field": "Field",
+    "before": "Before",
+    "after": "After"
+  },
+  "company": {
+    "details": "Details",
+    "fields": {
+      "name": "Company name",
+      "timezone": "Time zone",
+      "locale": "Language"
+    },
+    "english": "English",
+    "save": "Save",
+    "saved": "Company saved",
+    "logo": "Logo",
+    "logoHint": "PNG, JPEG or WebP. A square picture looks best.",
+    "logoSaved": "Logo saved",
+    "logoRemoved": "Logo removed",
+    "plan": "Plan and modules",
+    "planHint": "Contact us to change your plan.",
+    "currentPlan": "Plan",
+    "status": "Status",
+    "periodEnd": "Valid until",
+    "noModules": "No modules yet"
+  },
+  "account": {
+    "profile": "Profile",
+    "picture": "Picture",
+    "pictureSaved": "Picture saved",
+    "pictureRemoved": "Picture removed",
+    "fields": {
+      "name": "Name",
+      "phone": "Phone number",
+      "timezone": "Time zone",
+      "currentPassword": "Current password"
+    },
+    "timezoneHint": "All times in the app are shown in this time zone.",
+    "save": "Save",
+    "profileSaved": "Profile saved",
+    "password": "Password",
+    "passwordHint": "Changing it signs you out on all other devices.",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed. Other devices are signed out.",
+    "twoFactor": "Two-step sign-in",
+    "on": "On",
+    "off": "Off",
+    "twoFactorOn": "One of your roles requires it. We send a code to your email at every sign-in.",
+    "twoFactorOff": "None of your roles requires it. An administrator can turn it on for a role.",
+    "sessions": "Active sessions",
+    "sessionsHint": "The devices where you are signed in. End any that you do not recognise.",
+    "unknownDevice": "Unknown device",
+    "thisDevice": "This device",
+    "lastSeen": "Last active",
+    "endSession": {
+      "submit": "Sign out",
+      "title": "Sign out this session?",
+      "description": "{device} has to sign in again.",
+      "done": "Session signed out"
+    }
+  },
+  "notifications": {
+    "markAllRead": "Mark all as read",
+    "allRead": "All notifications are read",
+    "show": "Show",
+    "unread": "Unread",
+    "empty": "No notifications yet",
+    "noUnread": "You are all caught up"
+  },
+  "tenants": {
+    "search": "Search by name",
+    "open": "Open",
+    "back": "All companies",
+    "notFound": "This company does not exist",
+    "columns": {
+      "name": "Company",
+      "status": "Status",
+      "plan": "Plan",
+      "created": "Created",
+      "module": "Module",
+      "validUntil": "Valid until",
+      "actions": "Actions"
+    },
+    "statuses": {
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "subscriptionStatuses": {
+      "trialing": "Trial",
+      "active": "Active",
+      "past_due": "Payment overdue",
+      "cancelled": "Cancelled"
+    },
+    "moduleStates": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked",
+      "none": "Not included"
+    },
+    "noEndDate": "No end date",
+    "details": "Details",
+    "members": "Members, including invited",
+    "timezone": "Time zone",
+    "subscription": "Subscription",
+    "periodStart": "Current period from",
+    "periodEnd": "Current period until",
+    "modules": "Modules",
+    "modulesHint": "People can use a module once it is granted, until its end date.",
+    "suspendedNote": "This company is suspended",
+    "suspend": {
+      "title": "Suspend {name}?",
+      "description": "Nobody in this company can work until you resume it. All data is kept.",
+      "reason": "Reason",
+      "reasonHint": "For the audit log. The company does not see it.",
+      "submit": "Suspend",
+      "done": "{name} is suspended"
+    },
+    "resume": {
+      "title": "Resume {name}?",
+      "description": "Everyone in this company can work again.",
+      "submit": "Resume",
+      "done": "{name} is active again"
+    },
+    "changePlan": {
+      "title": "Change plan",
+      "description": "Modules of the old plan end, and those of the new one begin. Modules that you granted by hand stay.",
+      "placeholder": "Choose a plan",
+      "submit": "Change plan",
+      "done": "Plan changed"
+    },
+    "grant": {
+      "open": "Grant",
+      "change": "Change end date",
+      "title": "Grant {module}",
+      "description": "{name} can use this module at once.",
+      "lastDay": "Last day",
+      "lastDayHint": "Leave it empty for no end date.",
+      "submit": "Save",
+      "done": "{module} granted"
+    },
+    "revoke": {
+      "submit": "Revoke",
+      "title": "Revoke {module}?",
+      "description": "{name} can no longer open this module. Its data is kept, and you can grant it again.",
+      "done": "{module} revoked"
+    }
+  },
+  "plans": {
+    "columns": {
+      "name": "Name",
+      "price": "Price",
+      "period": "Period",
+      "maxUsers": "Users",
+      "modules": "Modules"
+    },
+    "noPrice": "No price",
+    "noLimit": "No limit",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "edit": "Edit",
+    "editTitle": "Edit the plan {name}",
+    "editDescription": "A new user limit applies at once. Companies that already have the plan keep their modules.",
+    "fields": {
+      "price": "Price ({currency})",
+      "priceHint": "Leave it empty when there is no price yet.",
+      "period": "Period in days",
+      "maxUsers": "Most users",
+      "maxUsersHint": "Leave it empty for no limit."
+    },
+    "save": "Save plan",
+    "saved": "Plan {name} saved"
+  },
+  "labels": {
+    "modules": {
+      "hrm": "Human resources",
+      "crm": "Customer relations",
+      "lms": "Learning",
+      "tasks": "Tasks and goals",
+      "pos": "Point of sale"
+    },
+    "areas": {
+      "tenants": "Company",
+      "users": "Users",
+      "rbac": "Roles",
+      "audit": "Audit log"
+    },
+    "resources": {
+      "tenants_tenant": "Company",
+      "users_user": "Users",
+      "rbac_role": "Roles",
+      "audit_log": "Audit log"
+    },
+    "permissions": {
+      "tenants_tenant_read": "See the company's details and modules",
+      "tenants_tenant_update": "Change the company's name, logo and time zone",
+      "tenants_tenant_manage": "Manage the company and its subscription",
+      "users_user_read": "See users",
+      "users_user_invite": "Invite users",
+      "users_user_update": "Edit users",
+      "users_user_deactivate": "Deactivate and reactivate users",
+      "rbac_role_read": "See roles and permissions",
+      "rbac_role_manage": "Create, edit and delete custom roles",
+      "rbac_role_assign": "Give roles to users",
+      "audit_log_read": "See the audit log",
+      "audit_log_export": "Export the audit log"
+    },
+    "entities": {
+      "tenant": "Company",
+      "user": "User",
+      "role": "Role",
+      "module": "Module",
+      "plan": "Plan",
+      "audit_log": "Audit log"
+    },
+    "auditActions": {
+      "tenants_tenant_register": "Company registered",
+      "tenants_tenant_update": "Company details changed",
+      "users_user_invite": "User invited",
+      "users_invite_accept": "Invitation accepted",
+      "users_invite_cancel": "Invitation cancelled",
+      "users_invite_expire": "Invitation expired",
+      "users_user_update": "User edited",
+      "users_user_set_roles": "Roles of a user changed",
+      "users_user_deactivate": "User deactivated",
+      "users_user_reactivate": "User reactivated",
+      "rbac_role_create": "Role created",
+      "rbac_role_update": "Role changed",
+      "rbac_role_delete": "Role deleted",
+      "auth_password_change": "Password changed",
+      "platform_tenant_create": "Company created",
+      "platform_tenant_suspend": "Company suspended",
+      "platform_tenant_resume": "Company resumed",
+      "platform_tenant_change_plan": "Plan of a company changed",
+      "platform_module_grant": "Module granted",
+      "platform_module_revoke": "Module revoked",
+      "platform_plan_edit": "Plan edited",
+      "platform_staff_set": "Platform role given",
+      "platform_staff_remove": "Platform role removed",
+      "audit_log_export": "Audit log exported",
+      "platform_audit_export": "Platform audit log exported"
+    },
+    "auditFields": {
+      "name": "Name",
+      "display_name": "Name",
+      "slug": "Short name",
+      "email": "Email",
+      "phone": "Phone",
+      "role": "Role",
+      "roles": "Roles",
+      "status": "Status",
+      "reason": "Reason",
+      "suspension_reason": "Reason",
+      "plan": "Plan",
+      "valid_until": "Valid until",
+      "permissions": "Permissions",
+      "description": "Description",
+      "requires_two_factor": "Two-step sign-in",
+      "timezone": "Time zone",
+      "locale": "Language",
+      "logo": "Logo",
+      "price_minor": "Price in poisha",
+      "period_days": "Period in days",
+      "max_users": "Most users",
+      "module_codes": "Modules"
+    }
+  },
   "validation": {
     "required": "Fill this in",
     "email": "Enter a valid email address",
@@ -201,7 +669,11 @@
     "passwordMax": "Use at most 72 characters",
     "code": "Enter the 6 digits from the email",
     "terms": "Accept the terms to continue",
-    "tooLong": "This is too long"
+    "tooLong": "This is too long",
+    "reason": "Write at least 3 characters",
+    "wholeNumber": "Enter a whole number",
+    "outOfRange": "This number is not allowed",
+    "money": "Enter an amount such as 1500 or 1500.50"
   },
   "errors": {
     "UNKNOWN": "Something went wrong. Try again in a moment.",
@@ -241,12 +713,21 @@
     "PHONE_TAKEN": "An account with this phone number already exists.",
     "ALREADY_MEMBER": "This person is already a member.",
     "MEMBERSHIP_STATUS": "This is not possible in the user's current status.",
-    "LAST_OWNER": "The company must keep at least one active owner.",
     "OWN_ACCOUNT": "You cannot do this to your own account.",
     "ROLE_NOT_FOUND": "Role not found.",
     "SYSTEM_ROLE_READ_ONLY": "System roles cannot be changed.",
     "ROLE_NAME_TAKEN": "A role with this name already exists.",
     "ROLE_IN_USE": "This role is still assigned to users.",
-    "GRANT_EXCEEDS_OWN": "You cannot give permissions that you do not have."
+    "GRANT_EXCEEDS_OWN": "You cannot give permissions that you do not have.",
+    "OWNER_PROTECTED": "This is the owner of the company. They cannot be deactivated or lose the owner role.",
+    "USER_LIMIT_REACHED": "Your plan does not allow more users.",
+    "STAFF_NOT_FOUND": "This person has no platform role.",
+    "EXPORT_TOO_LARGE": "There are too many entries for one file. Choose a shorter period.",
+    "INVALID_IMAGE": "This file is not a picture we can use. Choose a PNG, JPEG or WebP.",
+    "IMAGE_TOO_LARGE": "The picture is too large. The limit is 5 MB.",
+    "IMAGES_DISABLED": "Pictures cannot be saved at the moment.",
+    "PLAN_UNCHANGED": "The company already has this plan.",
+    "INVALID_CURRENT_PASSWORD": "This is not your current password.",
+    "SESSION_NOT_FOUND": "This session has ended already."
   }
 }

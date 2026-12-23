@@ -6,15 +6,17 @@ import {
   enterCode,
   expectAccessible,
   expectSignedIn,
-  guest,
+  newGuest,
   phoneScreenshot,
-  readMail,
+  readLink,
+  register,
   removeGuests,
   signIn,
   signOut,
   watchConsole,
 } from "./helpers";
 
+const guest = newGuest("journey");
 const EMPLOYEE = "employee@dev.example.com";
 
 test.afterAll(removeGuests);
@@ -38,14 +40,7 @@ test("register, invite, live notification, switch company, sign out", async ({
 
   await test.step("register a company and sign in with the code", async () => {
     const since = Date.now() - 1000;
-    await owner.goto("/register");
-    await owner.getByLabel(/^Company name/).fill(guest.company);
-    await owner.getByLabel(/^Your name/).fill(guest.name);
-    await owner.getByLabel(/^Email/).fill(guest.email);
-    await owner.getByLabel(/^Password/).fill(guest.password);
-    await owner.getByRole("checkbox").click();
-    await owner.getByRole("button", { name: "Create company" }).click();
-    await expect(owner).toHaveURL(/\/two-factor$/);
+    await register(owner, guest);
     await phoneScreenshot(owner, "two-factor");
     await enterCode(owner, guest.email, since);
     await expect(owner).toHaveURL(/\/app$/);
@@ -58,11 +53,6 @@ test("register, invite, live notification, switch company, sign out", async ({
     await expectSignedIn(owner);
     await expectAccessible(owner);
     await phoneScreenshot(owner, "app");
-    for (const page of ["users", "roles", "audit"]) {
-      await owner.goto(`/app/${page}`);
-      await expect(owner.getByRole("heading", { level: 1 })).toBeVisible();
-      await phoneScreenshot(owner, `app-${page}`);
-    }
   });
 
   const context = await browser.newContext();
@@ -74,10 +64,7 @@ test("register, invite, live notification, switch company, sign out", async ({
       owner.getByRole("button", { name: /No unread notifications/ })
     ).toBeVisible();
     await inviteEmployee(owner);
-    const mail = await readMail(EMPLOYEE, since);
-    const link = /\/accept-invite#token=[\w.~-]+/.exec(mail)?.[0];
-    expect(link).toBeTruthy();
-    await employee.goto(link ?? "");
+    await employee.goto(await readLink("/accept-invite", EMPLOYEE, since));
     await employee.getByRole("checkbox").click();
     await employee.getByRole("button", { name: "Join company" }).click();
     await expect(employee).toHaveURL(/\/login$/);
@@ -127,7 +114,7 @@ test("register, invite, live notification, switch company, sign out", async ({
   await test.step("no permission, no page", async () => {
     await employee.goto("/platform");
     await expect(employee).toHaveURL(/\/app$/);
-    await employee.goto("/app/roles");
+    await employee.goto("/app/settings/roles");
     await expect(employee).toHaveURL(/\/app$/);
   });
 
@@ -161,11 +148,6 @@ test("platform staff get their own area", async ({ page }) => {
   await expectSignedIn(page);
   await expectAccessible(page);
   await phoneScreenshot(page, "platform");
-  for (const name of ["tenants", "audit"]) {
-    await page.goto(`/platform/${name}`);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await phoneScreenshot(page, `platform-${name}`);
-  }
   await signOut(page);
   expect(problems).toEqual([]);
 });

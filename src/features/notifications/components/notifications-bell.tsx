@@ -1,10 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { LuBell, LuBellOff } from "react-icons/lu";
 
-import { DateTime } from "@/components/shared/date-time";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
@@ -16,15 +16,14 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
 
 import { useLiveNotifications } from "../hooks/use-live-notifications";
 import {
   useGetUnreadCountQuery,
   useListNotificationsQuery,
   useMarkAllNotificationsReadMutation,
-  useMarkNotificationReadMutation,
 } from "../notifications.api";
+import { NotificationItem } from "./notification-item";
 
 const MAX_SHOWN = 99;
 
@@ -33,7 +32,6 @@ function LatestNotifications() {
   const { data, isLoading, isError, refetch } = useListNotificationsQuery({
     limit: 10,
   });
-  const [markRead] = useMarkNotificationReadMutation();
 
   if (isLoading) return <LoadingSkeleton className="p-4" count={3} />;
   if (isError) return <ErrorState className="py-8" onRetry={refetch} />;
@@ -51,38 +49,7 @@ function LatestNotifications() {
       <ul className="divide-y">
         {data.data.map((item) => (
           <li key={item.id}>
-            <Button
-              variant="ghost"
-              className="h-auto w-full items-start justify-start gap-3 rounded-none px-4 py-3 text-start whitespace-normal"
-              onClick={() => !item.read_at && void markRead(item.id)}
-            >
-              <span
-                className={cn(
-                  "mt-1.5 size-2 shrink-0 rounded-full",
-                  !item.read_at && "bg-primary"
-                )}
-              />
-              <span className="min-w-0 space-y-0.5">
-                <span
-                  className={cn(
-                    "block",
-                    item.read_at ? "font-normal" : "font-semibold"
-                  )}
-                >
-                  {item.title}
-                </span>
-                {item.body ? (
-                  <span className="block font-normal text-muted-foreground">
-                    {item.body}
-                  </span>
-                ) : null}
-                <DateTime
-                  value={item.created_at}
-                  format="relative"
-                  className="text-xs font-normal text-muted-foreground"
-                />
-              </span>
-            </Button>
+            <NotificationItem item={item} />
           </li>
         ))}
       </ul>
@@ -137,6 +104,16 @@ export function NotificationsBell() {
           ) : null}
         </div>
         <LatestNotifications />
+        <div className="border-t p-1">
+          <Button variant="ghost" size="sm" className="w-full" asChild>
+            <Link
+              href="/app/settings/notifications"
+              onClick={() => setIsOpen(false)}
+            >
+              {t("allNotifications")}
+            </Link>
+          </Button>
+        </div>
       </PopoverContent>
     </Popover>
   );

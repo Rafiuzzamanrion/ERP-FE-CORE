@@ -13,8 +13,8 @@ cp .env.example .env.local
 yarn dev
 ```
 
-- App: http://localhost:3000
-- UI kit: http://localhost:3000/dev/ui (development only)
+- App: http://localhost:3010
+- UI kit: http://localhost:3010/dev/ui (development only)
 
 ## Checks
 

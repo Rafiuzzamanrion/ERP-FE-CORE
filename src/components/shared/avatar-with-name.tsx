@@ -12,6 +12,31 @@ export function initialsOf(name: string): string {
     .toUpperCase();
 }
 
+interface PictureAvatarProps {
+  name: string;
+  imageUrl: string | null;
+  className?: string;
+}
+
+/** One large picture, or the initials while there is none. */
+export function PictureAvatar({
+  name,
+  imageUrl,
+  className,
+}: PictureAvatarProps) {
+  return (
+    <Avatar className={cn("size-20", className)}>
+      {imageUrl ? <AvatarImage src={imageUrl} alt="" /> : null}
+      <AvatarFallback
+        className="bg-accent text-2xl font-medium text-accent-foreground"
+        aria-hidden
+      >
+        {initialsOf(name)}
+      </AvatarFallback>
+    </Avatar>
+  );
+}
+
 interface AvatarWithNameProps {
   name: string;
   detail?: string;

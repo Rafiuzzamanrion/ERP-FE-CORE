@@ -17,12 +17,12 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     ...devices["Desktop Chrome"],
-    baseURL: "http://localhost:3000",
+    baseURL: "http://localhost:3010",
     trace: "retain-on-failure",
   },
   webServer: {
     command: "yarn dev",
-    url: "http://localhost:3000/login",
+    url: "http://localhost:3010/login",
     reuseExistingServer: true,
     timeout: 120_000,
     // Never the owner's .env.local: these win over it.

@@ -24,6 +24,11 @@ const FIELD_OF_CODE: Record<string, string> = {
   INVALID_CODE: "code",
   PASSWORD_REQUIRED: "password",
   ROLE_NAME_TAKEN: "name",
+  ALREADY_MEMBER: "email",
+  USER_NOT_FOUND: "email",
+  INVALID_CURRENT_PASSWORD: "current_password",
+  INVALID_END_DATE: "valid_until",
+  PLAN_UNCHANGED: "plan_code",
 };
 
 /** Reads an RTK Query error. Anything unexpected becomes UNKNOWN. */

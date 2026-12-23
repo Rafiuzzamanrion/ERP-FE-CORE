@@ -1,14 +1,16 @@
 "use client";
 
+import type { Route } from "next";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { LuLogOut } from "react-icons/lu";
+import { LuCircleUser, LuLogOut } from "react-icons/lu";
 
 import { useSessionStore } from "@/components/providers/session-provider";
 import {
   AvatarWithName,
   initialsOf,
 } from "@/components/shared/avatar-with-name";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,7 +24,7 @@ import { toast } from "@/lib/toast";
 
 import { useGetMeQuery } from "../auth.api";
 
-export function UserMenu() {
+export function UserMenu({ accountHref }: { accountHref: Route }) {
   const t = useTranslations();
   const store = useSessionStore();
   const { data: me } = useGetMeQuery();
@@ -35,6 +37,9 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="rounded-full">
           <Avatar>
+            {me?.user.avatar_url ? (
+              <AvatarImage src={me.user.avatar_url} alt="" />
+            ) : null}
             <AvatarFallback className="bg-accent text-xs font-medium text-accent-foreground">
               {me ? initialsOf(me.user.name) : null}
             </AvatarFallback>
@@ -47,11 +52,21 @@ export function UserMenu() {
         {me ? (
           <>
             <DropdownMenuLabel className="font-normal">
-              <AvatarWithName name={me.user.name} detail={me.user.email} />
+              <AvatarWithName
+                name={me.user.name}
+                detail={me.user.email}
+                imageUrl={me.user.avatar_url ?? undefined}
+              />
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
           </>
         ) : null}
+        <DropdownMenuItem asChild>
+          <Link href={accountHref}>
+            <LuCircleUser aria-hidden />
+            {t("nav.items.account")}
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={signOut}>
           <LuLogOut aria-hidden />
           {t("shell.signOut")}

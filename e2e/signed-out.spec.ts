@@ -33,8 +33,8 @@ test("login is accessible in the dark theme too", async ({ page }) => {
 test("private pages ask to sign in, and remember where to go", async ({
   page,
 }) => {
-  await page.goto("/app/users");
-  await expect(page).toHaveURL("/login?next=%2Fapp%2Fusers");
+  await page.goto("/app/settings/users");
+  await expect(page).toHaveURL("/login?next=%2Fapp%2Fsettings%2Fusers");
 });
 
 test("a wrong password is explained", async ({ page }) => {
