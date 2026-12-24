@@ -94,6 +94,13 @@ describe("DataTable", () => {
     expect(screen.getByText("1–20 of 45")).toBeInTheDocument();
   });
 
+  it("lets the keyboard scroll a wide table", async () => {
+    show();
+    const area = screen.getByRole("region", { name: "People" });
+    expect(area).toHaveAttribute("tabindex", "0");
+    expect(area).toContainElement(screen.getByRole("table"));
+  });
+
   it("sorts through the address: up, then down", async () => {
     const { user, unmount } = show();
     const sort = () => screen.getByRole("button", { name: "Sort by Name" });
@@ -176,6 +183,9 @@ describe("DataTable", () => {
     expect(screen.queryByRole("menuitem", { name: "Remove" })).toBeNull();
     await user.click(screen.getByRole("menuitem", { name: "Open" }));
     expect(onSelect).toHaveBeenCalledWith(rows[0]);
+    // The menus sit at the edge of the table.
+    for (const cell of document.querySelectorAll("tbody td:last-child"))
+      expect(cell).toHaveClass("text-end");
   });
 
   it("keeps a row's menu open while the page updates", async () => {

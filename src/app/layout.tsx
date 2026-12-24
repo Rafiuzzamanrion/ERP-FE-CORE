@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import {
+  JetBrains_Mono,
+  Noto_Sans_Bengali,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -9,10 +13,23 @@ import { site } from "@/config/site";
 
 import "./globals.css";
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-jakarta",
   display: "swap",
+});
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+  preload: false,
+});
+/** For the taka sign, and Bangla. The browser loads it when a page has such a letter. */
+const bengali = Noto_Sans_Bengali({
+  subsets: ["bengali"],
+  variable: "--font-bengali",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -33,10 +50,10 @@ export default async function RootLayout({
   return (
     <html
       lang={await getLocale()}
-      className={inter.variable}
+      className={`${jakarta.variable} ${jetbrains.variable} ${bengali.variable}`}
       suppressHydrationWarning
     >
-      <body>
+      <body className="text-sm">
         <NextIntlClientProvider>
           <RootProviders>{children}</RootProviders>
         </NextIntlClientProvider>

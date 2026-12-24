@@ -126,7 +126,7 @@ export function FileDropzone({
       {...getRootProps({
         className: cn(
           "flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-input p-6 text-center transition-colors",
-          isDragActive && "border-primary bg-accent",
+          isDragActive && "border-brand bg-brand-soft",
           className
         ),
       })}

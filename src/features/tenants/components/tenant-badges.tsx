@@ -13,7 +13,7 @@ import type {
 export function TenantStatusBadge({ status }: { status: TenantStatus }) {
   const t = useTranslations("tenants.statuses");
   return (
-    <StatusBadge tone={status === "active" ? "success" : "danger"}>
+    <StatusBadge tone={status === "active" ? "success" : "destructive"}>
       {t(status)}
     </StatusBadge>
   );

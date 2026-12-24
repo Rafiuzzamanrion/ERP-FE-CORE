@@ -1,87 +1,42 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
-
 import { useSession } from "@/components/providers/session-provider";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarRail,
-  useSidebar,
-} from "@/components/ui/sidebar";
-import { filterNav, findNavItem, nav } from "@/config/nav";
+import { UserMenu } from "@/features/auth/components/user-menu";
+import { TenantSwitcher } from "@/features/tenants/components/tenant-switcher";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { setModule } from "@/redux/slices/ui.slice";
 
-import { Brand } from "./brand";
-
-export type Area = keyof typeof nav;
+import { ModuleSwitcher } from "./module-switcher";
+import { SidebarFrame } from "./sidebar-frame";
+import { useShellNav, type Area } from "./use-shell-nav";
 
 export function AppSidebar({ area }: { area: Area }) {
-  const t = useTranslations("nav");
-  const pathname = usePathname();
-  const session = useSession();
-  const { setOpenMobile } = useSidebar();
-  const current = findNavItem(pathname);
-  const sections = filterNav(nav[area], {
-    permissions:
-      area === "platform"
-        ? session.platformPermissions
-        : Object.keys(session.permissions),
-    modules: session.modules,
-  });
-
+  const { tenantId, modules } = useSession();
+  const { sections } = useShellNav(area);
+  const dispatch = useAppDispatch();
+  const picked = useAppSelector((state) => state.ui.module);
+  const isPlatform = area === "platform";
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="h-14 justify-center border-b">
-        <Link href={area === "platform" ? "/platform" : "/app"}>
-          <Brand />
-        </Link>
-      </SidebarHeader>
-      <SidebarContent>
-        <nav aria-label={t("label")}>
-          {sections.map((section) => (
-            <SidebarGroup key={section.key}>
-              <SidebarGroupLabel>
-                {t(`sections.${section.key}`)}
-              </SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {section.items.map((item) => {
-                    const isActive = item.href === current?.href;
-                    return (
-                      <SidebarMenuItem key={item.href}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={isActive}
-                          tooltip={t(`items.${item.key}`)}
-                        >
-                          <Link
-                            href={item.href}
-                            aria-current={isActive ? "page" : undefined}
-                            onClick={() => setOpenMobile(false)}
-                          >
-                            <item.icon aria-hidden />
-                            <span>{t(`items.${item.key}`)}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          ))}
-        </nav>
-      </SidebarContent>
-      <SidebarRail />
-    </Sidebar>
+    <SidebarFrame
+      homeHref={isPlatform ? "/platform" : "/app"}
+      company={isPlatform ? null : <TenantSwitcher />}
+      modules={
+        isPlatform || !tenantId ? null : (
+          <ModuleSwitcher
+            owned={modules}
+            picked={picked}
+            onPick={(code) => dispatch(setModule(code))}
+          />
+        )
+      }
+      sections={sections}
+      person={
+        <UserMenu
+          accountHref={
+            isPlatform ? "/platform/account" : "/app/settings/account"
+          }
+        />
+      }
+    />
   );
 }

@@ -95,10 +95,10 @@ export async function readLink(path: string, to: string, since: number) {
   return link;
 }
 
-/** The initials arrive with the profile. A check before that would miss part of the page. */
+/** The name arrives with the profile. A check before that would miss part of the page. */
 export async function expectSignedIn(page: Page) {
   await expect(
-    page.getByRole("button", { name: /^[A-Z]{2} ?Account menu$/ })
+    page.getByRole("button", { name: /@.*Account menu$/ })
   ).toBeVisible();
 }
 
@@ -113,16 +113,22 @@ export async function expectAccessible(page: Page) {
 
 const PHONE = { width: 390, height: 844 };
 
-/** Takes a phone screenshot, and fails when the page is wider than the phone. */
+/** A phone screenshot in both themes. Fails when the page is wider than the phone. */
 export async function phoneScreenshot(page: Page, name: string) {
   const before = page.viewportSize();
   await page.setViewportSize(PHONE);
   await page.waitForTimeout(400);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
-  await page.screenshot({
-    path: `e2e/screenshots/${name}.png`,
-    fullPage: true,
-  });
+  for (const theme of ["light", "dark"] as const) {
+    // The accounts of the tests follow the system's theme.
+    await page.emulateMedia({ colorScheme: theme });
+    await page.waitForTimeout(200);
+    await page.screenshot({
+      path: `e2e/screenshots/${name}-${theme}.png`,
+      fullPage: true,
+    });
+  }
+  await page.emulateMedia({ colorScheme: null });
   expect(width, `${name} scrolls sideways`).toBeLessThanOrEqual(PHONE.width);
   if (before) await page.setViewportSize(before);
 }

@@ -27,7 +27,7 @@ export function NotificationItem({ area, item }: NotificationItemProps) {
       <span
         className={cn(
           "mt-1.5 size-2 shrink-0 rounded-full",
-          !item.read_at && "bg-primary"
+          !item.read_at && "bg-brand"
         )}
       />
       <span className="min-w-0 space-y-0.5">

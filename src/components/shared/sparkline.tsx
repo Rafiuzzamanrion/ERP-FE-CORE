@@ -1,6 +1,6 @@
 "use client";
 
-import { Area, AreaChart, YAxis } from "recharts";
+import { Line, LineChart, YAxis } from "recharts";
 
 import { ChartContainer } from "@/components/ui/chart";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ interface SparklineProps {
   className?: string;
 }
 
-const config = { value: { color: "var(--chart-1)" } };
+const config = { value: { color: "var(--brand)" } };
 
 export function Sparkline({ data, label, className }: SparklineProps) {
   if (data.length === 0) return null;
@@ -23,25 +23,24 @@ export function Sparkline({ data, label, className }: SparklineProps) {
       role="img"
       aria-label={label}
       config={config}
-      className={cn("aspect-auto h-10 w-full", className)}
+      className={cn("aspect-auto h-8 w-full", className)}
     >
-      <AreaChart
+      <LineChart
         accessibilityLayer={false}
         data={values.map((value, index) => ({ index, value }))}
         margin={{ top: 2, right: 0, bottom: 2, left: 0 }}
       >
         <YAxis hide domain={["dataMin", "dataMax"]} />
-        <Area
+        <Line
           dataKey="value"
-          type="monotone"
+          type="linear"
           stroke="var(--color-value)"
-          strokeWidth={2}
-          fill="var(--color-value)"
-          fillOpacity={0.12}
-          isAnimationActive={false}
+          strokeWidth={1.8}
+          dot={false}
           activeDot={false}
+          isAnimationActive={false}
         />
-      </AreaChart>
+      </LineChart>
     </ChartContainer>
   );
 }

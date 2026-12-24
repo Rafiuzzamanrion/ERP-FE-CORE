@@ -22,6 +22,8 @@ export interface NavItem {
   icon: IconType;
   permission?: string;
   module?: ModuleCode;
+  /** A number behind the name. */
+  count?: "unread";
 }
 
 export interface NavSection {
@@ -77,6 +79,7 @@ export const nav: Record<"tenant" | "platform", NavSection[]> = {
           key: "notifications",
           href: "/app/settings/notifications",
           icon: LuBell,
+          count: "unread",
         },
         { key: "account", href: "/app/settings/account", icon: LuCircleUser },
       ],
@@ -123,6 +126,7 @@ export const nav: Record<"tenant" | "platform", NavSection[]> = {
           key: "notifications",
           href: "/platform/notifications",
           icon: LuBell,
+          count: "unread",
           // Every platform role has it, and the API asks for it.
           permission: "platform.tenant.read",
         },

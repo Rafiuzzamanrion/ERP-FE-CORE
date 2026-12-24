@@ -28,7 +28,10 @@ const restrictImports = (paths) => [
 ];
 
 const RAW_ELEMENTS =
-  "button|input|select|textarea|table|dialog|label|option|details|summary";
+  "button|input|select|textarea|table|dialog|label|option|details|summary|progress|meter|hr|kbd";
+
+const PLAIN_ELEMENTS =
+  "div|span|p|ul|ol|li|section|article|main|nav|header|footer|aside|h[1-6]|img|svg";
 
 const eslintConfig = [
   {
@@ -50,6 +53,14 @@ const eslintConfig = [
           selector: `JSXOpeningElement > JSXIdentifier.name[name=/^(${RAW_ELEMENTS})$/]`,
           message:
             "No raw interactive HTML. Use a component from components/ui.",
+        },
+        {
+          selector: `JSXOpeningElement[name.name=/^(${PLAIN_ELEMENTS})$/] > JSXAttribute[name.name='onClick']`,
+          message: "Only a Button or a link can be clicked, not plain markup.",
+        },
+        {
+          selector: "JSXAttribute[name.name='role'][value.value='button']",
+          message: "Use Button from components/ui.",
         },
         {
           selector: "JSXAttribute[name.name='style']",

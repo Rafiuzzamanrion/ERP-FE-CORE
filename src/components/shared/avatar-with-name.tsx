@@ -1,3 +1,5 @@
+import { cva, type VariantProps } from "class-variance-authority";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +30,7 @@ export function PictureAvatar({
     <Avatar className={cn("size-20", className)}>
       {imageUrl ? <AvatarImage src={imageUrl} alt="" /> : null}
       <AvatarFallback
-        className="bg-accent text-2xl font-medium text-accent-foreground"
+        className="bg-muted text-2xl font-semibold text-foreground"
         aria-hidden
       >
         {initialsOf(name)}
@@ -37,36 +39,48 @@ export function PictureAvatar({
   );
 }
 
-interface AvatarWithNameProps {
+const initials = cva("text-[11px] font-semibold", {
+  variants: {
+    variant: {
+      default: "bg-muted text-foreground",
+      self: "bg-brand text-brand-foreground",
+    },
+  },
+  defaultVariants: { variant: "default" },
+});
+
+interface AvatarWithNameProps extends VariantProps<typeof initials> {
   name: string;
+  /** A second line, such as an email address or a team. */
   detail?: string;
   imageUrl?: string;
   className?: string;
 }
 
+/** The variant "self" is for the person who is signed in. */
 export function AvatarWithName({
   name,
   detail,
   imageUrl,
+  variant,
   className,
 }: AvatarWithNameProps) {
   return (
-    <div className={cn("flex min-w-0 items-center gap-3", className)}>
+    <span className={cn("flex min-w-0 items-center gap-2.5", className)}>
       <Avatar>
         {imageUrl ? <AvatarImage src={imageUrl} alt="" /> : null}
-        <AvatarFallback
-          className="bg-accent text-xs font-medium text-accent-foreground"
-          aria-hidden
-        >
+        <AvatarFallback className={initials({ variant })} aria-hidden>
           {initialsOf(name)}
         </AvatarFallback>
       </Avatar>
-      <div className="min-w-0 text-start leading-tight">
-        <p className="truncate text-sm font-medium">{name}</p>
+      <span className="min-w-0 text-start leading-tight group-data-[collapsible=icon]:sr-only">
+        <span className="block truncate text-[13px] font-semibold">{name}</span>
         {detail ? (
-          <p className="truncate text-xs text-muted-foreground">{detail}</p>
+          <span className="block truncate text-xs font-normal text-muted-foreground">
+            {detail}
+          </span>
         ) : null}
-      </div>
-    </div>
+      </span>
+    </span>
   );
 }

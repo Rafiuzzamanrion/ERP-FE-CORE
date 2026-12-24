@@ -147,11 +147,11 @@ export function CompanyScreen() {
   return (
     <>
       <PageHeader title={tp("title")} description={tp("description")} />
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <SectionCard title={t("details")}>
           <CompanyForm tenant={tenant} isReadOnly={!canUpdate} />
         </SectionCard>
-        <div className="grid min-w-0 grid-cols-1 gap-6">
+        <div className="grid min-w-0 grid-cols-1 gap-4">
           {canUpdate ? (
             <SectionCard title={t("logo")} description={t("logoHint")}>
               <CompanyLogo tenant={tenant} />

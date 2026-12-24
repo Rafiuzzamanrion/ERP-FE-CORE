@@ -32,6 +32,8 @@ export function FormCode<T extends FieldValues, TOutput = T>({
           {...props}
           {...control}
           autoFocus
+          // It would make the field wider than a phone, and there is room beside it.
+          pushPasswordManagerStrategy="none"
           maxLength={SLOTS.length}
           pattern={REGEXP_ONLY_DIGITS}
           onComplete={onComplete}

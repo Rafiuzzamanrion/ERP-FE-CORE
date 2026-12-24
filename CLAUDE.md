@@ -12,7 +12,19 @@ This beats every other frontend rule.
 - **Used twice means shared.** Every shared component has typed props, takes `className`, works in light and dark, is on `/dev/ui`, and has a test.
 - `components/ui` gets only token and variant changes, never business logic.
 
-The look is described in `../docs/DESIGN_SYSTEM.md`.
+### Owner's UI rules, word for word
+
+- R1. No raw UI elements. Every interactive or visual element is a shadcn/ui component from src/components/ui: Button, Input, Select, Textarea, Checkbox, RadioGroup, Switch, Table, Dialog, AlertDialog, Sheet, DropdownMenu, Popover, Tooltip, Tabs, ToggleGroup, Command, Badge, Card, Avatar, Separator, Skeleton, Progress, Label/Field, ScrollArea, Breadcrumb, Sidebar, Chart, Calendar, Pagination, Kbd. Never `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<dialog>`, `<label>`, a hand-made checkbox/switch/tooltip/menu/tab/badge/card, or a clickable `<div>`/`<span>`. Plain layout and text tags (div, section, main, nav, header, footer, aside, ul/ol/li, p, h1–h6, span) are allowed. SVG is allowed only inside Sparkline/chart/icon components.
+- R2. If a shadcn component you need is missing, add it with the shadcn CLI first. Never hand-build one. components/ui files get token and variant tweaks only, no business logic.
+- R3. Reuse before you build. Before writing any UI, search src/components/shared, src/components/layout and the feature's components folder. If something similar exists, use it, or extend it with a prop or a cva variant. Do not create a second version of an existing component.
+- R4. Make it reusable. Anything used in 2 or more places, or obviously generic, becomes a shared component in src/components/shared (built only on shadcn primitives), with typed props, className passthrough via cn(), keyboard and screen-reader access, light + dark, an entry on /dev/ui and a Vitest test. Feature-only pieces live in src/features/<module>/components.
+- R5. No copied markup between pages. Pages compose shared components; they do not restyle them inline.
+- R6. The ESLint rule that forbids raw button/input/select/textarea/table/dialog outside components/ui must stay on and pass; extend it to label and to role="button"/onClick on div or span if it does not cover them yet.
+
+The look, "Aurora mint", is described in `../docs/DESIGN_SYSTEM.md`. Its approved picture is `../docs/design/aurora-reference.html`, and `/dev/ui/reference` is the same screen made of our components.
+
+- **Already shared:** `PageHeader`, `SectionHeader`, `SectionCard`, `StatCard`, `DeltaChip`, `Sparkline`, `ChartCard` (bar, line, area, donut), `ProgressSteps`, `ChecklistCard`, `SegmentedControl`, `StatusBadge`, `DataTable`, `TableFrame`, `SeriesMark`, `Code`, `AvatarWithName`, `IconButton`, and more in `components/shared`.
+- **Shell:** `SidebarFrame`, `TopbarFrame`, `CompanyMenu`, `ModuleSwitcher` and `CommandSearch` in `components/layout` only draw. `AppSidebar` and `Topbar` give them their data.
 
 ## Commands
 
@@ -62,7 +74,7 @@ Files are kebab-case, components PascalCase. Names end in `.api.ts`, `.schema.ts
 ## Rules
 
 - **Text:** always from `messages/en.json`, through next-intl. `/dev/ui` is the only exception.
-- **Colours:** only tokens, and only `src/app/globals.css` defines them. A new token needs a value in both themes. The contrast test then checks it.
+- **Colours, shadows, fonts:** only tokens, and only `src/app/globals.css` defines them. Shadows are `shadow-card` and `shadow-primary`, nothing else. Fonts are Plus Jakarta Sans, JetBrains Mono (`font-mono`, for codes and IDs) and Noto Sans Bengali, loaded in `app/layout.tsx`. `primary` is the one main button. Links, ticks and charts use `brand`. A new token needs a value in both themes. The contrast test then checks it.
 - **API data:** only through the module's `<module>.api.ts`. Never `fetch` in a component. Types keep the API's snake_case.
 - **Errors:** act on `code`, never on `message`. `applyApiError` puts errors on form fields. Add the text of a new code to `errors` in the messages.
 - **Forms:** React Hook Form, a zod schema in `schemas/`, and the shared `Form…` components. Field errors go under the field, never in a toast.

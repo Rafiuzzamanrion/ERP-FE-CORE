@@ -3,21 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { LuBuilding2, LuChevronsUpDown } from "react-icons/lu";
 
+import { CompanyMenu } from "@/components/layout/company-menu";
 import {
   useSession,
   useSessionStore,
 } from "@/components/providers/session-provider";
-import { LoadingButton } from "@/components/shared/loading-button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { errorKey } from "@/lib/error-messages";
 import { toast } from "@/lib/toast";
 import { baseApi } from "@/redux/base-api";
@@ -30,7 +21,6 @@ export function TenantSwitcher() {
   const store = useSessionStore();
   const { tenantId, tenants } = useSession();
   const [isSwitching, setIsSwitching] = useState(false);
-  const current = tenants.find(({ id }) => id === tenantId);
 
   const switchTo = async (id: string) => {
     if (id === tenantId) return;
@@ -55,53 +45,12 @@ export function TenantSwitcher() {
   };
 
   if (tenants.length === 0) return null;
-  if (tenants.length === 1 && current) {
-    return (
-      <span className="flex min-w-0 items-center gap-2 px-2 text-sm font-medium">
-        <LuBuilding2 className="size-4 shrink-0" aria-hidden />
-        <span className="truncate">{current.name}</span>
-      </span>
-    );
-  }
-
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <LoadingButton
-          variant="ghost"
-          isLoading={isSwitching}
-          className="min-w-0 shrink px-2"
-          aria-label={
-            current
-              ? t("shell.currentTenant", { name: current.name })
-              : t("shell.switchTenant")
-          }
-        >
-          <LuBuilding2 aria-hidden />
-          <span className="truncate">
-            {current?.name ?? t("shell.switchTenant")}
-          </span>
-          <LuChevronsUpDown aria-hidden />
-        </LoadingButton>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-w-72">
-        <DropdownMenuLabel>{t("shell.switchTenant")}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          value={tenantId ?? ""}
-          onValueChange={(id) => void switchTo(id)}
-        >
-          {tenants.map((tenant) => (
-            <DropdownMenuRadioItem key={tenant.id} value={tenant.id}>
-              <span className="truncate">{tenant.name}</span>
-              {tenant.suspended ? (
-                <span className="ms-auto text-xs text-muted-foreground">
-                  {t("shell.suspended")}
-                </span>
-              ) : null}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <CompanyMenu
+      companies={tenants}
+      currentId={tenantId}
+      isSwitching={isSwitching}
+      onSwitch={(id) => void switchTo(id)}
+    />
   );
 }

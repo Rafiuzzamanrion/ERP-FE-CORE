@@ -3,108 +3,157 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* The only place where colours are defined. docs/DESIGN_SYSTEM.md explains them,
-   and src/test/contrast.test.ts checks every pair. */
+/* The only place where colours, shadows and fonts are defined. docs/DESIGN_SYSTEM.md
+   explains them, and src/test/theme-contrast.test.ts checks every pair. */
 :root {
-  /* The brand colour. DynamicThemeProvider may change these two and nothing else. */
-  --brand-hue: 174;
-  --brand-lightness: 28%;
-
-  --background: hsl(170 20% 98%);
-  --foreground: hsl(210 25% 12%);
+  --background: hsl(156 15% 94%);
+  --foreground: hsl(167 41% 9%);
   --card: hsl(0 0% 100%);
-  --card-foreground: hsl(210 25% 12%);
+  --card-foreground: hsl(167 41% 9%);
   --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(210 25% 12%);
-  --primary: hsl(var(--brand-hue) 72% var(--brand-lightness));
+  --popover-foreground: hsl(167 41% 9%);
+  --primary: hsl(167 41% 9%);
   --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(170 25% 94%);
-  --secondary-foreground: hsl(174 72% 22%);
-  --muted: hsl(170 18% 94%);
-  --muted-foreground: hsl(200 10% 38%);
-  --accent: hsl(var(--brand-hue) 50% 92%);
-  --accent-foreground: hsl(var(--brand-hue) 72% 20%);
-  --destructive: hsl(0 72% 45%);
+  --secondary: hsl(156 17% 94%);
+  --secondary-foreground: hsl(167 41% 9%);
+  --muted: hsl(156 17% 94%);
+  --muted-foreground: hsl(162 9% 35%);
+  --accent: hsl(150 20% 96%);
+  --accent-foreground: hsl(167 41% 9%);
+  --brand: hsl(164 85% 26%);
+  --brand-foreground: hsl(0 0% 100%);
+  --brand-soft: hsl(158 50% 91%);
+  --brand-soft-foreground: hsl(165 83% 23%);
+  --destructive: hsl(2 65% 48%);
   --destructive-foreground: hsl(0 0% 100%);
-  --success: hsl(160 70% 26%);
+  --destructive-soft: hsl(6 83% 95%);
+  --success: hsl(142 70% 27%);
   --success-foreground: hsl(0 0% 100%);
-  --warning: hsl(32 95% 31%);
+  --success-soft: hsl(143 47% 93%);
+  --warning: hsl(26 91% 35%);
   --warning-foreground: hsl(0 0% 100%);
-  --info: hsl(210 90% 40%);
+  --warning-soft: hsl(34 88% 93%);
+  --info: hsl(224 76% 48%);
   --info-foreground: hsl(0 0% 100%);
-  --border: hsl(170 18% 88%);
-  --input: hsl(170 10% 50%);
-  --ring: hsl(var(--brand-hue) 72% var(--brand-lightness));
-  --overlay: hsl(210 25% 8% / 0.5);
-  --scrollbar: hsl(170 18% 70%);
+  --info-soft: hsl(222 92% 95%);
+
+  --border: hsl(158 15% 89%);
+  --input: hsl(156 6% 49%);
+  --ring: hsl(164 85% 26%);
+  --overlay: hsl(167 41% 9% / 0.5);
+  --scrollbar: hsl(158 10% 74%);
 
   --sidebar: hsl(0 0% 100%);
-  --sidebar-foreground: hsl(210 25% 12%);
-  --sidebar-primary: hsl(var(--brand-hue) 72% var(--brand-lightness));
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(var(--brand-hue) 50% 92%);
-  --sidebar-accent-foreground: hsl(var(--brand-hue) 72% 20%);
-  --sidebar-border: hsl(170 18% 88%);
-  --sidebar-ring: hsl(var(--brand-hue) 72% var(--brand-lightness));
+  --sidebar-foreground: hsl(164 10% 30%);
+  --sidebar-primary: hsl(158 50% 91%);
+  --sidebar-primary-foreground: hsl(165 83% 23%);
+  --sidebar-accent: hsl(150 20% 96%);
+  --sidebar-accent-foreground: hsl(167 41% 9%);
+  --sidebar-border: hsl(158 15% 89%);
+  --sidebar-ring: hsl(164 85% 26%);
 
-  --chart-1: hsl(174 95% 30%);
-  --chart-2: hsl(32 90% 44%);
-  --chart-3: hsl(215 80% 50%);
-  --chart-4: hsl(330 65% 48%);
-  --chart-5: hsl(265 55% 55%);
+  --chart-1: hsl(164 83% 32%);
+  --chart-2: hsl(336 57% 51%);
+  --chart-3: hsl(28 75% 41%);
+  --chart-4: hsl(162 7% 45%);
+  --chart-5: hsl(226 70% 55%);
 
-  --radius: 0.75rem;
+  --badge-1: hsl(262 52% 47%);
+  --badge-1-foreground: hsl(0 0% 100%);
+  --badge-2: hsl(221 70% 45%);
+  --badge-2-foreground: hsl(0 0% 100%);
+  --badge-3: hsl(190 85% 26%);
+  --badge-3-foreground: hsl(0 0% 100%);
+  --badge-4: hsl(330 65% 42%);
+  --badge-4-foreground: hsl(0 0% 100%);
+  --badge-5: hsl(20 80% 38%);
+  --badge-5-foreground: hsl(0 0% 100%);
+  --badge-6: hsl(82 60% 27%);
+  --badge-6-foreground: hsl(0 0% 100%);
+
+  --shadow-card:
+    0 1px 2px rgb(13 31 27 / 0.04), 0 10px 30px -18px rgb(13 31 27 / 0.22);
+  --shadow-primary: 0 6px 18px -8px rgb(13 31 27 / 0.6);
+
+  --radius: 1.375rem;
 }
 
 .dark {
-  --brand-lightness: 45%;
+  --background: hsl(170 50% 5%);
+  --foreground: hsl(159 33% 92%);
+  --card: hsl(167 37% 7%);
+  --card-foreground: hsl(159 33% 92%);
+  --popover: hsl(165 33% 9%);
+  --popover-foreground: hsl(159 33% 92%);
+  --primary: hsl(163 66% 53%);
+  --primary-foreground: hsl(170 50% 5%);
+  --secondary: hsl(163 33% 11%);
+  --secondary-foreground: hsl(159 33% 92%);
+  --muted: hsl(163 33% 11%);
+  --muted-foreground: hsl(162 12% 62%);
+  --accent: hsl(163 33% 11%);
+  --accent-foreground: hsl(159 33% 92%);
+  --brand: hsl(163 66% 53%);
+  --brand-foreground: hsl(170 50% 5%);
+  --brand-soft: hsl(162 57% 13%);
+  --brand-soft-foreground: hsl(162 72% 68%);
+  --destructive: hsl(4 100% 72%);
+  --destructive-foreground: hsl(170 50% 5%);
+  --destructive-soft: hsl(5 53% 15%);
+  --success: hsl(143 60% 60%);
+  --success-foreground: hsl(170 50% 5%);
+  --success-soft: hsl(145 48% 13%);
+  --warning: hsl(36 89% 65%);
+  --warning-foreground: hsl(170 50% 5%);
+  --warning-soft: hsl(34 54% 14%);
+  --info: hsl(222 100% 78%);
+  --info-foreground: hsl(170 50% 5%);
+  --info-soft: hsl(222 48% 17%);
 
-  --background: hsl(210 25% 8%);
-  --foreground: hsl(170 15% 96%);
-  --card: hsl(210 22% 12%);
-  --card-foreground: hsl(170 15% 96%);
-  --popover: hsl(210 22% 12%);
-  --popover-foreground: hsl(170 15% 96%);
-  --primary: hsl(var(--brand-hue) 72% var(--brand-lightness));
-  --primary-foreground: hsl(210 25% 8%);
-  --secondary: hsl(210 20% 18%);
-  --secondary-foreground: hsl(170 50% 90%);
-  --muted: hsl(210 20% 18%);
-  --muted-foreground: hsl(170 10% 68%);
-  --accent: hsl(var(--brand-hue) 60% 16%);
-  --accent-foreground: hsl(var(--brand-hue) 50% 90%);
-  --destructive: hsl(0 78% 68%);
-  --destructive-foreground: hsl(210 25% 8%);
-  --success: hsl(160 65% 45%);
-  --success-foreground: hsl(210 25% 8%);
-  --warning: hsl(32 90% 55%);
-  --warning-foreground: hsl(210 25% 8%);
-  --info: hsl(210 90% 66%);
-  --info-foreground: hsl(210 25% 8%);
-  --border: hsl(210 18% 22%);
-  --input: hsl(210 14% 48%);
-  --ring: hsl(var(--brand-hue) 72% var(--brand-lightness));
-  --overlay: hsl(210 25% 4% / 0.7);
-  --scrollbar: hsl(210 18% 34%);
+  --border: hsl(167 28% 13%);
+  --input: hsl(163 13% 42%);
+  --ring: hsl(163 66% 53%);
+  --overlay: hsl(170 50% 2% / 0.7);
+  --scrollbar: hsl(167 20% 24%);
 
-  --sidebar: hsl(210 22% 12%);
-  --sidebar-foreground: hsl(170 15% 96%);
-  --sidebar-primary: hsl(var(--brand-hue) 72% var(--brand-lightness));
-  --sidebar-primary-foreground: hsl(210 25% 8%);
-  --sidebar-accent: hsl(var(--brand-hue) 60% 16%);
-  --sidebar-accent-foreground: hsl(var(--brand-hue) 50% 90%);
-  --sidebar-border: hsl(210 18% 22%);
-  --sidebar-ring: hsl(var(--brand-hue) 72% var(--brand-lightness));
+  --sidebar: hsl(167 37% 7%);
+  --sidebar-foreground: hsl(162 12% 67%);
+  --sidebar-primary: hsl(162 57% 13%);
+  --sidebar-primary-foreground: hsl(162 72% 68%);
+  --sidebar-accent: hsl(163 33% 11%);
+  --sidebar-accent-foreground: hsl(159 33% 92%);
+  --sidebar-border: hsl(167 28% 13%);
+  --sidebar-ring: hsl(163 66% 53%);
 
-  --chart-1: hsl(174 72% 40%);
-  --chart-2: hsl(32 85% 45%);
-  --chart-3: hsl(215 85% 64%);
-  --chart-4: hsl(338 72% 58%);
-  --chart-5: hsl(255 65% 70%);
+  --chart-1: hsl(163 66% 53%);
+  --chart-2: hsl(336 82% 68%);
+  --chart-3: hsl(31 88% 66%);
+  --chart-4: hsl(164 11% 49%);
+  --chart-5: hsl(222 100% 78%);
+
+  --badge-1: hsl(262 80% 76%);
+  --badge-1-foreground: hsl(170 50% 5%);
+  --badge-2: hsl(214 90% 72%);
+  --badge-2-foreground: hsl(170 50% 5%);
+  --badge-3: hsl(185 60% 58%);
+  --badge-3-foreground: hsl(170 50% 5%);
+  --badge-4: hsl(330 80% 75%);
+  --badge-4-foreground: hsl(170 50% 5%);
+  --badge-5: hsl(24 90% 66%);
+  --badge-5-foreground: hsl(170 50% 5%);
+  --badge-6: hsl(88 50% 58%);
+  --badge-6-foreground: hsl(170 50% 5%);
+
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  --shadow-primary: 0 8px 26px -10px rgb(54 214 168 / 0.75);
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* The Bengali font has the taka sign, and Bangla text later on. */
+  --font-sans:
+    var(--font-jakarta), var(--font-bengali), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -120,19 +169,25 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-foreground: var(--brand-soft-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
+  --color-info-soft: var(--info-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-overlay: var(--overlay);
-
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -140,22 +195,50 @@
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-badge-1: var(--badge-1);
+  --color-badge-1-foreground: var(--badge-1-foreground);
+  --color-badge-2: var(--badge-2);
+  --color-badge-2-foreground: var(--badge-2-foreground);
+  --color-badge-3: var(--badge-3);
+  --color-badge-3-foreground: var(--badge-3-foreground);
+  --color-badge-4: var(--badge-4);
+  --color-badge-4-foreground: var(--badge-4-foreground);
+  --color-badge-5: var(--badge-5);
+  --color-badge-5-foreground: var(--badge-5-foreground);
+  --color-badge-6: var(--badge-6);
+  --color-badge-6-foreground: var(--badge-6-foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-overlay: var(--overlay);
 
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 4px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  /* Hover and press. */
+  --default-transition-duration: 120ms;
+
+  /* Cards are 22 px (xl), controls 12 px (md), and what is inside a control 9 px (sm). */
+  --radius-sm: calc(var(--radius) - 13px);
+  --radius-md: calc(var(--radius) - 10px);
+  --radius-lg: calc(var(--radius) - 6px);
+  --radius-xl: var(--radius);
+}
+
+/* Nothing else casts a shadow, so Tailwind's own shadows are switched off. */
+@theme reference inline {
+  --shadow-*: initial;
+  --shadow-card: var(--shadow-card);
+  --shadow-primary: var(--shadow-primary);
 }
 
 /* In the base layer, so that a border colour class always wins over it. */
 @layer base {
+  /* react-icons draws Lucide with 2. */
+  svg[stroke="currentColor"][stroke-width="2"] {
+    stroke-width: 1.75;
+  }
+
   * {
     border-color: var(--border);
     scrollbar-color: var(--scrollbar) transparent;

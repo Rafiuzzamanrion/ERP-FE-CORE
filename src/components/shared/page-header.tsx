@@ -5,7 +5,11 @@ import { cn } from "@/lib/utils";
 interface PageHeaderProps {
   title: string;
   description?: string;
-  /** Buttons for the page, shown on the right. */
+  /** Usually a StatusBadge, above the title. */
+  status?: ReactNode;
+  /** A short line next to the status, such as a number and who made it. */
+  meta?: ReactNode;
+  /** Outline buttons first, and the one primary button last. */
   actions?: ReactNode;
   className?: string;
 }
@@ -13,6 +17,8 @@ interface PageHeaderProps {
 export function PageHeader({
   title,
   description,
+  status,
+  meta,
   actions,
   className,
 }: PageHeaderProps) {
@@ -23,8 +29,14 @@ export function PageHeader({
         className
       )}
     >
-      <div className="min-w-0 space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">
+      <div className="min-w-0 space-y-2">
+        {status || meta ? (
+          <div className="flex flex-wrap items-center gap-2.5 text-[13px] text-muted-foreground">
+            {status}
+            {meta ? <span>{meta}</span> : null}
+          </div>
+        ) : null}
+        <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance wrap-anywhere">
           {title}
         </h1>
         {description ? (
@@ -32,7 +44,7 @@ export function PageHeader({
         ) : null}
       </div>
       {actions ? (
-        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+        <div className="flex flex-wrap items-center gap-2.5">{actions}</div>
       ) : null}
     </div>
   );

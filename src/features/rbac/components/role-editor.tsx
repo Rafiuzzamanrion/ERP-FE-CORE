@@ -81,7 +81,7 @@ function RoleForm({ role, initial, permissions, isReadOnly }: RoleFormProps) {
   });
 
   return (
-    <form onSubmit={submit} noValidate className="max-w-3xl space-y-6">
+    <form onSubmit={submit} noValidate className="max-w-3xl space-y-4">
       <FormAlert message={alert} />
       <SectionCard title={t("about")}>
         <FieldGroup className="gap-5">

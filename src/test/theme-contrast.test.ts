@@ -20,10 +20,7 @@ const light = tokensOf(":root");
 const themes = { light, dark: new Map([...light, ...tokensOf(".dark")]) };
 
 function read(tokens: Map<string, string>, name: string): Hsl {
-  const value = (tokens.get(name) ?? "").replace(
-    /var\(--([\w-]+)\)/g,
-    (_, key: string) => tokens.get(key) ?? ""
-  );
+  const value = tokens.get(name) ?? "";
   const match = /^hsl\(([\d.]+) ([\d.]+)% ([\d.]+)%\)$/.exec(value);
   if (!match) throw new Error(`--${name} is not a plain HSL colour: ${value}`);
   return [Number(match[1]), Number(match[2]), Number(match[3])];
@@ -48,26 +45,43 @@ const pairs: [string, string, number][] = [
       "foreground",
       "muted-foreground",
       "primary",
+      "brand",
       "destructive",
       "success",
       "warning",
       "info",
     ].map((text): [string, string, number] => [text, surface, TEXT])
   ),
-  ["foreground", "muted", TEXT],
-  ["foreground", "background", TEXT],
-  ["sidebar-foreground", "sidebar", TEXT],
+  // Text on a quiet fill: segmented controls, badges, the bars of the shell.
+  ...["muted", "secondary", "accent"].flatMap(
+    (surface): [string, string, number][] => [
+      ["foreground", surface, TEXT],
+      ["muted-foreground", surface, TEXT],
+    ]
+  ),
+  ...["sidebar", "sidebar-accent"].flatMap(
+    (surface): [string, string, number][] => [
+      ["foreground", surface, TEXT],
+      ["muted-foreground", surface, TEXT],
+      ["sidebar-foreground", surface, TEXT],
+    ]
+  ),
+  ...["success", "warning", "info", "destructive"].map(
+    (tone): [string, string, number] => [tone, `${tone}-soft`, TEXT]
+  ),
   // Outlines and marks that carry meaning.
   ...surfaces.flatMap((surface): [string, string, number][] => [
     ["input", surface, SHAPE],
     ["ring", surface, SHAPE],
   ]),
   ["sidebar-ring", "sidebar", SHAPE],
-  ...[1, 2, 3, 4, 5].map((n): [string, string, number] => [
-    `chart-${n}`,
-    "card",
-    SHAPE,
-  ]),
+  ...["background", "card"].flatMap((surface) =>
+    [1, 2, 3, 4, 5].map((n): [string, string, number] => [
+      `chart-${n}`,
+      surface,
+      SHAPE,
+    ])
+  ),
 ];
 
 describe.each(Object.entries(themes))("%s theme", (_, tokens) => {
@@ -80,7 +94,19 @@ describe.each(Object.entries(themes))("%s theme", (_, tokens) => {
 it("defines the same colours in both themes", () => {
   const dark = tokensOf(".dark");
   const missing = [...light.keys()].filter(
-    (name) => !dark.has(name) && !["brand-hue", "radius"].includes(name)
+    (name) => !dark.has(name) && name !== "radius"
   );
   expect(missing).toEqual([]);
+});
+
+it("has the tokens that the design system asks for", () => {
+  const names = [
+    ...["brand", "brand-soft"].flatMap((name) => [name, `${name}-foreground`]),
+    ...["success", "warning", "info", "destructive"].map((t) => `${t}-soft`),
+    ...[1, 2, 3, 4, 5, 6].map((n) => `badge-${n}`),
+    ...["shadow-card", "shadow-primary"],
+  ];
+  expect(names.filter((name) => !light.has(name))).toEqual([]);
+  // The logo and your own avatar use the brand colour.
+  expect(light.has("highlight")).toBe(false);
 });

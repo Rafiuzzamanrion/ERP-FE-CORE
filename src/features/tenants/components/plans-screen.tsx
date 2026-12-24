@@ -46,6 +46,7 @@ export function PlansScreen() {
       {
         id: "price",
         header: t("columns.price"),
+        meta: { align: "end" },
         cell: ({ row: { original } }) =>
           original.price_minor === null ? (
             t("noPrice")
@@ -62,6 +63,7 @@ export function PlansScreen() {
       {
         id: "max_users",
         header: t("columns.maxUsers"),
+        meta: { align: "end" },
         cell: ({ row: { original } }) =>
           original.max_users === null ? t("noLimit") : original.max_users,
       },

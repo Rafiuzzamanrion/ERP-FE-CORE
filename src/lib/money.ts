@@ -1,27 +1,32 @@
 const formatters = new Map<string, Intl.NumberFormat>();
 
-function formatter(currency: string) {
-  let found = formatters.get(currency);
+function formatter(currency: string, digits: 0 | 2) {
+  const key = `${currency}${digits}`;
+  let found = formatters.get(key);
   if (!found) {
     // en-IN groups digits as lakh and crore, which is also how Bangladesh does it.
     found = new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency,
       currencyDisplay: "narrowSymbol",
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     });
-    formatters.set(currency, found);
+    formatters.set(key, found);
   }
   return found;
 }
 
 /** Money is whole poisha everywhere. It becomes taka only here, for display. */
-export function formatMoney(poisha: number, currency = "BDT"): string {
+export function formatMoney(
+  poisha: number,
+  currency = "BDT",
+  digits: 0 | 2 = 2
+): string {
   if (!Number.isSafeInteger(poisha)) {
     throw new RangeError("Money must be whole poisha");
   }
-  return formatter(currency).format(poisha / 100);
+  return formatter(currency, digits).format(poisha / 100);
 }
 
 /** Reads what somebody typed, without floating point. Null when it is not money. */

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
 
 import { AvatarWithName, initialsOf } from "../avatar-with-name";
+import { Code } from "../code";
 import { CopyButton } from "../copy-button";
 import { DateTime, ViewerTimezoneProvider } from "../date-time";
 import { EmptyState } from "../empty-state";
@@ -17,6 +18,7 @@ import { FadeIn } from "../motion/fade-in";
 import { PageHeader } from "../page-header";
 import { SectionHeader } from "../section-header";
 import { StatusBadge } from "../status-badge";
+import { TableFrame } from "../table-frame";
 
 describe("headers", () => {
   it("PageHeader has the only h1, a description and actions", () => {
@@ -28,6 +30,18 @@ describe("headers", () => {
     );
     expect(screen.getByText("People")).toBeInTheDocument();
     expect(screen.getByText("act")).toBeInTheDocument();
+  });
+
+  it("PageHeader shows the state of what the page is about", () => {
+    renderWithProviders(
+      <PageHeader
+        title="December"
+        status={<StatusBadge tone="warning">In review</StatusBadge>}
+        meta="Run 12"
+      />
+    );
+    expect(screen.getByText("In review")).toBeInTheDocument();
+    expect(screen.getByText("Run 12")).toBeInTheDocument();
   });
 
   it("SectionHeader is an h2", () => {
@@ -102,12 +116,27 @@ describe("LoadingSkeleton", () => {
   );
 });
 
+describe("Code and TableFrame", () => {
+  it("shows a code in the mono font, and a dash without one", () => {
+    const { rerender } = renderWithProviders(<Code>EMP-1</Code>);
+    expect(screen.getByText("EMP-1")).toHaveClass("font-mono");
+    rerender(<Code>{null}</Code>);
+    expect(screen.getByText("–")).toBeInTheDocument();
+  });
+
+  it("frames what it is given", () => {
+    renderWithProviders(<TableFrame className="mt-2">rows</TableFrame>);
+    expect(screen.getByText("rows")).toHaveClass("shadow-card", "mt-2");
+  });
+});
+
 describe("StatusBadge", () => {
-  it.each(["success", "warning", "danger", "info", "neutral"] as const)(
-    "shows a word and an icon for %s",
+  it.each(["success", "warning", "destructive", "info", "neutral"] as const)(
+    "shows a word and a dot for %s",
     (tone) => {
       renderWithProviders(<StatusBadge tone={tone}>Word</StatusBadge>);
-      expect(screen.getByText("Word").querySelector("svg")).not.toBeNull();
+      const badge = screen.getByText("Word");
+      expect(badge.querySelector("[data-slot=status-dot]")).not.toBeNull();
     }
   );
 });
@@ -128,12 +157,22 @@ describe("AvatarWithName", () => {
     expect(screen.getByText("Rahim")).toBeInTheDocument();
     expect(screen.getByText("r@example.com")).toBeInTheDocument();
   });
+
+  it("marks the person who is signed in", () => {
+    renderWithProviders(<AvatarWithName variant="self" name="Rahim" />);
+    expect(screen.getByText("R")).toHaveClass("bg-brand");
+  });
 });
 
 describe("Money and DateTime", () => {
   it("shows poisha as taka", () => {
     renderWithProviders(<Money amount={12_345_678_90} />);
     expect(screen.getByText(/1,23,45,678\.90/)).toBeInTheDocument();
+  });
+
+  it("can leave the paisa out", () => {
+    renderWithProviders(<Money isWhole amount={18_462_350_00} />);
+    expect(screen.getByText(/1,84,62,350$/)).toBeInTheDocument();
   });
 
   it("shows the viewer's own time, with the zone", () => {

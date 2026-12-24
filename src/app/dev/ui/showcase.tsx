@@ -1,18 +1,30 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
-import { LuPlus, LuTrash2, LuUsers, LuWallet } from "react-icons/lu";
+import {
+  LuBell,
+  LuCircleAlert,
+  LuPlus,
+  LuTrash2,
+  LuUserPlus,
+} from "react-icons/lu";
 import { z } from "zod";
 
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { DynamicThemeProvider } from "@/components/providers/dynamic-theme-provider";
 import {
   AvatarWithName,
   PictureAvatar,
 } from "@/components/shared/avatar-with-name";
 import { ChartCard } from "@/components/shared/chart-card";
+import {
+  ChecklistCard,
+  type ChecklistItem,
+} from "@/components/shared/checklist-card";
+import { SeriesMark } from "@/components/shared/chart/series-mark";
+import { Code } from "@/components/shared/code";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { CopyButton } from "@/components/shared/copy-button";
 import {
@@ -22,6 +34,7 @@ import {
 import { useTableParams } from "@/components/shared/data-table/use-table-params";
 import { DatePicker } from "@/components/shared/date-picker";
 import { DateTime } from "@/components/shared/date-time";
+import { DeltaChip } from "@/components/shared/delta-chip";
 import { DetailsList } from "@/components/shared/details-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -47,11 +60,14 @@ import { Money } from "@/components/shared/money";
 import { FadeIn } from "@/components/shared/motion/fade-in";
 import { NavTabs } from "@/components/shared/nav-tabs";
 import { PageHeader } from "@/components/shared/page-header";
+import { ProgressSteps } from "@/components/shared/progress-steps";
 import { SearchInput } from "@/components/shared/search-input";
 import { SectionCard } from "@/components/shared/section-card";
 import { SectionHeader } from "@/components/shared/section-header";
+import { SegmentedControl } from "@/components/shared/segmented-control";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { TableFrame } from "@/components/shared/table-frame";
 import { FileDropzone } from "@/components/shared/upload/file-dropzone";
 import { ImageUpload } from "@/components/shared/upload/image-upload";
 import { useConfirm } from "@/components/shared/use-confirm";
@@ -62,8 +78,6 @@ import { FieldGroup } from "@/components/ui/field";
 import { formatMoney } from "@/lib/money";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { setAccentHue } from "@/redux/slices/ui.slice";
 
 /* This page is a tool for developers, so its text is not in the messages. */
 
@@ -78,14 +92,18 @@ const tokens = [
   ["bg-success text-success-foreground", "success"],
   ["bg-warning text-warning-foreground", "warning"],
   ["bg-info text-info-foreground", "info"],
-] as const;
-
-const hues = [
-  ["Brand", null],
-  ["Blue", 215],
-  ["Purple", 270],
-  ["Rose", 340],
-  ["Yellow", 55],
+  ["bg-brand text-brand-foreground", "brand"],
+  ["bg-brand-soft text-brand-soft-foreground", "brand-soft"],
+  ["bg-success-soft text-success", "success-soft"],
+  ["bg-warning-soft text-warning", "warning-soft"],
+  ["bg-info-soft text-info", "info-soft"],
+  ["bg-destructive-soft text-destructive", "destructive-soft"],
+  ["bg-badge-1 text-badge-1-foreground", "badge-1"],
+  ["bg-badge-2 text-badge-2-foreground", "badge-2"],
+  ["bg-badge-3 text-badge-3-foreground", "badge-3"],
+  ["bg-badge-4 text-badge-4-foreground", "badge-4"],
+  ["bg-badge-5 text-badge-5-foreground", "badge-5"],
+  ["bg-badge-6 text-badge-6-foreground", "badge-6"],
 ] as const;
 
 interface Person {
@@ -139,6 +157,7 @@ const columns: DataTableColumn<Person>[] = [
   {
     accessorKey: "salary",
     header: "Salary",
+    meta: { align: "end" },
     enableSorting: true,
     cell: ({ row }) => <Money amount={row.original.salary} />,
   },
@@ -329,7 +348,7 @@ function SettingsDemo() {
     return true;
   };
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
       <SectionCard title="Company" description="A card of a settings page">
         <ImageUpload
           label="Upload a logo"
@@ -342,6 +361,15 @@ function SettingsDemo() {
           items={[
             { label: "Plan", value: "Trial" },
             { label: "Phone", value: null },
+            { label: "Id", value: <Code>EMP-0042</Code> },
+            {
+              label: "Paid by",
+              value: (
+                <span className="flex items-center gap-2">
+                  <SeriesMark series={1} /> bKash
+                </span>
+              ),
+            },
           ]}
         />
       </SectionCard>
@@ -424,22 +452,68 @@ function Section({
   );
 }
 
-function HuePicker() {
-  const dispatch = useAppDispatch();
-  const current = useAppSelector((state) => state.ui.accentHue);
+const tasks: ChecklistItem[] = [
+  {
+    id: "contract",
+    title: "Contract signed",
+    detail: "Rahim Uddin",
+    icon: LuUserPlus,
+    tone: "info",
+    isDone: true,
+  },
+  {
+    id: "bank",
+    title: "Bank account missing",
+    detail: "Fatema Akter",
+    icon: LuCircleAlert,
+    tone: "warning",
+    isDone: false,
+  },
+];
+
+function ProcessDemo() {
+  const [view, setView] = useState("list");
+  const [items, setItems] = useState(tasks);
   return (
-    <div className="flex flex-wrap gap-2">
-      {hues.map(([name, hue]) => (
-        <Button
-          key={name}
-          size="sm"
-          variant={hue === current ? "default" : "outline"}
-          aria-pressed={hue === current}
-          onClick={() => dispatch(setAccentHue(hue))}
-        >
-          {name}
-        </Button>
-      ))}
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      <Card>
+        <CardContent className="space-y-6">
+          <ProgressSteps
+            label="New employee"
+            current={1}
+            steps={[
+              { label: "Offer", detail: "Accepted" },
+              { label: "Papers", detail: "1 missing" },
+              { label: "First day" },
+            ]}
+          />
+          <SegmentedControl
+            label="View"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: "list", label: "List" },
+              { value: "board", label: "Board" },
+              {
+                value: "map",
+                label: "Map",
+                unavailable: "Not in your plan",
+              },
+            ]}
+          />
+        </CardContent>
+      </Card>
+      <ChecklistCard
+        title="Before the first day"
+        description="Everything has to be ticked."
+        items={items}
+        onToggle={(id, isDone) =>
+          setItems((all) =>
+            all.map((item) => (item.id === id ? { ...item, isDone } : item))
+          )
+        }
+        onOpen={(id) => toast.info(id)}
+      />
     </div>
   );
 }
@@ -459,235 +533,257 @@ export function Showcase() {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   return (
-    <DynamicThemeProvider>
-      <main className="mx-auto max-w-6xl space-y-12 p-4 sm:p-8">
-        <PageHeader
-          title="UI kit"
-          description="Every shared component. Switch the theme to see both."
-          actions={<ThemeToggle />}
-        />
+    <main className="mx-auto max-w-6xl space-y-12 p-4 sm:p-8">
+      <PageHeader
+        title="UI kit"
+        description="Every shared component. Switch the theme to see both."
+        actions={<ThemeToggle />}
+      />
 
-        <Section title="Colours" description="Tokens from globals.css.">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {tokens.map(([classes, name]) => (
-              <div
-                key={name}
-                className={cn("rounded-lg border p-4 text-sm", classes)}
-              >
-                {name}
-              </div>
-            ))}
-          </div>
-          <HuePicker />
-        </Section>
+      <Section title="Colours" description="Tokens from globals.css.">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {tokens.map(([classes, name]) => (
+            <div
+              key={name}
+              className={cn("rounded-lg border p-4 text-sm", classes)}
+            >
+              {name}
+            </div>
+          ))}
+        </div>
+        <p className="text-muted-foreground">
+          A whole page:{" "}
+          <Button variant="link" className="h-auto p-0" asChild>
+            <Link href="/dev/ui/reference">the reference screen</Link>
+          </Button>
+        </p>
+      </Section>
 
-        <Section title="Type">
-          <Card>
-            <CardContent className="space-y-3">
-              <p className="text-3xl font-semibold tracking-tight">Figure</p>
-              <p className="text-2xl font-semibold tracking-tight">
-                Page title
-              </p>
-              <p className="text-lg font-semibold">Section title</p>
-              <p>Body text</p>
-              <p className="text-sm text-muted-foreground">Supporting text</p>
-            </CardContent>
-          </Card>
-        </Section>
+      <Section title="Type">
+        <Card>
+          <CardContent className="space-y-3">
+            <p className="text-[28px] leading-none font-semibold tracking-tight tabular-nums">
+              Figure ৳1,284
+            </p>
+            <p className="text-3xl font-bold tracking-tight">Page title</p>
+            <p className="text-sm font-semibold">Section title</p>
+            <p>Body text</p>
+            <p className="text-sm text-muted-foreground">Supporting text</p>
+          </CardContent>
+        </Card>
+      </Section>
 
-        <Section title="Buttons and badges">
-          <div className="flex flex-wrap items-center gap-3">
-            <Button>
-              <LuPlus aria-hidden />
-              Primary
-            </Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="outline">Outline</Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="destructive">Destructive</Button>
-            <Button disabled>Disabled</Button>
-            <LoadingButton isLoading>Saving</LoadingButton>
-            <IconButton label="Delete">
-              <LuTrash2 />
-            </IconButton>
-            <CopyButton value="INV-2026-0042" />
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <StatusBadge tone="success">Active</StatusBadge>
-            <StatusBadge tone="warning">Past due</StatusBadge>
-            <StatusBadge tone="danger">Suspended</StatusBadge>
-            <StatusBadge tone="info">Trial</StatusBadge>
-            <StatusBadge tone="neutral">Draft</StatusBadge>
-            <Badge variant="outline">Outline</Badge>
-          </div>
-        </Section>
+      <Section title="Buttons and badges">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button>
+            <LuPlus aria-hidden />
+            Primary
+          </Button>
+          <Button variant="secondary">Secondary</Button>
+          <Button variant="outline">Outline</Button>
+          <Button variant="ghost">Ghost</Button>
+          <Button variant="destructive">Destructive</Button>
+          <Button disabled>Disabled</Button>
+          <LoadingButton isLoading>Saving</LoadingButton>
+          <IconButton label="Delete">
+            <LuTrash2 />
+          </IconButton>
+          <IconButton label="Notifications, 2 new" variant="outline" hasDot>
+            <LuBell />
+          </IconButton>
+          <Button variant="link">Link</Button>
+          <CopyButton value="INV-2026-0042" />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <StatusBadge tone="success">Active</StatusBadge>
+          <StatusBadge tone="warning">Past due</StatusBadge>
+          <StatusBadge tone="destructive">Suspended</StatusBadge>
+          <StatusBadge tone="info">Trial</StatusBadge>
+          <StatusBadge tone="neutral">Draft</StatusBadge>
+          <Badge variant="outline">Outline</Badge>
+          <DeltaChip label="+3.2%" direction="up" />
+          <DeltaChip label="+4.0%" direction="up" good="down" />
+          <DeltaChip label="0.0%" direction="flat" />
+        </div>
+      </Section>
 
-        <Section title="Figures">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              <StatCard
-                key="people"
-                title="People"
-                value="1,284"
-                icon={LuUsers}
-                trend={{
-                  label: "12% more than last month",
-                  direction: "up",
-                  isGood: true,
-                }}
-                history={[12, 14, 13, 17, 16, 21, 24]}
-              />,
-              <StatCard
-                key="payroll"
-                title="Payroll"
-                value={<Money amount={1_845_000_00} />}
-                icon={LuWallet}
-                trend={{
-                  label: "4% more than last month",
-                  direction: "up",
-                  isGood: false,
-                }}
-                history={[30, 31, 31, 33, 32, 34, 36]}
-              />,
-              <StatCard key="open" title="Open tasks" value="37" />,
-            ].map((card, index) => (
-              <FadeIn key={card.key} index={index}>
-                {card}
-              </FadeIn>
-            ))}
-          </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <ChartCard
-              title="Sales and costs"
-              description="First half of 2026"
-              data={months}
-              category={{ key: "month", label: "Month" }}
-              series={[
-                { key: "sales", label: "Sales" },
-                { key: "costs", label: "Costs" },
-              ]}
-              formatValue={(value) => formatMoney(value)}
-            />
-            <ChartCard
-              title="Sales"
-              type="line"
-              data={months}
-              category={{ key: "month", label: "Month" }}
-              series={[{ key: "sales", label: "Sales" }]}
-              formatValue={(value) => formatMoney(value)}
-            />
-          </div>
-        </Section>
-
-        <Section
-          title="Table"
-          description="Paging, sorting and filters live in the address."
-        >
-          <TableDemo />
-        </Section>
-
-        <Section title="Form" description="Save it empty to see the errors.">
-          <Card>
-            <CardContent className="space-y-6">
-              <FormAlert message="An error that belongs to no field." />
-              <FormDemo />
-              <CodeDemo />
-              <FileDropzone
-                label="Upload a photo"
-                value={file}
-                onChange={setFile}
-              />
-            </CardContent>
-          </Card>
-        </Section>
-
-        <Section title="Settings pages">
-          <SettingsDemo />
-        </Section>
-
-        <Section title="Navigation and search">
-          <NavTabs
-            label="Example tabs"
-            tabs={[
-              { href: "/dev/ui", label: "Overview" },
-              { href: "/login", label: "Login" },
-              { href: "/register", label: "Register" },
+      <Section title="Figures">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            <StatCard
+              key="people"
+              label="People"
+              value="1,284"
+              delta={{ label: "+12%", direction: "up" }}
+              history={[12, 14, 13, 17, 16, 21, 24]}
+              footnote="vs last month"
+            />,
+            <StatCard
+              key="payroll"
+              label="Payroll"
+              value={<Money isWhole amount={1_845_000_00} />}
+              delta={{ label: "+4%", direction: "up", good: "down" }}
+              history={[30, 31, 31, 33, 32, 34, 36]}
+              footnote="vs last month"
+            />,
+            <StatCard key="open" label="Open tasks" value="37" />,
+          ].map((card, index) => (
+            <FadeIn key={card.key} index={index}>
+              {card}
+            </FadeIn>
+          ))}
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <ChartCard
+            title="Sales and costs"
+            description="First half of 2026"
+            data={months}
+            category={{ key: "month", label: "Month" }}
+            series={[
+              { key: "sales", label: "Sales" },
+              { key: "costs", label: "Costs" },
+            ]}
+            formatValue={(value) => formatMoney(value)}
+          />
+          <ChartCard
+            title="Sales"
+            type="line"
+            data={months}
+            category={{ key: "month", label: "Month" }}
+            series={[{ key: "sales", label: "Sales" }]}
+            formatValue={(value) => formatMoney(value)}
+          />
+          <ChartCard
+            title="Sales as an area"
+            type="area"
+            data={months}
+            category={{ key: "month", label: "Month" }}
+            series={[{ key: "sales", label: "Sales" }]}
+            headline={{ value: "৳72,500", label: "in June" }}
+            formatValue={(value) => formatMoney(value, "BDT", 0)}
+          />
+          <ChartCard
+            title="People by team"
+            type="donut"
+            center={{ label: "People", value: "100" }}
+            data={[
+              { key: "sales", label: "Sales", value: 48 },
+              { key: "finance", label: "Finance", value: 32 },
+              { key: "people", label: "People", value: 20 },
             ]}
           />
-          <SearchInput
-            value={search}
-            onSearch={setSearch}
-            className="max-w-sm"
-          />
-        </Section>
+        </div>
+      </Section>
 
-        <Section title="Dialogs and toasts">
-          <div className="flex flex-wrap gap-3">
-            <Button variant="outline" onClick={() => setIsModalOpen(true)}>
-              Open modal
-            </Button>
-            <Button variant="outline" onClick={() => setIsConfirmOpen(true)}>
-              Open confirmation
-            </Button>
-            <Button variant="outline" onClick={() => toast.success("Saved")}>
-              Success toast
-            </Button>
-            <Button variant="outline" onClick={() => toast.error("Not saved")}>
-              Error toast
-            </Button>
-          </div>
-          <Modal
-            open={isModalOpen}
-            onOpenChange={setIsModalOpen}
-            title="Edit profile"
-            description="Changes are visible to your company."
-            footer={<Button onClick={() => setIsModalOpen(false)}>Done</Button>}
-          >
-            <p>Any content goes here.</p>
-          </Modal>
-          <ConfirmDialog
-            open={isConfirmOpen}
-            onOpenChange={setIsConfirmOpen}
-            title="Remove this person?"
-            description="They lose access at once."
-            confirmLabel="Remove"
-            isDestructive
-            onConfirm={() => setIsConfirmOpen(false)}
-          />
-        </Section>
+      <Section title="Steps, choices and checklists">
+        <ProcessDemo />
+      </Section>
 
-        <Section title="States">
-          <div className="grid gap-4 lg:grid-cols-2">
-            <EmptyState
-              title="No invoices yet"
-              description="Create your first invoice to see it here."
-              action={<Button>Create invoice</Button>}
+      <Section
+        title="Table"
+        description="Paging, sorting and filters live in the address."
+      >
+        <TableDemo />
+        <TableFrame className="p-5 text-muted-foreground">
+          The box around a table that is not a DataTable.
+        </TableFrame>
+      </Section>
+
+      <Section title="Form" description="Save it empty to see the errors.">
+        <Card>
+          <CardContent className="space-y-6">
+            <FormAlert message="An error that belongs to no field." />
+            <FormDemo />
+            <CodeDemo />
+            <FileDropzone
+              label="Upload a photo"
+              value={file}
+              onChange={setFile}
             />
-            <Card>
-              <ErrorState onRetry={() => toast.info("Trying again")} />
-            </Card>
-            <Card>
-              <CardContent>
-                <LoadingSkeleton />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="space-y-3">
-                <AvatarWithName
-                  name="Fatema Akter"
-                  detail="fatema@example.com"
-                />
-                <p>
-                  <DateTime value="2026-12-22T09:30:00Z" />
-                </p>
-                <p>
-                  <Money amount={12_345_678_90} />
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </Section>
-      </main>
-    </DynamicThemeProvider>
+          </CardContent>
+        </Card>
+      </Section>
+
+      <Section title="Settings pages">
+        <SettingsDemo />
+      </Section>
+
+      <Section title="Navigation and search">
+        <NavTabs
+          label="Example tabs"
+          tabs={[
+            { href: "/dev/ui", label: "Overview" },
+            { href: "/login", label: "Login" },
+            { href: "/register", label: "Register" },
+          ]}
+        />
+        <SearchInput value={search} onSearch={setSearch} className="max-w-sm" />
+      </Section>
+
+      <Section title="Dialogs and toasts">
+        <div className="flex flex-wrap gap-3">
+          <Button variant="outline" onClick={() => setIsModalOpen(true)}>
+            Open modal
+          </Button>
+          <Button variant="outline" onClick={() => setIsConfirmOpen(true)}>
+            Open confirmation
+          </Button>
+          <Button variant="outline" onClick={() => toast.success("Saved")}>
+            Success toast
+          </Button>
+          <Button variant="outline" onClick={() => toast.error("Not saved")}>
+            Error toast
+          </Button>
+        </div>
+        <Modal
+          open={isModalOpen}
+          onOpenChange={setIsModalOpen}
+          title="Edit profile"
+          description="Changes are visible to your company."
+          footer={<Button onClick={() => setIsModalOpen(false)}>Done</Button>}
+        >
+          <p>Any content goes here.</p>
+        </Modal>
+        <ConfirmDialog
+          open={isConfirmOpen}
+          onOpenChange={setIsConfirmOpen}
+          title="Remove this person?"
+          description="They lose access at once."
+          confirmLabel="Remove"
+          isDestructive
+          onConfirm={() => setIsConfirmOpen(false)}
+        />
+      </Section>
+
+      <Section title="States">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <EmptyState
+            title="No invoices yet"
+            description="Create your first invoice to see it here."
+            action={<Button>Create invoice</Button>}
+          />
+          <Card>
+            <ErrorState onRetry={() => toast.info("Trying again")} />
+          </Card>
+          <Card>
+            <CardContent>
+              <LoadingSkeleton />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="space-y-3">
+              <AvatarWithName name="Fatema Akter" detail="fatema@example.com" />
+              <p>
+                <DateTime value="2026-12-22T09:30:00Z" />
+              </p>
+              <p>
+                <Money amount={12_345_678_90} />
+              </p>
+              <AvatarWithName variant="self" name="Sadia Karim" detail="You" />
+            </CardContent>
+          </Card>
+        </div>
+      </Section>
+    </main>
   );
 }

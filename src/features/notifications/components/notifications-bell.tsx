@@ -7,8 +7,8 @@ import { LuBell, LuBellOff } from "react-icons/lu";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { IconButton } from "@/components/shared/icon-button";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -25,8 +25,6 @@ import {
 } from "../notifications.api";
 import type { NotificationArea } from "../types/notifications.types";
 import { NotificationItem } from "./notification-item";
-
-const MAX_SHOWN = 99;
 
 interface AreaProps {
   area: NotificationArea;
@@ -73,22 +71,13 @@ export function NotificationsBell({ area }: AreaProps) {
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative"
-          aria-label={`${t("notifications")}. ${t("unread", { count: unread })}`}
+        <IconButton
+          variant="outline"
+          label={`${t("notifications")}. ${t("unread", { count: unread })}`}
+          hasDot={unread > 0}
         >
           <LuBell />
-          {unread > 0 ? (
-            <Badge
-              aria-hidden
-              className="absolute -end-0.5 -top-0.5 h-4.5 min-w-4.5 px-1 text-xs tabular-nums"
-            >
-              {unread > MAX_SHOWN ? `${MAX_SHOWN}+` : unread}
-            </Badge>
-          ) : null}
-        </Button>
+        </IconButton>
       </PopoverTrigger>
       <PopoverContent
         collisionPadding={16}

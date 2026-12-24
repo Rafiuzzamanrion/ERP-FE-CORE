@@ -3,7 +3,6 @@ import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SocketProvider } from "@/components/providers/socket-provider";
-import { SidebarProvider } from "@/components/ui/sidebar";
 import { NotificationsBell } from "@/features/notifications/components/notifications-bell";
 import { TenantSwitcher } from "@/features/tenants/components/tenant-switcher";
 import * as authClient from "@/lib/auth-client";
@@ -12,7 +11,9 @@ import { renderWithProviders } from "@/test/render";
 import { server } from "@/test/server";
 
 import { AppSidebar } from "../app-sidebar";
+import { ShellProvider } from "../shell-provider";
 import { TenantGate } from "../tenant-gate";
+import { ThemeToggle } from "../theme-toggle";
 import { Topbar } from "../topbar";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
@@ -66,14 +67,15 @@ beforeEach(() => {
   );
 });
 
+const sidebar = (
+  <ShellProvider>
+    <AppSidebar area="tenant" />
+  </ShellProvider>
+);
+
 describe("AppSidebar", () => {
   it("shows only what the person may open, and marks the page", () => {
-    renderWithProviders(
-      <SidebarProvider>
-        <AppSidebar area="tenant" />
-      </SidebarProvider>,
-      { session: sessionFixture() }
-    );
+    renderWithProviders(sidebar, { session: sessionFixture() });
     const menu = screen.getByRole("navigation", { name: "Main navigation" });
     const names = within(menu)
       .getAllByRole("link")
@@ -89,14 +91,101 @@ describe("AppSidebar", () => {
       "page"
     );
   });
+
+  it("counts what is unread", async () => {
+    unread = 5;
+    renderWithProviders(sidebar, { session: sessionFixture() });
+    expect(await screen.findByText("5")).toBeInTheDocument();
+  });
+
+  it("opens only the modules that the company has", async () => {
+    const { user } = renderWithProviders(sidebar, {
+      session: sessionFixture({ modules: ["hrm", "crm"] }),
+    });
+    expect(screen.getByRole("radio", { name: "HRM" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "CRM" }));
+    expect(screen.getByRole("radio", { name: "CRM" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "LMS" })).toHaveAttribute(
+      "aria-disabled",
+      "true"
+    );
+  });
+
+  it("has no company and no modules in the platform area", () => {
+    renderWithProviders(
+      <ShellProvider>
+        <AppSidebar area="platform" />
+      </ShellProvider>,
+      {
+        session: sessionFixture({
+          platformPermissions: ["platform.tenant.read"],
+        }),
+      }
+    );
+    expect(screen.queryByRole("radiogroup")).toBeNull();
+    expect(screen.queryByRole("button", { name: /company/ })).toBeNull();
+  });
+});
+
+describe("ShellProvider", () => {
+  const widths = (isWide: boolean) =>
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query) =>
+        ({
+          matches: isWide && query.includes("1280px"),
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList
+    );
+  const state = () =>
+    document.querySelector("[data-slot=sidebar]")?.getAttribute("data-state");
+
+  it("is a rail below 1280 px, and does not remember a peek", async () => {
+    widths(false);
+    document.cookie = "sidebar_wide=; max-age=0";
+    const { user } = renderWithProviders(sidebar, {
+      session: sessionFixture(),
+    });
+    expect(state()).toBe("collapsed");
+    await user.keyboard("{Control>}b{/Control}");
+    expect(state()).toBe("expanded");
+    expect(document.cookie).not.toContain("sidebar_wide");
+  });
+
+  it("remembers the choice on a wide screen", async () => {
+    widths(true);
+    const { user } = renderWithProviders(sidebar, {
+      session: sessionFixture(),
+    });
+    expect(state()).toBe("expanded");
+    await user.keyboard("{Control>}b{/Control}");
+    expect(state()).toBe("collapsed");
+    expect(document.cookie).toContain("sidebar_wide=false");
+  });
+});
+
+describe("ThemeToggle", () => {
+  it("offers light, dark and the system's theme", async () => {
+    const { user } = renderWithProviders(<ThemeToggle />);
+    await user.click(screen.getByRole("radio", { name: "Dark" }));
+    expect(
+      screen.getByRole("radiogroup", { name: "Colour theme" })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("radio")).toHaveLength(3);
+  });
 });
 
 describe("TenantSwitcher", () => {
   const other = sessionFixture({ tenantId: "t2" });
+  const switcher = (
+    <ShellProvider>
+      <TenantSwitcher />
+    </ShellProvider>
+  );
 
   it("switches and starts again at the dashboard", async () => {
     const change = vi.mocked(authClient.changeSession).mockResolvedValue(other);
-    const { user } = renderWithProviders(<TenantSwitcher />, {
+    const { user } = renderWithProviders(switcher, {
       session: sessionFixture(),
     });
     await user.click(screen.getByRole("button", { name: /First Company/ }));
@@ -113,14 +202,16 @@ describe("TenantSwitcher", () => {
     ).toBeInTheDocument();
   });
 
-  it("is only a name when there is one company", () => {
-    renderWithProviders(<TenantSwitcher />, {
+  it("also names the company when there is only one", async () => {
+    const { user } = renderWithProviders(switcher, {
       session: sessionFixture({
         tenants: sessionFixture().tenants.slice(0, 1),
       }),
     });
-    expect(screen.getByText("First Company")).toBeInTheDocument();
-    expect(screen.queryByRole("button")).toBeNull();
+    await user.click(
+      screen.getByRole("button", { name: /^Current company: ?First Company$/ })
+    );
+    expect(screen.getAllByRole("menuitemradio")).toHaveLength(1);
   });
 });
 
@@ -148,21 +239,44 @@ describe("NotificationsBell", () => {
 
 describe("Topbar and TenantGate", () => {
   const topbar = (
-    <SidebarProvider>
+    <ShellProvider>
       <Topbar area="tenant" />
-    </SidebarProvider>
+    </ShellProvider>
   );
 
   it("signs out from the account menu", async () => {
     const leave = vi.mocked(authClient.leave).mockResolvedValue();
-    const { user } = renderWithProviders(topbar, { session: sessionFixture() });
-    // The initials are visible, so they must be in the name.
+    const { user } = renderWithProviders(sidebar, {
+      session: sessionFixture(),
+    });
+    // The name of the person is visible, so it must be in the name.
     await user.click(
-      await screen.findByRole("button", { name: /^[A-Z]{2} ?Account menu$/ })
+      await screen.findByRole("button", { name: /^Rahim.*Account menu$/ })
     );
-    expect(await screen.findByText("rahim@example.com")).toBeVisible();
+    expect(await screen.findAllByText("rahim@example.com")).toHaveLength(2);
     await user.click(screen.getByRole("menuitem", { name: "Sign out" }));
     expect(leave).toHaveBeenCalledTimes(1);
+  });
+
+  it("says where the page is", () => {
+    renderWithProviders(topbar, { session: sessionFixture() });
+    const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
+    expect(crumbs).toHaveTextContent("Administration/Users");
+  });
+
+  it("finds a page and a theme with Ctrl K", async () => {
+    const { user } = renderWithProviders(topbar, { session: sessionFixture() });
+    await user.keyboard("{Control>}k{/Control}");
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByRole("option", { name: "Use the dark theme" })
+    ).toBeInTheDocument();
+    // Only what this person may open.
+    expect(within(dialog).queryByRole("option", { name: "Roles" })).toBeNull();
+    await user.type(within(dialog).getByRole("combobox"), "users");
+    await user.keyboard("{Enter}");
+    expect(router.push).toHaveBeenCalledWith("/app/settings/users");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("has no bell without a company, and the page says why", () => {
@@ -194,9 +308,9 @@ describe("Topbar and TenantGate", () => {
       )
     );
     const { user } = renderWithProviders(
-      <SidebarProvider>
+      <ShellProvider>
         <Topbar area="platform" />
-      </SidebarProvider>,
+      </ShellProvider>,
       {
         session: sessionFixture({
           tenantId: null,

@@ -54,8 +54,11 @@
     "notFoundDescription": "The page does not exist, or it has moved."
   },
   "theme": {
-    "toDark": "Switch to dark mode",
-    "toLight": "Switch to light mode"
+    "label": "Colour theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "use": "Use the {theme} theme"
   },
   "nav": {
     "label": "Main navigation",
@@ -85,7 +88,7 @@
     "account": "Account menu",
     "signOut": "Sign out",
     "switchTenant": "Switch company",
-    "currentTenant": "Current company: {name}",
+    "currentTenant": "Current company:",
     "suspended": "Suspended",
     "switched": "You are now in {name}",
     "notifications": "Notifications",
@@ -97,7 +100,21 @@
     "noTenantTitle": "You are not in a company yet",
     "noTenantDescription": "Ask your administrator for an invitation, or register your own company.",
     "checkAgain": "Check again",
-    "allNotifications": "See all notifications"
+    "allNotifications": "See all notifications",
+    "companies": "Your companies",
+    "modulesLabel": "Modules",
+    "modules": {
+      "hrm": "HRM",
+      "crm": "CRM",
+      "lms": "LMS",
+      "pos": "POS"
+    },
+    "notInPlan": "Not in your plan",
+    "search": "Search people, runs, settings…",
+    "searchTitle": "Search",
+    "searchDescription": "Go to a page, or change the theme",
+    "searchEmpty": "Nothing found",
+    "themeGroup": "Theme"
   },
   "pages": {
     "dashboard": {
@@ -754,5 +771,13 @@
     "INVALID_CURRENT_PASSWORD": "This is not your current password.",
     "SESSION_NOT_FOUND": "This session has ended already.",
     "OWNER_ONLY_PERMISSION": "Only the owner of the company can have this permission."
+  },
+  "steps": {
+    "done": "done"
+  },
+  "checklist": {
+    "progress": "{done} of {total}",
+    "review": "Review",
+    "done": "Done"
   }
 }

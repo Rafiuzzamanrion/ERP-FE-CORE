@@ -5,13 +5,20 @@ interface MoneyProps {
   /** Whole poisha, as the API sends it. */
   amount: number;
   currency?: string;
+  /** Leaves the paisa out, for a figure that is only looked at. */
+  isWhole?: boolean;
   className?: string;
 }
 
-export function Money({ amount, currency, className }: MoneyProps) {
+export function Money({
+  amount,
+  currency,
+  isWhole = false,
+  className,
+}: MoneyProps) {
   return (
     <span className={cn("whitespace-nowrap tabular-nums", className)}>
-      {formatMoney(amount, currency)}
+      {formatMoney(amount, currency, isWhole ? 0 : 2)}
     </span>
   );
 }

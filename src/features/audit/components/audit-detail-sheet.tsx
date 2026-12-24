@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { DateTime } from "@/components/shared/date-time";
+import { Code } from "@/components/shared/code";
 import { DetailsList } from "@/components/shared/details-list";
+import { TableFrame } from "@/components/shared/table-frame";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -76,12 +78,12 @@ export function AuditDetailSheet({
                     },
                   ]
                 : []),
-              { label: t("entityId"), value: log.entity_id },
+              { label: t("entityId"), value: <Code>{log.entity_id}</Code> },
               ...(area === "platform"
                 ? [{ label: t("columns.tenant"), value: log.tenant_name }]
                 : []),
-              { label: t("ip"), value: log.ip },
-              { label: t("request"), value: log.request_id },
+              { label: t("ip"), value: <Code>{log.ip}</Code> },
+              { label: t("request"), value: <Code>{log.request_id}</Code> },
             ]}
           />
           {area === "platform" && log.tenant_id ? (
@@ -96,9 +98,9 @@ export function AuditDetailSheet({
             {changes.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("noChanges")}</p>
             ) : (
-              <div className="overflow-hidden rounded-lg border">
+              <TableFrame className="rounded-lg shadow-none">
                 <Table aria-label={t("changes")}>
-                  <TableHeader className="bg-muted">
+                  <TableHeader>
                     <TableRow>
                       <TableHead>{t("field")}</TableHead>
                       <TableHead>{t("before")}</TableHead>
@@ -123,7 +125,7 @@ export function AuditDetailSheet({
                     ))}
                   </TableBody>
                 </Table>
-              </div>
+              </TableFrame>
             )}
           </section>
         </div>

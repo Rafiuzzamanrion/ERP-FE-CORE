@@ -135,6 +135,30 @@ test("an owner signs in with a code", async ({ page }) => {
   await signIn(page, "owner@dev.example.com", DEV_PASSWORD);
   await enterCode(page, "owner@dev.example.com", since);
   await expect(page).toHaveURL(/\/app$/);
+
+  // The sidebar is a rail of icons here, and each still has its full name.
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.reload();
+  await expectSignedIn(page);
+  const sidebar = page.locator('[data-slot="sidebar-inner"]');
+  await expect(sidebar).toHaveCSS("width", "72px");
+  await expectAccessible(page);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+  const menu = page.getByRole("dialog");
+  await expect(menu.getByRole("link", { name: "Users" })).toBeVisible();
+  await expectAccessible(page);
+  await page.screenshot({ path: "e2e/screenshots/phone-menu.png" });
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+
+  await page.getByRole("button", { name: /notification/i }).click();
+  const news = page.getByRole("dialog", { name: "Notifications" });
+  await expect(news).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+
+  await page.setViewportSize({ width: 1280, height: 720 });
   await signOut(page);
 });
 

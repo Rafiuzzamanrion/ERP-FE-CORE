@@ -1,52 +1,53 @@
 import type { ReactNode } from "react";
-import type { IconType } from "react-icons";
-import { LuTrendingDown, LuTrendingUp } from "react-icons/lu";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
+import { DeltaChip, type Delta } from "./delta-chip";
 import { Sparkline } from "./sparkline";
 
 interface StatCardProps {
-  title: string;
+  label: string;
+  /** The figure. */
   value: ReactNode;
-  icon?: IconType;
-  trend?: { label: string; direction: "up" | "down"; isGood: boolean };
+  delta?: Delta;
   history?: number[];
+  /** What the change is measured against, such as "vs November 2026". */
+  footnote?: string;
   className?: string;
 }
 
 export function StatCard({
-  title,
+  label,
   value,
-  icon: Icon,
-  trend,
+  delta,
   history,
+  footnote,
   className,
 }: StatCardProps) {
-  const TrendIcon = trend?.direction === "down" ? LuTrendingDown : LuTrendingUp;
   return (
-    <Card className={cn("py-5", className)}>
-      <CardContent className="space-y-3 px-5">
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          {Icon ? (
-            <Icon className="size-5 shrink-0 text-primary" aria-hidden />
+    <Card className={cn("@container h-full", className)}>
+      <CardContent className="flex h-full flex-col gap-2.5">
+        <div className="flex min-h-6 items-center justify-between gap-3">
+          <p className="text-[13px] text-muted-foreground">{label}</p>
+          {delta ? <DeltaChip {...delta} /> : null}
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+          <p className="text-[28px] leading-none font-semibold tracking-tight tabular-nums">
+            {value}
+          </p>
+          {history ? (
+            <Sparkline
+              data={history}
+              label={label}
+              // Not `hidden`: a chart without a size complains.
+              className="w-24 max-w-full @max-[15rem]:sr-only"
+            />
           ) : null}
         </div>
-        <p className="text-3xl font-semibold tracking-tight">{value}</p>
-        {trend ? (
-          <p
-            className={cn(
-              "flex items-center gap-1.5 text-sm",
-              trend.isGood ? "text-success" : "text-destructive"
-            )}
-          >
-            <TrendIcon className="size-4" aria-hidden />
-            {trend.label}
-          </p>
+        {footnote ? (
+          <p className="text-xs text-muted-foreground">{footnote}</p>
         ) : null}
-        {history ? <Sparkline data={history} label={title} /> : null}
       </CardContent>
     </Card>
   );

@@ -8,7 +8,6 @@ import { useGetMeQuery } from "@/features/auth/auth.api";
 import type { AppSession } from "@/lib/auth-client";
 import { DEFAULT_TIMEZONE } from "@/lib/date";
 
-import { DynamicThemeProvider } from "./dynamic-theme-provider";
 import { SessionProvider, useSessionStore } from "./session-provider";
 import { SocketProvider } from "./socket-provider";
 import { StoreProvider } from "./store-provider";
@@ -37,11 +36,9 @@ export function AppProviders({ session, children }: AppProvidersProps) {
     <SessionProvider session={session}>
       <SessionStoreProvider>
         <SocketProvider>
-          <DynamicThemeProvider>
-            <ProfileTimezone>
-              <MotionProvider>{children}</MotionProvider>
-            </ProfileTimezone>
-          </DynamicThemeProvider>
+          <ProfileTimezone>
+            <MotionProvider>{children}</MotionProvider>
+          </ProfileTimezone>
         </SocketProvider>
       </SessionStoreProvider>
     </SessionProvider>

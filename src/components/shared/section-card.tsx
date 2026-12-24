@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
 
 import { SectionHeader } from "./section-header";
 
@@ -22,7 +21,7 @@ export function SectionCard({
   className,
 }: SectionCardProps) {
   return (
-    <Card className={cn("gap-5", className)}>
+    <Card className={className}>
       <CardContent className="space-y-5">
         <SectionHeader
           title={title}

@@ -1,23 +1,17 @@
 import type { ComponentProps } from "react";
-import {
-  LuCircleCheck,
-  LuCircleDashed,
-  LuCircleX,
-  LuInfo,
-  LuTriangleAlert,
-} from "react-icons/lu";
 
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
-const tones = {
-  success: { variant: "success", icon: LuCircleCheck },
-  warning: { variant: "warning", icon: LuTriangleAlert },
-  danger: { variant: "destructive", icon: LuCircleX },
-  info: { variant: "info", icon: LuInfo },
-  neutral: { variant: "secondary", icon: LuCircleDashed },
+const variants = {
+  success: "success",
+  warning: "warning",
+  info: "info",
+  destructive: "destructive",
+  neutral: "secondary",
 } as const;
 
-export type StatusTone = keyof typeof tones;
+export type StatusTone = keyof typeof variants;
 
 interface StatusBadgeProps extends Omit<
   ComponentProps<typeof Badge>,
@@ -26,12 +20,28 @@ interface StatusBadgeProps extends Omit<
   tone: StatusTone;
 }
 
-/** Always an icon and a word, so the colour is never the only sign. */
-export function StatusBadge({ tone, children, ...props }: StatusBadgeProps) {
-  const { variant, icon: Icon } = tones[tone];
+/** Always a dot and a word, so the colour is never the only sign. */
+export function StatusBadge({
+  tone,
+  children,
+  className,
+  ...props
+}: StatusBadgeProps) {
   return (
-    <Badge variant={variant} {...props}>
-      <Icon aria-hidden />
+    <Badge
+      variant={variants[tone]}
+      className={cn(
+        "gap-1.5 px-2.5 font-semibold tabular-nums",
+        tone === "neutral" && "text-muted-foreground",
+        className
+      )}
+      {...props}
+    >
+      <span
+        data-slot="status-dot"
+        className="size-1.5 shrink-0 rounded-full bg-current"
+        aria-hidden
+      />
       {children}
     </Badge>
   );

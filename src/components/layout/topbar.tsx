@@ -1,59 +1,69 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
 
-import { useSession } from "@/components/providers/session-provider";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage,
-} from "@/components/ui/breadcrumb";
-import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { findNavItem } from "@/config/nav";
 import { SessionSync } from "@/features/auth/components/session-sync";
-import { UserMenu } from "@/features/auth/components/user-menu";
 import { NotificationsBell } from "@/features/notifications/components/notifications-bell";
-import { TenantSwitcher } from "@/features/tenants/components/tenant-switcher";
 
-import type { Area } from "./app-sidebar";
-import { ThemeToggle } from "./theme-toggle";
+import { CommandSearch } from "./command-search";
+import { ThemeToggle, THEMES } from "./theme-toggle";
+import { TopbarFrame, type Crumb } from "./topbar-frame";
+import { useShellNav, type Area } from "./use-shell-nav";
 
 export function Topbar({ area }: { area: Area }) {
-  const t = useTranslations("nav");
-  const { tenantId, tenants } = useSession();
-  const item = findNavItem(usePathname());
-  const tenant = tenants.find(({ id }) => id === tenantId);
+  const t = useTranslations();
+  const router = useRouter();
+  const pathname = usePathname();
+  const { setTheme } = useTheme();
+  const { sections, hasNotifications } = useShellNav(area);
+
+  const section = sections.find(({ items }) => items.some((i) => i.isActive));
+  const page = section?.items.find(({ isActive }) => isActive);
+  const crumbs: Crumb[] =
+    section && page
+      ? [
+          { label: section.label },
+          // On a page below it, this is the way back.
+          {
+            label: page.label,
+            href: page.href === pathname ? undefined : page.href,
+          },
+        ].filter(({ label }, index, all) => label !== all[index + 1]?.label)
+      : [];
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-3 sm:px-4">
-      <SidebarTrigger aria-label={t("toggle")} />
-      <Separator orientation="vertical" className="h-5!" />
-      {item ? (
-        <Breadcrumb aria-label={t("breadcrumb")} className="hidden sm:block">
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbPage>{t(`items.${item.key}`)}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      ) : null}
-      <div className="ms-auto flex min-w-0 items-center gap-1">
-        {area === "tenant" ? <TenantSwitcher /> : null}
-        {/* In a company, notifications belong to that company. */}
-        {area === "platform" || (tenant && !tenant.suspended) ? (
-          <NotificationsBell area={area} />
-        ) : null}
-        <ThemeToggle />
-        <SessionSync />
-        <UserMenu
-          accountHref={
-            area === "platform" ? "/platform/account" : "/app/settings/account"
-          }
-        />
-      </div>
-    </header>
+    <TopbarFrame crumbs={crumbs}>
+      <SessionSync />
+      <CommandSearch
+        sections={[
+          ...sections.map(({ key, label, items }) => ({
+            key,
+            label,
+            items: items.map((item) => ({
+              key: item.key,
+              label: item.label,
+              icon: item.icon,
+              onSelect: () => router.push(item.href),
+            })),
+          })),
+          {
+            key: "theme",
+            label: t("shell.themeGroup"),
+            items: THEMES.map(({ value, icon }) => ({
+              key: value,
+              label: t("theme.use", {
+                theme: t(`theme.${value}`).toLowerCase(),
+              }),
+              icon,
+              onSelect: () => setTheme(value),
+            })),
+          },
+        ]}
+      />
+      <ThemeToggle />
+      {hasNotifications ? <NotificationsBell area={area} /> : null}
+    </TopbarFrame>
   );
 }

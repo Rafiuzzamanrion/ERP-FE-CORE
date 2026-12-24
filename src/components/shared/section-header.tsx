@@ -18,12 +18,16 @@ export function SectionHeader({
   return (
     <div className={cn("flex items-start justify-between gap-4", className)}>
       <div className="min-w-0 space-y-1">
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-sm font-semibold">{title}</h2>
         {description ? (
-          <p className="text-sm text-muted-foreground">{description}</p>
+          <p className="text-[13px] text-muted-foreground">{description}</p>
         ) : null}
       </div>
-      {actions}
+      {actions ? (
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          {actions}
+        </div>
+      ) : null}
     </div>
   );
 }
