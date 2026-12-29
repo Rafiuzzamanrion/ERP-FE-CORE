@@ -18,11 +18,14 @@ interface FormCodeProps<T extends FieldValues, TOutput> extends FormFieldProps<
   TOutput
 > {
   onComplete?: () => void;
+  /** Off when the code is not the first thing on the page. */
+  autoFocus?: boolean;
 }
 
 /** The 6 digits that we send by email. */
 export function FormCode<T extends FieldValues, TOutput = T>({
   onComplete,
+  autoFocus = true,
   ...field
 }: FormCodeProps<T, TOutput>) {
   return (
@@ -31,7 +34,7 @@ export function FormCode<T extends FieldValues, TOutput = T>({
         <InputOTP
           {...props}
           {...control}
-          autoFocus
+          autoFocus={autoFocus}
           // It would make the field wider than a phone, and there is room beside it.
           pushPasswordManagerStrategy="none"
           maxLength={SLOTS.length}
@@ -44,7 +47,6 @@ export function FormCode<T extends FieldValues, TOutput = T>({
                 key={index}
                 index={index}
                 aria-invalid={control["aria-invalid"]}
-                className="size-11 text-lg"
               />
             ))}
           </InputOTPGroup>

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -29,13 +30,23 @@ export function LoadingSkeleton({
             <Skeleton className="h-8 w-56" />
             <Skeleton className="h-5 w-80 max-w-full" />
           </div>
-          <Skeleton className="h-72 w-full rounded-xl" />
+          <Card>
+            <CardContent className="space-y-4">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-52 w-full" />
+            </CardContent>
+          </Card>
         </div>
       ) : null}
       {variant === "cards" ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {items.map((item) => (
-            <Skeleton key={item} className="h-36 rounded-xl" />
+            <Card key={item} className="h-36">
+              <CardContent className="space-y-3">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-8 w-32" />
+              </CardContent>
+            </Card>
           ))}
         </div>
       ) : null}

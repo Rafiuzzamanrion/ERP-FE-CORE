@@ -29,7 +29,7 @@ export function ModulesTable({ codes, modules, actions }: ModulesTableProps) {
   const t = useTranslations("tenants");
   const label = useLabel();
   return (
-    <TableFrame className="rounded-lg shadow-none max-sm:[&_:is(th,td):first-child]:ps-3 max-sm:[&_:is(th,td):last-child]:pe-3">
+    <TableFrame className="shadow-none max-sm:[&_:is(th,td):first-child]:ps-3 max-sm:[&_:is(th,td):last-child]:pe-3">
       <TableScroll label={t("modules")}>
         <Table aria-label={t("modules")}>
           <TableHeader>

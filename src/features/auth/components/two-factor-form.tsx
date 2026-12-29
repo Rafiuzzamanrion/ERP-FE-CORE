@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { EmptyState } from "@/components/shared/empty-state";
@@ -34,11 +34,18 @@ function CodeForm({ challenge }: { challenge: StoredChallenge }) {
   const [alert, setAlert] = useState<string | null>(null);
   const [isLeaving, setIsLeaving] = useState(false);
   const [resend, { isLoading: isResending }] = useResendCodeMutation();
-  const { control, handleSubmit, formState, setError, setValue } = useForm({
-    resolver: zodResolver(codeSchema(tv)),
-    defaultValues: { code: "" },
-  });
-  const { isSubmitting } = formState;
+  const { control, handleSubmit, formState, setError, setFocus, setValue } =
+    useForm({
+      resolver: zodResolver(codeSchema(tv)),
+      defaultValues: { code: "" },
+    });
+  const isChecking = formState.isSubmitting || isLeaving;
+  const isWrong = Boolean(formState.errors.code);
+
+  // A disabled field cannot take the focus, so it gets it back when the check is over.
+  useEffect(() => {
+    if (!isChecking && isWrong) setFocus("code");
+  }, [isChecking, isWrong, setFocus]);
 
   const submit = handleSubmit(async ({ code }) => {
     setAlert(null);
@@ -53,7 +60,7 @@ function CodeForm({ challenge }: { challenge: StoredChallenge }) {
     const message = t(`errors.${errorKey(error)}`);
     if (error === "INVALID_CODE") {
       setValue("code", "");
-      setError("code", { type: "server", message }, { shouldFocus: true });
+      setError("code", { type: "server", message });
     } else {
       setAlert(message);
     }
@@ -77,9 +84,10 @@ function CodeForm({ challenge }: { challenge: StoredChallenge }) {
           name="code"
           label={t("auth.fields.code")}
           onComplete={() => void submit()}
+          disabled={isChecking}
           required
         />
-        <LoadingButton type="submit" isLoading={isSubmitting || isLeaving}>
+        <LoadingButton type="submit" isLoading={isChecking}>
           {t("auth.twoFactor.submit")}
         </LoadingButton>
         <LoadingButton

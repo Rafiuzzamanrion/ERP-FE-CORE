@@ -38,7 +38,8 @@ function LatestNotifications({ area }: AreaProps) {
   });
 
   if (isLoading) return <LoadingSkeleton className="p-4" count={3} />;
-  if (isError) return <ErrorState className="py-8" onRetry={refetch} />;
+  if (isError)
+    return <ErrorState className="border-none py-8" onRetry={refetch} />;
   if (!data?.data.length) {
     return (
       <EmptyState

@@ -143,7 +143,7 @@ export function AuditScreen({ area }: { area: AuditArea }) {
                 void act(exportLogs({ area, filter }), t("exported"))
               }
             >
-              {isExporting ? null : <LuDownload aria-hidden />}
+              <LuDownload aria-hidden />
               {t("export")}
             </LoadingButton>
           ) : null

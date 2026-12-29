@@ -36,7 +36,7 @@ export function TableScroll({
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset **:data-[slot=table-container]:overflow-visible"
+      className="overflow-x-auto focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring focus-visible:ring-inset **:data-[slot=table-container]:overflow-visible"
     >
       {children}
     </div>

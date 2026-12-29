@@ -251,7 +251,7 @@ export function DataTable<TRow extends RowData & { id: string }>({
         <TableRow className="hover:bg-transparent">
           <TableCell colSpan={width} className="whitespace-normal">
             {isError ? (
-              <ErrorState onRetry={onRefresh} />
+              <ErrorState className="border-none" onRetry={onRefresh} />
             ) : (
               <EmptyState
                 className="border-none"

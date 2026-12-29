@@ -10,7 +10,7 @@ const toastOptions = {
   // The library shows a success for only two seconds.
   duration: 4000,
   className:
-    "border! bg-popover! text-popover-foreground! rounded-md! shadow-none! text-sm!",
+    "border! bg-popover! text-popover-foreground! rounded-lg! shadow-popover! text-sm!",
   success: {
     duration: 4000,
     iconTheme: {

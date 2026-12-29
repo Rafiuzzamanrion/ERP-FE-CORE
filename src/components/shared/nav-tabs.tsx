@@ -30,7 +30,7 @@ export function NavTabs({ tabs, label, className }: NavTabsProps) {
   return (
     <Tabs value={active?.href ?? ""} className={className}>
       <ScrollArea>
-        <TabsList aria-label={label}>
+        <TabsList variant="line" aria-label={label}>
           {tabs.map((tab) => (
             <TabsTrigger
               key={tab.href}

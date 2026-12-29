@@ -102,7 +102,7 @@ describe("DatePicker", () => {
     const day = screen.getByRole("combobox", { name: "Day" });
     expect(day).toHaveTextContent("10 Dec 2026");
     await user.click(day);
-    await user.click(screen.getByRole("button", { name: /December 10th/ }));
+    await user.click(screen.getByRole("button", { name: /10 December/ }));
     expect(day).toHaveTextContent("Pick a date");
   });
 });

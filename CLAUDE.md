@@ -23,6 +23,8 @@ This beats every other frontend rule.
 
 The look, "Aurora mint", is described in `../docs/DESIGN_SYSTEM.md`. Its approved picture is `../docs/design/aurora-reference.html`, and `/dev/ui/reference` is the same screen made of our components.
 
+Sizes, corners, depth and every state (focus, invalid, disabled, …) are in its section "Component sizes, shapes and states". It wins over shadcn's defaults. `/dev/ui` is the living catalogue: every component in every state, in `src/app/dev/ui/catalogue/`, one file per group. Add a new component there, and take its picture (see Commands).
+
 - **Already shared:** `PageHeader`, `SectionHeader`, `SectionCard`, `StatCard`, `DeltaChip`, `Sparkline`, `ChartCard` (bar, line, area, donut), `ProgressSteps`, `ChecklistCard`, `SegmentedControl`, `StatusBadge`, `DataTable`, `TableFrame`, `SeriesMark`, `Code`, `AvatarWithName`, `IconButton`, and more in `components/shared`.
 - **Shell:** `SidebarFrame`, `TopbarFrame`, `CompanyMenu`, `ModuleSwitcher` and `CommandSearch` in `components/layout` only draw. `AppSidebar` and `Topbar` give them their data.
 
@@ -41,6 +43,8 @@ yarn test:e2e          # local only: needs the whole local backend and its dev a
 ```
 
 Before the first e2e run: `yarn playwright install --only-shell chromium`. The tests delete what they create. Phone screenshots go to `e2e/screenshots/`. The tests use whatever runs on port 3010. On a slow PC, start the production build there and add `--grep-invert "UI kit"`: that page exists only in development.
+
+The UI kit has screenshot tests, on the development server: `yarn playwright test ui-kit`. The approved pictures are in `e2e/ui-kit.spec.ts-snapshots/`. After a wanted change, look at the difference, then run it again with `--update-snapshots`.
 
 Start the server in its own window, so that it keeps running after the agent stops. See `../CLAUDE.md`.
 
@@ -74,7 +78,7 @@ Files are kebab-case, components PascalCase. Names end in `.api.ts`, `.schema.ts
 ## Rules
 
 - **Text:** always from `messages/en.json`, through next-intl. `/dev/ui` is the only exception.
-- **Colours, shadows, fonts:** only tokens, and only `src/app/globals.css` defines them. Shadows are `shadow-card` and `shadow-primary`, nothing else. Fonts are Plus Jakarta Sans, JetBrains Mono (`font-mono`, for codes and IDs) and Noto Sans Bengali, loaded in `app/layout.tsx`. `primary` is the one main button. Links, ticks and charts use `brand`. A new token needs a value in both themes. The contrast test then checks it.
+- **Colours, shadows, fonts:** only tokens, and only `src/app/globals.css` defines them. Shadows are `shadow-card`, `shadow-popover`, `shadow-dialog` and `shadow-primary`, nothing else. Fonts are Plus Jakarta Sans, JetBrains Mono (`font-mono`, for codes and IDs) and Noto Sans Bengali, loaded in `app/layout.tsx`. `primary` is the one main button. Links, ticks and charts use `brand`. A new token needs a value in both themes. The contrast test then checks it.
 - **API data:** only through the module's `<module>.api.ts`. Never `fetch` in a component. Types keep the API's snake_case.
 - **Errors:** act on `code`, never on `message`. `applyApiError` puts errors on form fields. Add the text of a new code to `errors` in the messages.
 - **Forms:** React Hook Form, a zod schema in `schemas/`, and the shared `Form…` components. Field errors go under the field, never in a toast.

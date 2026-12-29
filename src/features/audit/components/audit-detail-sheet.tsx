@@ -98,7 +98,7 @@ export function AuditDetailSheet({
             {changes.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("noChanges")}</p>
             ) : (
-              <TableFrame className="rounded-lg shadow-none">
+              <TableFrame className="shadow-none">
                 <Table aria-label={t("changes")}>
                   <TableHeader>
                     <TableRow>

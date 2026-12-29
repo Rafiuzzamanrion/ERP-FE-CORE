@@ -9,6 +9,7 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
+import { LuCircleAlert } from "react-icons/lu";
 
 import {
   Field,
@@ -47,6 +48,17 @@ interface FormFieldBaseProps<
     field: ControllerRenderProps<T, FieldPath<T>>,
     control: ControlProps
   ) => ReactNode;
+}
+
+/** The message under a control. */
+export function FormError({ id, message }: { id?: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <FieldError id={id} className="flex items-center gap-1.5">
+      <LuCircleAlert className="size-3.5 shrink-0" aria-hidden />
+      {message}
+    </FieldError>
+  );
 }
 
 /** Label, hint and error around one control, linked for screen readers. */
@@ -101,9 +113,7 @@ export function FormField<T extends FieldValues, TOutput = T>({
             {hint ? (
               <FieldDescription id={hintId}>{hint}</FieldDescription>
             ) : null}
-            {error ? (
-              <FieldError id={errorId}>{error.message}</FieldError>
-            ) : null}
+            {error ? <FormError id={errorId} message={error.message} /> : null}
           </>
         );
         return (

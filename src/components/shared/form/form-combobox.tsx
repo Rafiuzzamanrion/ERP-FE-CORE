@@ -48,8 +48,8 @@ export function FormCombobox<T extends FieldValues, TOutput = T>({
               onBlur={onBlur}
               role="combobox"
               aria-expanded={isOpen}
-              variant="outline"
-              className="w-full justify-between border-input bg-transparent font-normal"
+              variant="field"
+              className="w-full"
             >
               <span className="truncate">
                 {options.find((option) => option.value === value)?.label ??
@@ -71,6 +71,7 @@ export function FormCombobox<T extends FieldValues, TOutput = T>({
                     <CommandItem
                       key={option.value}
                       value={option.label}
+                      data-checked={option.value === value}
                       onSelect={() => {
                         onChange(option.value);
                         setIsOpen(false);

@@ -125,18 +125,22 @@ export function FileDropzone({
     <div
       {...getRootProps({
         className: cn(
-          "flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-input p-6 text-center transition-colors",
+          "flex flex-col items-center gap-2 rounded-xl border border-dashed border-input p-6 text-center transition-colors",
+          disabled
+            ? "cursor-not-allowed opacity-50"
+            : "cursor-pointer hover:border-brand hover:bg-brand-soft",
           isDragActive && "border-brand bg-brand-soft",
           className
         ),
       })}
+      aria-disabled={disabled}
     >
       <Input {...getInputProps({ "aria-label": label })} />
       <LuUpload className="size-7 text-muted-foreground" aria-hidden />
       <Button
         type="button"
         variant="ghost"
-        className="h-auto whitespace-normal"
+        className="h-auto whitespace-normal hover:bg-transparent disabled:opacity-100"
         disabled={disabled}
         aria-label={`${label}. ${t("prompt")}`}
       >

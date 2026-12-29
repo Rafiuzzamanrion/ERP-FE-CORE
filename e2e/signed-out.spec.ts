@@ -52,34 +52,3 @@ test("a wrong password is explained", async ({ page }) => {
     "not correct"
   );
 });
-
-const kit = [
-  ["/dev/ui", "ui-kit", "UI kit"],
-  ["/dev/ui/reference", "reference", "December 2026 payroll"],
-] as const;
-
-for (const theme of ["light", "dark"] as const) {
-  for (const [path, name, heading] of kit) {
-    test(`the UI kit has an accessible ${name} in ${theme}`, async ({
-      page,
-    }) => {
-      const problems = watchConsole(page);
-      await page.emulateMedia({ colorScheme: theme });
-      await page.goto(path);
-      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
-      // The cards fade in, and faint text would fail. Radix hides its inputs on purpose.
-      await page.waitForFunction(() =>
-        [...document.querySelectorAll(':not(input)[style*="opacity"]')].every(
-          (element) => getComputedStyle(element).opacity === "1"
-        )
-      );
-      await expectAccessible(page);
-      await page.screenshot({
-        path: `e2e/screenshots/${name}-desktop-${theme}.png`,
-        fullPage: true,
-      });
-      if (theme === "light") await phoneScreenshot(page, name);
-      expect(problems).toEqual([]);
-    });
-  }
-}

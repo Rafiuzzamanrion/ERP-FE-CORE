@@ -1,0 +1,7 @@
+/* Only for the screenshots of the UI kit. */
+nextjs-portal {
+  display: none !important;
+}
+[data-slot="kit-bar"] {
+  position: static !important;
+}

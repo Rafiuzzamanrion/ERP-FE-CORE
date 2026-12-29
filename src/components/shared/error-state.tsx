@@ -27,11 +27,11 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        "flex flex-col items-center justify-center gap-4 px-6 py-14 text-center",
+        "flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed bg-card px-6 py-14 text-center",
         className
       )}
     >
-      <div className="flex size-12 items-center justify-center rounded-xl bg-destructive-soft text-destructive">
+      <div className="flex size-10 items-center justify-center rounded-md bg-destructive-soft text-destructive">
         <LuTriangleAlert className="size-5" aria-hidden />
       </div>
       <div className="max-w-md space-y-1">

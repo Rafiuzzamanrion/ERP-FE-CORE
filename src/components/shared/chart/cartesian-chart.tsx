@@ -67,7 +67,8 @@ export function CartesianChart({
     <>
       <ChartContainer
         config={config}
-        className="aspect-auto min-h-52 w-full flex-1"
+        // A height of its own: with only a minimum, the chart is empty in a card that nothing stretches.
+        className="aspect-auto h-52 w-full shrink-0 grow"
         aria-hidden
       >
         <ComposedChart

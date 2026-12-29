@@ -12,7 +12,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { formatCalendarDate, fromApiDate, toApiDate } from "@/lib/date";
-import { cn } from "@/lib/utils";
 
 interface DatePickerProps extends Omit<
   ComponentProps<typeof Button>,
@@ -43,12 +42,9 @@ export function DatePicker({
           // A plain button may not be marked as required or invalid.
           role="combobox"
           aria-expanded={isOpen}
-          variant="outline"
-          className={cn(
-            "justify-between border-input bg-transparent font-normal",
-            !value && "text-muted-foreground",
-            className
-          )}
+          variant="field"
+          data-placeholder={value ? undefined : ""}
+          className={className}
         >
           {value ? formatCalendarDate(value) : (placeholder ?? t("pickDate"))}
           <LuCalendar aria-hidden />

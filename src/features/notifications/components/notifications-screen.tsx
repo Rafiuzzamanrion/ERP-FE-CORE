@@ -42,7 +42,8 @@ export function NotificationsScreen({ area }: { area: NotificationArea }) {
 
   const list = () => {
     if (isLoading) return <LoadingSkeleton className="p-6" />;
-    if (isError) return <ErrorState onRetry={refetch} />;
+    if (isError)
+      return <ErrorState className="border-none" onRetry={refetch} />;
     if (!data?.data.length) {
       return (
         <EmptyState

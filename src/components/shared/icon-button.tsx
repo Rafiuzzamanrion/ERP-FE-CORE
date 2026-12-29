@@ -37,7 +37,7 @@ export function IconButton({
           {hasDot ? (
             <span
               data-slot="dot"
-              className="absolute end-2 top-2 size-1.75 rounded-full bg-destructive ring-2 ring-card"
+              className="absolute end-2 top-2 size-1.75 rounded-full bg-destructive outline-2 outline-card"
               aria-hidden
             />
           ) : null}

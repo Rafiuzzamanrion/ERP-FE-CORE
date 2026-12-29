@@ -110,11 +110,12 @@ export function Pagination({
             {pageList(page, totalPages).map((item, index) => (
               <PaginationItem key={item ?? `gap-${index}`}>
                 {item === null ? (
-                  <PaginationEllipsis className="size-8" />
+                  <PaginationEllipsis />
                 ) : (
                   <Button
-                    variant={item === page ? "outline" : "ghost"}
+                    variant={item === page ? "secondary" : "ghost"}
                     size="icon-sm"
+                    className={cn(item === page && "font-semibold")}
                     aria-label={t("goToPage", { page: item })}
                     aria-current={item === page ? "page" : undefined}
                     onClick={() => onPageChange(item)}

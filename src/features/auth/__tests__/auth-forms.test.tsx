@@ -146,6 +146,25 @@ describe("TwoFactorForm", () => {
     expect(field).toBeInvalid();
   });
 
+  it("locks the code while it is checked, and gives the focus back", async () => {
+    saveChallenge({ ...challenge, next: null });
+    let refuseCode = () => {};
+    vi.mocked(authClient.signInWithCode).mockReturnValue(
+      new Promise((resolve) => {
+        refuseCode = () => resolve({ status: "refused", code: "INVALID_CODE" });
+      })
+    );
+    const { user } = renderWithProviders(<TwoFactorForm />);
+    const field = screen.getByLabelText(/6-digit code/);
+    await user.type(field, "000000");
+    await waitFor(() => expect(field).toBeDisabled());
+    expect(field).toHaveValue("000000");
+    refuseCode();
+    await waitFor(() => expect(field).toBeEnabled());
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(field).toHaveValue("");
+  });
+
   it("sends a new code", async () => {
     saveChallenge({ ...challenge, next: null });
     const sent = accept("/auth/2fa/resend");

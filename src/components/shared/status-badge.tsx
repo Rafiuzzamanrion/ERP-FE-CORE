@@ -31,7 +31,7 @@ export function StatusBadge({
     <Badge
       variant={variants[tone]}
       className={cn(
-        "gap-1.5 px-2.5 font-semibold tabular-nums",
+        "gap-1.5 px-2.5 tabular-nums",
         tone === "neutral" && "text-muted-foreground",
         className
       )}

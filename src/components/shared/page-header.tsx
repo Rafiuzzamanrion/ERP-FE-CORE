@@ -23,28 +23,24 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
-        className
-      )}
-    >
-      <div className="min-w-0 space-y-2">
-        {status || meta ? (
-          <div className="flex flex-wrap items-center gap-2.5 text-[13px] text-muted-foreground">
-            {status}
-            {meta ? <span>{meta}</span> : null}
-          </div>
-        ) : null}
-        <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance wrap-anywhere">
+    <div className={cn("space-y-2", className)}>
+      {status || meta ? (
+        <div className="flex flex-wrap items-center gap-2.5 text-[13px] text-muted-foreground">
+          {status}
+          {meta ? <span>{meta}</span> : null}
+        </div>
+      ) : null}
+      {/* The buttons line up with the title, not with the line below it. */}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <h1 className="min-w-0 text-3xl leading-tight font-bold tracking-tight text-balance wrap-anywhere">
           {title}
         </h1>
-        {description ? (
-          <p className="text-muted-foreground">{description}</p>
+        {actions ? (
+          <div className="flex flex-wrap items-center gap-2.5">{actions}</div>
         ) : null}
       </div>
-      {actions ? (
-        <div className="flex flex-wrap items-center gap-2.5">{actions}</div>
+      {description ? (
+        <p className="text-muted-foreground">{description}</p>
       ) : null}
     </div>
   );

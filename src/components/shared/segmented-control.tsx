@@ -20,27 +20,18 @@ export interface SegmentedOption<T extends string> {
   unavailable?: string;
 }
 
-const track = cva("rounded-md border p-[3px]", {
+const track = cva("rounded-md border bg-secondary p-[3px]", {
   variants: {
-    variant: {
-      default: "bg-secondary",
-      sidebar: "w-full border-sidebar-border bg-sidebar-accent",
-    },
+    // The sidebar shares its width out over the options.
+    variant: { default: "", sidebar: "w-full border-sidebar-border" },
   },
   defaultVariants: { variant: "default" },
 });
 
 const segment = cva(
-  "h-7 rounded-sm px-2.5 text-xs font-semibold text-muted-foreground hover:bg-transparent hover:text-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:text-muted-foreground",
+  "h-7 rounded-sm px-2.5 text-xs text-muted-foreground hover:bg-transparent hover:text-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[state=on]:border-border data-[state=on]:bg-card data-[state=on]:font-semibold data-[state=on]:text-foreground data-[state=on]:shadow-card",
   {
-    variants: {
-      variant: {
-        default:
-          "data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-card",
-        sidebar:
-          "flex-1 px-1 text-[11px] data-[state=on]:bg-sidebar-primary data-[state=on]:text-sidebar-primary-foreground",
-      },
-    },
+    variants: { variant: { default: "", sidebar: "flex-1 px-1 text-[11px]" } },
     defaultVariants: { variant: "default" },
   }
 );

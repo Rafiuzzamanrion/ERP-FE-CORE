@@ -39,6 +39,11 @@ const pairs: [string, string, number][] = [
       name,
       TEXT,
     ]),
+  ["primary-foreground", "primary-hover", TEXT],
+  ["muted-foreground", "brand-soft", TEXT],
+  ...["success", "warning", "info", "destructive"].map(
+    (tone): [string, string, number] => ["foreground", `${tone}-soft`, TEXT]
+  ),
   // Text that sits straight on a surface.
   ...surfaces.flatMap((surface) =>
     [
@@ -104,7 +109,7 @@ it("has the tokens that the design system asks for", () => {
     ...["brand", "brand-soft"].flatMap((name) => [name, `${name}-foreground`]),
     ...["success", "warning", "info", "destructive"].map((t) => `${t}-soft`),
     ...[1, 2, 3, 4, 5, 6].map((n) => `badge-${n}`),
-    ...["shadow-card", "shadow-primary"],
+    ...["card", "primary", "popover", "dialog"].map((n) => `shadow-${n}`),
   ];
   expect(names.filter((name) => !light.has(name))).toEqual([]);
   // The logo and your own avatar use the brand colour.

@@ -3,6 +3,15 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* A disabled control shows no hover, so that it can keep its "not allowed" cursor. */
+@custom-variant hover {
+  &:hover:not(:disabled, [aria-disabled="true"]) {
+    @media (hover: hover) {
+      @slot;
+    }
+  }
+}
+
 /* The only place where colours, shadows and fonts are defined. docs/DESIGN_SYSTEM.md
    explains them, and src/test/theme-contrast.test.ts checks every pair. */
 :root {
@@ -13,6 +22,7 @@
   --popover: hsl(0 0% 100%);
   --popover-foreground: hsl(167 41% 9%);
   --primary: hsl(167 41% 9%);
+  --primary-hover: hsl(167 41% 8.3%);
   --primary-foreground: hsl(0 0% 100%);
   --secondary: hsl(156 17% 94%);
   --secondary-foreground: hsl(167 41% 9%);
@@ -74,6 +84,9 @@
   --shadow-card:
     0 1px 2px rgb(13 31 27 / 0.04), 0 10px 30px -18px rgb(13 31 27 / 0.22);
   --shadow-primary: 0 6px 18px -8px rgb(13 31 27 / 0.6);
+  --shadow-popover:
+    0 1px 2px rgb(13 31 27 / 0.06), 0 12px 32px -12px rgb(13 31 27 / 0.25);
+  --shadow-dialog: 0 24px 64px -24px rgb(13 31 27 / 0.35);
 
   --radius: 1.375rem;
 }
@@ -86,6 +99,7 @@
   --popover: hsl(165 33% 9%);
   --popover-foreground: hsl(159 33% 92%);
   --primary: hsl(163 66% 53%);
+  --primary-hover: hsl(163 66% 57%);
   --primary-foreground: hsl(170 50% 5%);
   --secondary: hsl(163 33% 11%);
   --secondary-foreground: hsl(159 33% 92%);
@@ -146,6 +160,10 @@
 
   --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.03);
   --shadow-primary: 0 8px 26px -10px rgb(54 214 168 / 0.75);
+  --shadow-popover:
+    inset 0 1px 0 rgb(255 255 255 / 0.04), 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  --shadow-dialog:
+    inset 0 1px 0 rgb(255 255 255 / 0.04), 0 24px 64px -20px rgb(0 0 0 / 0.7);
 }
 
 @theme inline {
@@ -162,6 +180,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -218,10 +237,11 @@
   /* Hover and press. */
   --default-transition-duration: 120ms;
 
-  /* Cards are 22 px (xl), controls 12 px (md), and what is inside a control 9 px (sm). */
+  /* Cards 22 px (xl), menus 14 (lg), controls 12 (md), inside a control 9 (sm), ticks 6 (xs). */
+  --radius-xs: calc(var(--radius) - 16px);
   --radius-sm: calc(var(--radius) - 13px);
   --radius-md: calc(var(--radius) - 10px);
-  --radius-lg: calc(var(--radius) - 6px);
+  --radius-lg: calc(var(--radius) - 8px);
   --radius-xl: var(--radius);
 }
 
@@ -230,6 +250,8 @@
   --shadow-*: initial;
   --shadow-card: var(--shadow-card);
   --shadow-primary: var(--shadow-primary);
+  --shadow-popover: var(--shadow-popover);
+  --shadow-dialog: var(--shadow-dialog);
 }
 
 /* In the base layer, so that a border colour class always wins over it. */
@@ -250,6 +272,12 @@
     color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Links and other things that are not a component. Components bring the same look. */
+  :where(a[href], button, summary, [tabindex="0"]):focus-visible {
+    outline: 1px solid var(--ring);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring) 40%, transparent);
   }
 
   button:not(:disabled),

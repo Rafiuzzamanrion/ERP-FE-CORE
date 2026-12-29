@@ -8,13 +8,12 @@ import {
   Field,
   FieldContent,
   FieldDescription,
-  FieldError,
   FieldLabel,
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
 
-import type { FormFieldProps } from "./form-field";
+import { FormError, type FormFieldProps } from "./form-field";
 
 export interface CheckboxOption {
   value: string;
@@ -64,6 +63,7 @@ export function FormCheckboxGroup<T extends FieldValues, TOutput = T>({
                       id={optionId}
                       ref={index === 0 ? field.ref : undefined}
                       disabled={disabled || option.disabled}
+                      aria-invalid={Boolean(error)}
                       aria-describedby={
                         option.hint ? `${optionId}-hint` : undefined
                       }
@@ -89,7 +89,7 @@ export function FormCheckboxGroup<T extends FieldValues, TOutput = T>({
                 );
               })}
             </div>
-            {error ? <FieldError>{error.message}</FieldError> : null}
+            <FormError message={error?.message} />
           </FieldSet>
         );
       }}
