@@ -16,6 +16,7 @@ const groups = [
   "overlays",
   "navigation",
   "data",
+  "records",
   "charts",
   "layout",
 ];

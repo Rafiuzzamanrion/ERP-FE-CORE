@@ -30,7 +30,7 @@ export function PictureAvatar({
     <Avatar className={cn("size-20", className)}>
       {imageUrl ? <AvatarImage src={imageUrl} alt="" /> : null}
       <AvatarFallback
-        className="bg-muted text-2xl font-semibold text-foreground"
+        className="bg-brand-soft text-2xl font-semibold text-brand-soft-foreground"
         aria-hidden
       >
         {initialsOf(name)}

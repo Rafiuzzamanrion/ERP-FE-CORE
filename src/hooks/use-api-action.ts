@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useCallback } from "react";
 
-import { errorKey, toApiError } from "@/lib/error-messages";
+import { errorKey, toApiError, type KnownError } from "@/lib/error-messages";
 import { toast } from "@/lib/toast";
 
 /**
@@ -13,10 +13,19 @@ import { toast } from "@/lib/toast";
 export function useApiAction() {
   const t = useTranslations("errors");
   return useCallback(
-    async (request: PromiseLike<{ error?: unknown }>, success: string) => {
+    async (
+      request: PromiseLike<{ error?: unknown }>,
+      success: string,
+      /** A better text for some errors, for instance with a number in it. */
+      explain?: (error: KnownError) => string | null
+    ) => {
       const { error } = await request;
-      if (error) toast.error(t(errorKey(toApiError(error).code)));
-      else toast.success(success);
+      if (error) {
+        const known = toApiError(error);
+        toast.error(explain?.(known) ?? t(errorKey(known.code)));
+      } else {
+        toast.success(success);
+      }
       return !error;
     },
     [t]

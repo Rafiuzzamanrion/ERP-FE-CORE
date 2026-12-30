@@ -18,11 +18,17 @@ interface FormSelectProps<
 > extends FormFieldProps<T, TOutput> {
   options: { value: string; label: string }[];
   placeholder?: string;
+  /** Adds a first choice that means nothing at all, and gives "". */
+  emptyLabel?: string;
 }
+
+/** Radix keeps "" for itself. */
+const NOTHING = "__nothing";
 
 export function FormSelect<T extends FieldValues, TOutput = T>({
   options,
   placeholder,
+  emptyLabel,
   ...field
 }: FormSelectProps<T, TOutput>) {
   return (
@@ -30,8 +36,8 @@ export function FormSelect<T extends FieldValues, TOutput = T>({
       {({ value, onChange, onBlur, ref, name }, { disabled, ...control }) => (
         <Select
           name={name}
-          value={value ?? ""}
-          onValueChange={onChange}
+          value={value || (emptyLabel ? NOTHING : "")}
+          onValueChange={(next) => onChange(next === NOTHING ? "" : next)}
           disabled={disabled}
         >
           <SelectTrigger
@@ -43,6 +49,9 @@ export function FormSelect<T extends FieldValues, TOutput = T>({
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
           <SelectContent>
+            {emptyLabel ? (
+              <SelectItem value={NOTHING}>{emptyLabel}</SelectItem>
+            ) : null}
             {options.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}

@@ -12,13 +12,15 @@ const apiErrorSchema = z.object({
     .optional(),
 });
 
-interface KnownError {
+export interface KnownError {
   code: string;
   errors: { field: string; message: string }[];
 }
 
 /** Which form field a code belongs to, when the form has it. */
 const FIELD_OF_CODE: Record<string, string> = {
+  INVALID_DOCUMENT: "file",
+  DOCUMENT_TOO_LARGE: "file",
   EMAIL_TAKEN: "email",
   PHONE_TAKEN: "phone",
   INVALID_CODE: "code",
@@ -30,6 +32,9 @@ const FIELD_OF_CODE: Record<string, string> = {
   INVALID_END_DATE: "valid_until",
   PLAN_UNCHANGED: "plan_code",
 };
+
+/** Say themselves what is wrong. Of all other codes, our own text is shown. */
+const SPEAKING_CODES = ["VALIDATION_ERROR", "INVALID_JOB_DATE"];
 
 /** Reads an RTK Query error. Anything unexpected becomes UNKNOWN. */
 export function toApiError(error: unknown): KnownError {
@@ -71,13 +76,15 @@ export function applyApiError<T extends FieldValues>(
   const find = (name: string | undefined) =>
     fields.find((field) => field === name);
 
-  if (code === "VALIDATION_ERROR") {
+  if (errors.length > 0) {
+    const isSpeaking = SPEAKING_CODES.includes(code);
     let shown = 0;
     for (const item of errors) {
       const field = find(item.field);
-      if (field) show(field, item.message, shown++ === 0);
+      if (field)
+        show(field, isSpeaking ? item.message : message, shown++ === 0);
     }
-    return shown > 0 && shown === errors.length ? null : message;
+    return shown === errors.length ? null : message;
   }
 
   const field = find(FIELD_OF_CODE[code]);

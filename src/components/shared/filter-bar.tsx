@@ -28,6 +28,8 @@ export interface FilterDef {
   label: string;
   /** Without options it is a date. */
   options?: { value: string; label: string }[];
+  /** What it means to choose nothing, when that is not everything. */
+  allLabel?: string;
 }
 
 interface FilterBarProps {
@@ -78,7 +80,7 @@ export function FilterBar({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>{t("all")}</SelectItem>
+              <SelectItem value={ALL}>{filter.allLabel ?? t("all")}</SelectItem>
               {filter.options.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}

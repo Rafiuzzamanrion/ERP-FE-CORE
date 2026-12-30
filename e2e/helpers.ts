@@ -145,10 +145,55 @@ export function watchConsole(page: Page): string[] {
   return problems;
 }
 
+/** The container's name keeps this away from any other database. */
+function runSql(sql: string) {
+  execFileSync("docker", [
+    ...["exec", "erp-dev-postgres-1", "psql", "-U", "postgres", "-d", "erp"],
+    ...["-v", "ON_ERROR_STOP=1", "-qc", sql],
+  ]);
+}
+
+/** What refers to other rows comes first. */
+const HRM_TABLES = [
+  "employee_document_reminders",
+  "employee_documents",
+  "hrm_document_types",
+  "employee_emergency_contacts",
+  "employee_job_history",
+  "departments",
+  "employees",
+  "hrm_custom_fields",
+  "hrm_settings",
+  "designations",
+  "grades",
+  "cost_centres",
+  "branches",
+  "legal_entities",
+];
+
+/**
+ * Removes what the HRM tests add to the dev company: the employees called "E2E …" and
+ * the departments called "E2E …", with all that belongs to them. The API keeps an
+ * employee who has documents, as it should.
+ */
+export function removeHrmGuests() {
+  runSql(`
+    begin;
+    create temp table e on commit drop as
+      select id from employees where first_name = 'E2E';
+    delete from employee_document_reminders where document_id in (
+      select id from employee_documents where employee_id in (select id from e));
+    delete from employee_documents where employee_id in (select id from e);
+    delete from employee_emergency_contacts where employee_id in (select id from e);
+    delete from employee_job_history where employee_id in (select id from e);
+    delete from employees where id in (select id from e);
+    delete from departments where name like 'E2E %';
+    commit;`);
+}
+
 /**
  * Removes the guests of this run, and of earlier runs that were interrupted, with their
- * companies. The API has no way to delete a company. The container's name keeps this away
- * from any other database.
+ * companies. The API has no way to delete a company.
  */
 export async function removeGuests() {
   // Set by global-setup.ts.
@@ -161,6 +206,9 @@ export async function removeGuests() {
         where m.tenant_id = t.id and u.email like 'e2e-%@example.com');
     create temp table u on commit drop as
       select id from users where email like 'e2e-%@example.com';
+    ${HRM_TABLES.map(
+      (table) => `delete from ${table} where tenant_id in (select id from t);`
+    ).join("\n    ")}
     delete from notifications where tenant_id in (select id from t);
     delete from membership_roles where tenant_id in (select id from t);
     delete from memberships where tenant_id in (select id from t);
@@ -180,10 +228,7 @@ export async function removeGuests() {
     delete from tenants where id in (select id from t);
     delete from users where id in (select id from u);
     commit;`;
-  execFileSync("docker", [
-    ...["exec", "erp-dev-postgres-1", "psql", "-U", "postgres", "-d", "erp"],
-    ...["-v", "ON_ERROR_STOP=1", "-qc", sql],
-  ]);
+  runSql(sql);
   await fetch(`${MAILPIT}/search?query=${encodeURIComponent("to:e2e-")}`, {
     method: "DELETE",
   });

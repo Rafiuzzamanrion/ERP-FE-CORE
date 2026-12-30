@@ -25,7 +25,7 @@ The look, "Aurora mint", is described in `../docs/DESIGN_SYSTEM.md`. Its approve
 
 Sizes, corners, depth and every state (focus, invalid, disabled, …) are in its section "Component sizes, shapes and states". It wins over shadcn's defaults. `/dev/ui` is the living catalogue: every component in every state, in `src/app/dev/ui/catalogue/`, one file per group. Add a new component there, and take its picture (see Commands).
 
-- **Already shared:** `PageHeader`, `SectionHeader`, `SectionCard`, `StatCard`, `DeltaChip`, `Sparkline`, `ChartCard` (bar, line, area, donut), `ProgressSteps`, `ChecklistCard`, `SegmentedControl`, `StatusBadge`, `DataTable`, `TableFrame`, `SeriesMark`, `Code`, `AvatarWithName`, `IconButton`, and more in `components/shared`.
+- **Already shared:** `PageHeader`, `SectionHeader`, `SectionCard`, `StatCard`, `DeltaChip`, `Sparkline`, `ChartCard` (bar, line, area, donut), `ProgressSteps`, `ChecklistCard`, `SegmentedControl`, `StatusBadge`, `DataTable`, `TableFrame`, `SeriesMark`, `Code`, `AvatarWithName`, `IconButton`, `SimpleTable`, `RowMenu`, `MaskedValue`, `Timeline`, `OrgTree`, `EmployeePicker`, `FormFile`, and more in `components/shared`.
 - **Shell:** `SidebarFrame`, `TopbarFrame`, `CompanyMenu`, `ModuleSwitcher` and `CommandSearch` in `components/layout` only draw. `AppSidebar` and `Topbar` give them their data.
 
 ## Commands
@@ -84,6 +84,7 @@ Files are kebab-case, components PascalCase. Names end in `.api.ts`, `.schema.ts
 - **Forms:** React Hook Form, a zod schema in `schemas/`, and the shared `Form…` components. Field errors go under the field, never in a toast.
 - **Lists:** `DataTable` with `useTableParams`. The server sorts, filters and pages. The address holds the choices.
 - **A new page:** add it to `config/nav.ts` with its permission and module. The menu and the guard in `proxy.ts` both read that file. The backend still checks everything itself.
+- **HRM:** `features/hrm`, pages in `/app/hrm`. Wrap a module's pages in `ModuleGate`. Personal numbers go through `MaskedValue`, files through a link asked for on each click, never kept.
 - **Auth.js:** only `lib/auth.ts` and `lib/auth-client.ts` import it.
 - **Dates and money:** only through `lib/date.ts` and `lib/money.ts`, or `<DateTime>` and `<Money>`. Money is whole poisha.
 - **Banned:** axios, zustand, moment, luxon, date-fns, sonner, highcharts, lucide outside `components/ui`, `any`, inline styles.

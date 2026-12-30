@@ -80,6 +80,8 @@ const pairs: [string, string, number][] = [
     ["ring", surface, SHAPE],
   ]),
   ["sidebar-ring", "sidebar", SHAPE],
+  // Decoration, but it has to be seen: `muted` is almost the page colour in light.
+  ["skeleton", "background", 1.1],
   ...["background", "card"].flatMap((surface) =>
     [1, 2, 3, 4, 5].map((n): [string, string, number] => [
       `chart-${n}`,

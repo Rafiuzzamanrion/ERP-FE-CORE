@@ -75,6 +75,10 @@ export const baseApi = createApi({
     "Staff",
     "AuditLog",
     "Notification",
+    "Organization",
+    "Employee",
+    "EmployeeDocument",
+    "HrmSettings",
   ],
   endpoints: () => ({}),
 });

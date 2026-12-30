@@ -28,15 +28,23 @@ interface FormComboboxProps<
   TOutput,
 > extends FormFieldProps<T, TOutput> {
   options: { value: string; label: string }[];
+  placeholder?: string;
+  /** Adds a first choice that means nothing at all, and gives "". */
+  emptyLabel?: string;
 }
 
 /** For a list that is too long to scroll through. Otherwise use FormSelect. */
 export function FormCombobox<T extends FieldValues, TOutput = T>({
-  options,
+  options: ownOptions,
+  placeholder,
+  emptyLabel,
   ...field
 }: FormComboboxProps<T, TOutput>) {
   const t = useTranslations("common");
   const [isOpen, setIsOpen] = useState(false);
+  const options = emptyLabel
+    ? [{ value: "", label: emptyLabel }, ...ownOptions]
+    : ownOptions;
   return (
     <FormField {...field}>
       {({ value, onChange, onBlur, ref }, control) => (
@@ -49,11 +57,13 @@ export function FormCombobox<T extends FieldValues, TOutput = T>({
               role="combobox"
               aria-expanded={isOpen}
               variant="field"
+              data-placeholder={value ? undefined : ""}
               className="w-full"
             >
               <span className="truncate">
-                {options.find((option) => option.value === value)?.label ??
-                  value}
+                {options.find((option) => option.value === value)?.label ||
+                  value ||
+                  placeholder}
               </span>
               <LuChevronsUpDown aria-hidden />
             </Button>

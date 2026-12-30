@@ -14,6 +14,25 @@ const staff = viewer({
   platformPermissions: ["platform.tenant.read"],
 });
 
+describe("decideRoute, a module that the company does not have", () => {
+  const permissions = { "hrm.employee.read": "all" } as const;
+
+  it("opens the page, which explains it", () => {
+    expect(decideRoute("/app/hrm/employees", viewer())).toBeNull();
+    expect(
+      decideRoute("/app/hrm/employees/e1", viewer({ permissions }))
+    ).toBeNull();
+  });
+
+  it("still needs the permission once the company has it", () => {
+    const modules = ["hrm"];
+    expect(decideRoute("/app/hrm/employees", viewer({ modules }))).toBe("/app");
+    expect(
+      decideRoute("/app/hrm/employees", viewer({ modules, permissions }))
+    ).toBeNull();
+  });
+});
+
 describe("decideRoute, signed out", () => {
   it.each(["/app", "/app/settings/users", "/platform"])(
     "sends %s to sign in",

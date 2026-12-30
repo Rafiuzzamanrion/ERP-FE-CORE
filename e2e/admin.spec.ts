@@ -105,6 +105,7 @@ test("invite a user, who joins and signs in", async ({ browser }) => {
   await expect(member).toHaveURL(/\/app$/);
   await expect(menu(member)).toHaveText([
     /Dashboard/,
+    /Employees/,
     /Notifications/,
     /My account/,
   ]);

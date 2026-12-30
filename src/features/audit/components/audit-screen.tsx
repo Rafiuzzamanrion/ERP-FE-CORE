@@ -27,17 +27,13 @@ import {
   useListAuditLogsQuery,
 } from "../audit.api";
 import type { AuditArea, AuditLog } from "../types/audit.types";
+import { AUDIT_ACTIONS } from "../utils/actions";
 import { isSignInEvent, SIGN_IN_PREFIX } from "../utils/sign-in";
 import { AuditDetailSheet } from "./audit-detail-sheet";
 
-/** The codes that can be chosen are those that have a text. */
-const ACTIONS = Object.keys(messages.labels.auditActions);
 const ENTITIES = Object.keys(messages.labels.entities);
 
-/** Codes have the form module.resource.action. Only the action may hold "_". */
-const toCode = (key: string) => key.replace("_", ".").replace("_", ".");
-
-const isPlatformOnly = (key: string) => key.startsWith("platform_");
+const isPlatformOnly = (code: string) => code.startsWith("platform.");
 
 /** The log of the current company, or of all companies in the platform area. */
 export function AuditScreen({ area }: { area: AuditArea }) {
@@ -171,11 +167,11 @@ export function AuditScreen({ area }: { area: AuditArea }) {
                 label: t("columns.action"),
                 options: [
                   { value: SIGN_IN_PREFIX, label: t("allSignIns") },
-                  ...ACTIONS.filter(
-                    (key) => area === "platform" || !isPlatformOnly(key)
-                  ).map((key) => ({
-                    value: toCode(key),
-                    label: label("auditActions", key),
+                  ...AUDIT_ACTIONS.filter(
+                    (code) => area === "platform" || !isPlatformOnly(code)
+                  ).map((code) => ({
+                    value: code,
+                    label: label("auditActions", code),
                   })),
                 ],
               },

@@ -113,9 +113,13 @@ export function Pagination({
                   <PaginationEllipsis />
                 ) : (
                   <Button
-                    variant={item === page ? "secondary" : "ghost"}
+                    variant="ghost"
                     size="icon-sm"
-                    className={cn(item === page && "font-semibold")}
+                    // `secondary` is almost the page colour in light.
+                    className={cn(
+                      item === page &&
+                        "bg-brand-soft font-semibold text-brand-soft-foreground hover:bg-brand-soft hover:text-brand-soft-foreground"
+                    )}
                     aria-label={t("goToPage", { page: item })}
                     aria-current={item === page ? "page" : undefined}
                     onClick={() => onPageChange(item)}

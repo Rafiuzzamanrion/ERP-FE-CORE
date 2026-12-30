@@ -99,6 +99,11 @@ export function Feedback() {
           <State name="List" className="w-full">
             <LoadingSkeleton count={2} />
           </State>
+          <State name="List, on the page" className="w-full">
+            <div className="rounded-xl bg-background p-4">
+              <LoadingSkeleton count={2} surface="page" />
+            </div>
+          </State>
           <State name="Form" className="w-full">
             <LoadingSkeleton variant="form" count={2} />
           </State>

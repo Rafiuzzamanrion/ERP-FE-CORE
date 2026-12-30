@@ -77,4 +77,31 @@ describe("applyApiError", () => {
     expect(setError.mock.calls[0]?.[0]).toBe("phone");
     expect(rest).toBe("t:VALIDATION_ERROR");
   });
+
+  it("puts a refusal that names its field on that field, in our words", () => {
+    const setError = vi.fn();
+    const error = body("ALREADY_EXISTS", {
+      errors: [{ field: "code", message: "Already used" }],
+    });
+    expect(applyApiError(error, { fields: ["code"], setError, t })).toBeNull();
+    expect(setError).toHaveBeenCalledWith(
+      "code",
+      { type: "server", message: "t:ALREADY_EXISTS" },
+      { shouldFocus: true }
+    );
+  });
+
+  it.each(["INVALID_DOCUMENT", "DOCUMENT_TOO_LARGE"])(
+    "puts %s on the file",
+    (code) => {
+      const setError = vi.fn();
+      const options = { fields: ["file" as const], setError, t };
+      expect(applyApiError(body(code), options)).toBeNull();
+      expect(setError).toHaveBeenCalledWith(
+        "file",
+        { type: "server", message: `t:${code}` },
+        { shouldFocus: true }
+      );
+    }
+  );
 });

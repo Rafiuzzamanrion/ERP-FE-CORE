@@ -114,6 +114,20 @@ describe("LoadingSkeleton", () => {
       expect(screen.getByRole("status")).toHaveTextContent("Loading");
     }
   );
+
+  it("is darker on the page than on a card, where it would not be seen", () => {
+    const fills = () =>
+      [...document.querySelectorAll("[data-slot=skeleton]")].map((bar) =>
+        bar.classList.contains("bg-skeleton") ? "page" : "card"
+      );
+    const { rerender } = renderWithProviders(<LoadingSkeleton count={1} />);
+    expect(fills()).toEqual(["card", "card"]);
+    rerender(<LoadingSkeleton count={1} surface="page" />);
+    expect(fills()).toEqual(["page", "page"]);
+    // The title is on the page, the content is in a card.
+    rerender(<LoadingSkeleton variant="page" />);
+    expect(fills()).toEqual(["page", "page", "card", "card"]);
+  });
 });
 
 describe("Code and TableFrame", () => {

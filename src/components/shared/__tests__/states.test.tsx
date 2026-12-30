@@ -99,7 +99,11 @@ it("Pagination makes the current page stand out", () => {
   );
   const current = document.querySelector('[aria-current="page"]');
   expect(current).toHaveTextContent("2");
-  expect(current).toHaveClass("bg-secondary", "font-semibold");
+  expect(current).toHaveClass(
+    "bg-brand-soft",
+    "text-brand-soft-foreground",
+    "font-semibold"
+  );
 });
 
 it("SegmentedControl shows the choice on a card, in every variant", () => {

@@ -25,7 +25,15 @@ interface FileDropzoneProps {
   /** Names the field for screen readers. */
   label: string;
   accept?: Accept;
+  /** In millions of bytes. */
   maxSizeMb?: number;
+  /** Names the types that are accepted, such as "PDF, JPEG". */
+  types?: string;
+  /** Shows why a file is refused. Without it, a toast does. */
+  onReject?: (message: string) => void;
+  id?: string;
+  describedBy?: string;
+  isInvalid?: boolean;
   /** From 0 to 100 while the file is being sent. */
   progress?: number;
   disabled?: boolean;
@@ -63,6 +71,11 @@ export function FileDropzone({
   label,
   accept = { "image/*": [] },
   maxSizeMb = 5,
+  types,
+  onReject = toast.error,
+  id,
+  describedBy,
+  isInvalid,
   progress,
   disabled = false,
   className,
@@ -73,17 +86,17 @@ export function FileDropzone({
   const explain = ([rejection]: FileRejection[]) => {
     const code = rejection?.errors[0]?.code;
     if (code === ErrorCode.FileTooLarge) {
-      toast.error(t("tooLarge", { size: maxSizeMb }));
+      onReject(t("tooLarge", { size: maxSizeMb }));
     } else if (code === ErrorCode.FileInvalidType) {
-      toast.error(t("wrongType"));
+      onReject(t("wrongType"));
     } else {
-      toast.error(t("failed"));
+      onReject(t("failed"));
     }
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept,
-    maxSize: maxSizeMb * 1024 * 1024,
+    maxSize: maxSizeMb * 1_000_000,
     multiple: false,
     disabled: disabled || isUploading,
     // The button inside takes the keyboard. Its click reaches the whole area.
@@ -130,12 +143,20 @@ export function FileDropzone({
             ? "cursor-not-allowed opacity-50"
             : "cursor-pointer hover:border-brand hover:bg-brand-soft",
           isDragActive && "border-brand bg-brand-soft",
+          isInvalid && "border-destructive ring-[3px] ring-destructive/20",
           className
         ),
       })}
       aria-disabled={disabled}
     >
-      <Input {...getInputProps({ "aria-label": label })} />
+      <Input
+        {...getInputProps({
+          id,
+          "aria-label": label,
+          "aria-describedby": describedBy,
+          "aria-invalid": isInvalid,
+        })}
+      />
       <LuUpload className="size-7 text-muted-foreground" aria-hidden />
       <Button
         type="button"
@@ -147,7 +168,7 @@ export function FileDropzone({
         {t("prompt")}
       </Button>
       <p className="text-xs text-muted-foreground">
-        {t("limit", { size: maxSizeMb })}
+        {[types, t("limit", { size: maxSizeMb })].filter(Boolean).join(". ")}
       </p>
     </div>
   );

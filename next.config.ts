@@ -6,7 +6,13 @@ import { publicEnv } from "./src/lib/env";
 const isDev = process.env.NODE_ENV === "development";
 const api = new URL(publicEnv.NEXT_PUBLIC_API_URL).origin;
 const socket = new URL(publicEnv.NEXT_PUBLIC_SOCKET_URL).origin;
-const files = ["https://res.cloudinary.com", "https://*.backblazeb2.com"];
+// Against a local API, employee documents come from the local file server.
+const isLocal = ["localhost", "127.0.0.1"].includes(new URL(api).hostname);
+const files = [
+  "https://res.cloudinary.com",
+  "https://*.backblazeb2.com",
+  ...(isLocal ? ["http://127.0.0.1:*"] : []),
+];
 
 const csp = [
   "default-src 'self'",
@@ -16,6 +22,8 @@ const csp = [
   `img-src 'self' data: blob: ${files.join(" ")}`,
   "font-src 'self'",
   `connect-src 'self' ${api} ${socket} ${socket.replace(/^http/, "ws")} ${files.join(" ")}`,
+  // The preview of a PDF.
+  `frame-src 'self' ${files.join(" ")}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

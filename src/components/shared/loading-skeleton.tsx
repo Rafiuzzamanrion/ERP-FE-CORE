@@ -10,6 +10,11 @@ interface LoadingSkeletonProps {
   variant?: "page" | "cards" | "list" | "form";
   /** How many cards, rows or fields. */
   count?: number;
+  /**
+   * What a list or a form lies on. The `page` and `cards` variants know it themselves.
+   * On the page background a skeleton is darker, or nobody would see it.
+   */
+  surface?: "card" | "page";
   className?: string;
 }
 
@@ -17,9 +22,11 @@ interface LoadingSkeletonProps {
 export function LoadingSkeleton({
   variant = "list",
   count = 4,
+  surface = "card",
   className,
 }: LoadingSkeletonProps) {
   const t = useTranslations("common");
+  const onSurface = surface === "page" && "bg-skeleton";
   const items = Array.from({ length: count }, (_, index) => index);
   return (
     <div role="status" className={className}>
@@ -27,8 +34,8 @@ export function LoadingSkeleton({
       {variant === "page" ? (
         <div className="space-y-8">
           <div className="space-y-2">
-            <Skeleton className="h-8 w-56" />
-            <Skeleton className="h-5 w-80 max-w-full" />
+            <Skeleton className="h-8 w-56 bg-skeleton" />
+            <Skeleton className="h-5 w-80 max-w-full bg-skeleton" />
           </div>
           <Card>
             <CardContent className="space-y-4">
@@ -54,9 +61,13 @@ export function LoadingSkeleton({
         <div className="space-y-4">
           {items.map((item) => (
             <div key={item} className="space-y-2">
-              <Skeleton className="h-4 w-32" />
+              <Skeleton className={cn("h-4 w-32", onSurface)} />
               <Skeleton
-                className={cn("w-full", variant === "form" ? "h-9" : "h-4")}
+                className={cn(
+                  "w-full",
+                  variant === "form" ? "h-9" : "h-4",
+                  onSurface
+                )}
               />
             </div>
           ))}

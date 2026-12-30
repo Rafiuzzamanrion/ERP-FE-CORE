@@ -2,12 +2,15 @@ import type { Route } from "next";
 import type { IconType } from "react-icons";
 import {
   LuBell,
+  LuBriefcaseBusiness,
   LuBuilding2,
   LuCircleUser,
   LuLayers,
   LuLayoutDashboard,
+  LuNetwork,
   LuScrollText,
   LuShieldCheck,
+  LuSlidersHorizontal,
   LuUserCog,
   LuUsers,
 } from "react-icons/lu";
@@ -42,6 +45,32 @@ export const nav: Record<"tenant" | "platform", NavSection[]> = {
     {
       key: "overview",
       items: [{ key: "dashboard", href: "/app", icon: LuLayoutDashboard }],
+    },
+    {
+      key: "hrm",
+      items: [
+        {
+          key: "employees",
+          href: "/app/hrm/employees",
+          icon: LuBriefcaseBusiness,
+          permission: "hrm.employee.read",
+          module: "hrm",
+        },
+        {
+          key: "organization",
+          href: "/app/hrm/organization",
+          icon: LuNetwork,
+          permission: "hrm.org.read",
+          module: "hrm",
+        },
+        {
+          key: "hrmSettings",
+          href: "/app/hrm/settings",
+          icon: LuSlidersHorizontal,
+          permission: "hrm.settings.manage",
+          module: "hrm",
+        },
+      ],
     },
     {
       key: "administration",

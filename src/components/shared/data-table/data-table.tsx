@@ -18,7 +18,6 @@ import {
   LuArrowUp,
   LuChevronsUpDown,
   LuColumns3,
-  LuEllipsis,
   LuRefreshCw,
   LuSearchX,
 } from "react-icons/lu";
@@ -29,7 +28,6 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -48,6 +46,7 @@ import { EmptyState } from "../empty-state";
 import { ErrorState } from "../error-state";
 import { IconButton } from "../icon-button";
 import { Pagination } from "../pagination";
+import { RowMenu, type RowAction } from "../row-menu";
 import { TableFrame, TableScroll } from "../table-frame";
 import type { useTableParams } from "./use-table-params";
 
@@ -65,12 +64,7 @@ export type DataTableColumn<TRow extends RowData> = ColumnDef<
   TRow
 >;
 
-export interface RowAction<TRow> {
-  label: string;
-  onSelect: (row: TRow) => void;
-  isDestructive?: boolean;
-  isHidden?: (row: TRow) => boolean;
-}
+export type { RowAction };
 
 interface DataTableProps<TRow extends RowData & { id: string }> {
   /** Names the table for screen readers. */
@@ -86,6 +80,10 @@ interface DataTableProps<TRow extends RowData & { id: string }> {
   onRefresh?: () => void;
   /** Usually a FilterBar. */
   toolbar?: ReactNode;
+  /** Buttons beside "Columns", told the ids of the columns that are shown. */
+  actions?: (visibleColumns: string[]) => ReactNode;
+  /** The ids of columns that start hidden. Keep this outside the component. */
+  initiallyHidden?: string[];
   /** Drawn inside the box, above the columns. */
   heading?: ReactNode;
   rowActions?: RowAction<TRow>[];
@@ -97,47 +95,13 @@ interface DataTableProps<TRow extends RowData & { id: string }> {
 }
 
 const ACTIONS = "_actions";
+/** Added by the table itself. */
+const OWN_COLUMNS = ["_select", ACTIONS];
 const NO_ROWS: never[] = [];
 
 const alignOf = (column: { columnDef: { meta?: { align?: "end" } } }) =>
   column.columnDef.meta?.align === "end" ? "text-end" : undefined;
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
-
-/**
- * Not a `cell` of the columns: screens make new actions at every render, which
- * would make a new cell and close the open menu.
- */
-function RowMenu<TRow>({
-  row,
-  actions,
-}: {
-  row: TRow;
-  actions: RowAction<TRow>[];
-}) {
-  const t = useTranslations("table");
-  const shown = actions.filter((action) => !action.isHidden?.(row));
-  if (shown.length === 0) return null;
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={t("rowActions")}>
-          <LuEllipsis />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {shown.map((action) => (
-          <DropdownMenuItem
-            key={action.label}
-            variant={action.isDestructive ? "destructive" : "default"}
-            onSelect={() => action.onSelect(row)}
-          >
-            {action.label}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 
 /** The server does the paging, sorting and filtering. The address holds the choices. */
 export function DataTable<TRow extends RowData & { id: string }>({
@@ -151,6 +115,8 @@ export function DataTable<TRow extends RowData & { id: string }>({
   isError = false,
   onRefresh,
   toolbar,
+  actions,
+  initiallyHidden = NO_ROWS,
   heading,
   rowActions,
   bulkActions,
@@ -160,7 +126,9 @@ export function DataTable<TRow extends RowData & { id: string }>({
 }: DataTableProps<TRow>) {
   const t = useTranslations("table");
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-  const [columnVisibility, setColumnVisibility] = useState({});
+  const [columnVisibility, setColumnVisibility] = useState<
+    Record<string, boolean>
+  >(() => Object.fromEntries(initiallyHidden.map((id) => [id, false])));
   const isSelectable = Boolean(bulkActions);
   const hasActions = Boolean(rowActions?.length);
 
@@ -189,7 +157,9 @@ export function DataTable<TRow extends RowData & { id: string }>({
         />
       ),
     };
-    const actions: DataTableColumn<TRow> = {
+    // Its cells are drawn below: screens make new actions at every render, which
+    // would make a new cell and close the open menu.
+    const menu: DataTableColumn<TRow> = {
       id: ACTIONS,
       meta: { align: "end" },
       enableSorting: false,
@@ -199,7 +169,7 @@ export function DataTable<TRow extends RowData & { id: string }>({
     return [
       ...(isSelectable ? [select] : []),
       ...ownColumns,
-      ...(hasActions ? [actions] : []),
+      ...(hasActions ? [menu] : []),
     ];
   }, [hasActions, isSelectable, ownColumns, t]);
 
@@ -228,7 +198,9 @@ export function DataTable<TRow extends RowData & { id: string }>({
   const hideable = table.getAllLeafColumns().filter((c) => c.getCanHide());
   const width = table.getVisibleLeafColumns().length;
   const isFiltered = Object.keys(params.filters).length > 0;
-  const hasTools = Boolean(toolbar || onRefresh || hideable.length > 1);
+  const hasTools = Boolean(
+    toolbar || actions || onRefresh || hideable.length > 1
+  );
   const nameOf = (column: { id: string; columnDef: { header?: unknown } }) =>
     typeof column.columnDef.header === "string"
       ? column.columnDef.header
@@ -328,6 +300,12 @@ export function DataTable<TRow extends RowData & { id: string }>({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
+          {actions?.(
+            table
+              .getVisibleLeafColumns()
+              .map(({ id }) => id)
+              .filter((id) => !OWN_COLUMNS.includes(id))
+          )}
         </div>
       ) : null}
 

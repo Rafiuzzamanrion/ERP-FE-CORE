@@ -48,6 +48,8 @@ export function decideRoute(
 
   const item = findNavItem(path);
   if (!item) return null;
+  // The page itself says that the module is not in the plan.
+  if (item.module && !viewer.modules.includes(item.module)) return null;
   const allowed = canOpen(item, {
     permissions: isPlatformArea
       ? viewer.platformPermissions

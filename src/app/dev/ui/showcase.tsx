@@ -15,6 +15,7 @@ import { Foundations } from "./catalogue/foundations";
 import { Layout } from "./catalogue/shell";
 import { Navigation } from "./catalogue/navigation";
 import { Overlays } from "./catalogue/overlays";
+import { Records } from "./catalogue/records";
 
 const themes = [
   { value: "light", label: "Light" },
@@ -51,6 +52,7 @@ export function Showcase() {
       <Overlays />
       <Navigation />
       <Data />
+      <Records />
       <Charts />
       <Layout />
     </main>
