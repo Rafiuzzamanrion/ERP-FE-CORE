@@ -11,7 +11,10 @@ import {
   type DataTableColumn,
   type RowAction,
 } from "@/components/shared/data-table/data-table";
-import { useTableParams } from "@/components/shared/data-table/use-table-params";
+import {
+  filterRules,
+  useTableParams,
+} from "@/components/shared/data-table/use-table-params";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { PageHeader } from "@/components/shared/page-header";
 import { useConfirm } from "@/components/shared/use-confirm";
@@ -23,11 +26,18 @@ import { useListStaffQuery, useRemoveStaffMutation } from "../rbac.api";
 import { PLATFORM_ROLES, type StaffMember } from "../types/rbac.types";
 import { StaffModal } from "./staff-modal";
 
+const KNOWN = {
+  filters: {
+    search: filterRules.search,
+    role: filterRules.oneOf(PLATFORM_ROLES),
+  },
+};
+
 export function StaffScreen() {
   const t = useTranslations("staff");
   const tp = useTranslations("pages.staff");
   const { user } = useSession();
-  const params = useTableParams();
+  const params = useTableParams(KNOWN);
   const { search, role } = params.filters;
   const { page, limit } = params;
   const list = useListStaffQuery({ page, limit, search, role });
@@ -99,7 +109,7 @@ export function StaffScreen() {
         params={params}
         isLoading={list.isLoading}
         isFetching={list.isFetching}
-        isError={list.isError}
+        error={list.error}
         onRefresh={list.refetch}
         rowActions={rowActions}
         toolbar={

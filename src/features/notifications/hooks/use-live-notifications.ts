@@ -13,6 +13,9 @@ export function useLiveNotifications() {
   useSocketEvent("notification", (notification) => {
     toast.info(notification.title, { id: notification.id });
     dispatch(baseApi.util.invalidateTags(["Notification"]));
+    if (notification.type.startsWith("approvals.")) {
+      dispatch(baseApi.util.invalidateTags(["Approval", "Lifecycle"]));
+    }
     if (notification.type === "user.roles") {
       // The menu depends on the new roles. A failure is not worth a message: the next
       // regular check brings them too.

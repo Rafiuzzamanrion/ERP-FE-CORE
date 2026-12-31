@@ -21,6 +21,7 @@ interface FormModalProps {
   /** An error that belongs to none of the fields. */
   alert: string | null;
   children: ReactNode;
+  className?: string;
 }
 
 /** A form in a dialog. Render it only while it is open, so that it starts fresh. */
@@ -34,6 +35,7 @@ export function FormModal({
   isDestructive = false,
   alert,
   children,
+  className,
 }: FormModalProps) {
   const t = useTranslations("common");
   const id = useId();
@@ -43,6 +45,7 @@ export function FormModal({
       onOpenChange={(open) => !open && !isLoading && onClose()}
       title={title}
       description={description}
+      className={className}
       footer={
         <>
           <Button variant="outline" disabled={isLoading} onClick={onClose}>

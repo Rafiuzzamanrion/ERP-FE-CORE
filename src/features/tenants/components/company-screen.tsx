@@ -134,10 +134,15 @@ export function CompanyScreen() {
   const t = useTranslations("company");
   const tp = useTranslations("pages.company");
   const canUpdate = useCan()("tenants.tenant.update");
-  const { data: tenant, isLoading, refetch } = useGetCurrentTenantQuery();
+  const {
+    data: tenant,
+    isLoading,
+    error,
+    refetch,
+  } = useGetCurrentTenantQuery();
 
   if (isLoading) return <LoadingSkeleton variant="page" />;
-  if (!tenant) return <ErrorState onRetry={refetch} />;
+  if (!tenant) return <ErrorState error={error} onRetry={refetch} />;
 
   const { subscription, modules } = tenant;
   const enabled = MODULE_CODES.filter((code) => {

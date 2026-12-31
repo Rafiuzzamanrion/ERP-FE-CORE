@@ -5,9 +5,13 @@ import type { ReactNode } from "react";
 import { LuTriangleAlert } from "react-icons/lu";
 
 import { Button } from "@/components/ui/button";
+import { errorKey, isRefused, toApiError } from "@/lib/error-messages";
 import { cn } from "@/lib/utils";
 
 interface ErrorStateProps {
+  /** The error of the query. Decides the text, so that a refusal is not shown as a
+   * fault of the server. */
+  error?: unknown;
   title?: string;
   description?: string;
   onRetry?: () => void;
@@ -16,6 +20,7 @@ interface ErrorStateProps {
 }
 
 export function ErrorState({
+  error,
   title,
   description,
   onRetry,
@@ -23,6 +28,13 @@ export function ErrorState({
   className,
 }: ErrorStateProps) {
   const t = useTranslations();
+  const { code } = toApiError(error);
+  const isOurs = !isRefused(error) && code !== "NETWORK_ERROR";
+  const reason = isOurs
+    ? t("states.errorDescription")
+    : t(`errors.${errorKey(code)}`);
+  // With a title of its own and no error, there is no reason to give.
+  const text = description ?? (title && !error ? null : reason);
   return (
     <div
       role="alert"
@@ -36,11 +48,9 @@ export function ErrorState({
       </div>
       <div className="max-w-md space-y-1">
         <h2 className="text-base font-semibold">
-          {title ?? t("states.errorTitle")}
+          {title ?? t(isOurs ? "states.errorTitle" : "states.refusedTitle")}
         </h2>
-        <p className="text-sm text-muted-foreground">
-          {description ?? t("states.errorDescription")}
-        </p>
+        {text ? <p className="text-sm text-muted-foreground">{text}</p> : null}
       </div>
       <div className="flex flex-wrap justify-center gap-2">
         {onRetry ? (

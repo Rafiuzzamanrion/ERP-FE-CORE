@@ -30,12 +30,14 @@ export interface FilterDef {
   options?: { value: string; label: string }[];
   /** What it means to choose nothing, when that is not everything. */
   allLabel?: string;
+  /** One of the options is always chosen, so there is no "All". */
+  isRequired?: boolean;
 }
 
 interface FilterBarProps {
   filters?: FilterDef[];
   /** The current values, usually from useTableParams. */
-  values: Record<string, string>;
+  values: Record<string, string | undefined>;
   /** Null clears a filter. */
   onChange: (changes: Record<string, string | null>) => void;
   searchLabel?: string;
@@ -54,7 +56,9 @@ export function FilterBar({
 }: FilterBarProps) {
   const t = useTranslations("common");
   const keys = ["search", ...filters.map((filter) => filter.key)];
-  const isFiltered = keys.some((key) => values[key]);
+  const isFiltered =
+    Boolean(values.search) ||
+    filters.some(({ key, isRequired }) => !isRequired && values[key]);
 
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
@@ -80,7 +84,11 @@ export function FilterBar({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>{filter.allLabel ?? t("all")}</SelectItem>
+              {filter.isRequired ? null : (
+                <SelectItem value={ALL}>
+                  {filter.allLabel ?? t("all")}
+                </SelectItem>
+              )}
               {filter.options.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}

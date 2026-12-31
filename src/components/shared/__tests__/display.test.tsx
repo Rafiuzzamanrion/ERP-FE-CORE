@@ -85,6 +85,8 @@ describe("ErrorState and ErrorBoundary", () => {
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalledTimes(1);
     rerender(<ErrorState title="Broken" />);
+    // Its own title says it all: nobody knows whose fault it is.
+    expect(screen.queryByText(/on our side/)).toBeNull();
     expect(screen.queryByRole("button")).toBeNull();
   });
 

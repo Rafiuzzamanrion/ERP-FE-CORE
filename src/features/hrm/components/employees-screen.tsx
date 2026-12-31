@@ -4,7 +4,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { LuDownload, LuPlus } from "react-icons/lu";
+import { LuDownload, LuPlus, LuUpload } from "react-icons/lu";
 
 import { AvatarWithName } from "@/components/shared/avatar-with-name";
 import { Code } from "@/components/shared/code";
@@ -13,6 +13,7 @@ import {
   type DataTableColumn,
 } from "@/components/shared/data-table/data-table";
 import {
+  filterRules,
   toListQuery,
   useTableParams,
 } from "@/components/shared/data-table/use-table-params";
@@ -35,6 +36,17 @@ import {
 } from "../types/hrm.types";
 import { EmployeeStatusBadge } from "./status";
 
+const KNOWN = {
+  filters: {
+    search: filterRules.search,
+    department_id: filterRules.id,
+    branch_id: filterRules.id,
+    legal_entity_id: filterRules.id,
+    status: filterRules.oneOf(EMPLOYEE_STATUSES),
+    employment_type: filterRules.oneOf(EMPLOYMENT_TYPES),
+  },
+  sorts: ["name", "employee_code", "join_date"],
+};
 const HIDDEN = ["work_email", "phone", "legal_entity", "manager"];
 
 export const employeeHref = (id: string, tab = "overview") =>
@@ -118,7 +130,7 @@ function useColumns() {
 /** Only for people who may see the organisation: the others cannot read its lists. */
 function OrgFilterBar({ others }: { others: FilterDef[] }) {
   const t = useTranslations("hrm");
-  const params = useTableParams();
+  const params = useTableParams(KNOWN);
   const canSeeNumbers = useCan()("hrm.employee.sensitive.read");
   const departments = useOrgOptions("departments");
   const branches = useOrgOptions("branches");
@@ -158,7 +170,7 @@ export function EmployeesScreen() {
   const can = useCan();
   const act = useApiAction();
   const choices = useChoices();
-  const params = useTableParams();
+  const params = useTableParams(KNOWN);
   const query = toListQuery(params);
   const filter: EmployeeFilter = { ...params.filters, sort: query.sort };
   const list = useListEmployeesQuery({ ...query, ...filter });
@@ -182,14 +194,24 @@ export function EmployeesScreen() {
         title={tp("title")}
         description={tp("description")}
         actions={
-          can("hrm.employee.create") ? (
-            <Button asChild>
-              <Link href="/app/hrm/employees/new">
-                <LuPlus aria-hidden />
-                {t("employees.add")}
-              </Link>
-            </Button>
-          ) : null
+          <>
+            {can("hrm.employee.import") ? (
+              <Button variant="outline" asChild>
+                <Link href="/app/hrm/employees/import">
+                  <LuUpload aria-hidden />
+                  {t("import.open")}
+                </Link>
+              </Button>
+            ) : null}
+            {can("hrm.employee.create") ? (
+              <Button asChild>
+                <Link href="/app/hrm/employees/new">
+                  <LuPlus aria-hidden />
+                  {t("employees.add")}
+                </Link>
+              </Button>
+            ) : null}
+          </>
         }
       />
       <DataTable
@@ -201,7 +223,7 @@ export function EmployeesScreen() {
         params={params}
         isLoading={list.isLoading}
         isFetching={list.isFetching}
-        isError={list.isError}
+        error={list.error}
         onRefresh={list.refetch}
         toolbar={
           can("hrm.org.read") ? (

@@ -22,6 +22,8 @@ test.afterAll(removeHrmGuests);
 async function choose(page: Page, label: RegExp, option: RegExp) {
   await page.getByRole("combobox", { name: label }).click();
   await page.getByRole("option", { name: option }).first().click();
+  // A list that is still closing takes the focus back, which closes the next one.
+  await expect(page.getByRole("option")).toHaveCount(0);
 }
 
 /** The first of next month, chosen in the calendar that is open. */

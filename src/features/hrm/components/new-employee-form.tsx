@@ -202,7 +202,7 @@ function EmployeeForm({ fields }: { fields: CustomField[] }) {
 export function NewEmployeeForm() {
   const t = useTranslations("hrm.employees");
   const can = useCan();
-  const { data, isLoading, refetch } = useListCustomFieldsQuery();
+  const { data, isLoading, error, refetch } = useListCustomFieldsQuery();
   if (!can("hrm.employee.create")) {
     return (
       <ErrorState
@@ -216,6 +216,6 @@ export function NewEmployeeForm() {
     );
   }
   if (isLoading) return <LoadingSkeleton surface="page" />;
-  if (!data) return <ErrorState onRetry={refetch} />;
+  if (!data) return <ErrorState error={error} onRetry={refetch} />;
   return <EmployeeForm fields={data} />;
 }

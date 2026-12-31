@@ -12,6 +12,7 @@ import {
   type RowAction,
 } from "@/components/shared/data-table/data-table";
 import {
+  filterRules,
   toListQuery,
   useTableParams,
 } from "@/components/shared/data-table/use-table-params";
@@ -44,13 +45,21 @@ const TONES: Record<MembershipStatus, StatusTone> = {
   deactivated: "neutral",
 };
 const STATUSES = ["active", "invited", "deactivated"] as const;
+const KNOWN = {
+  filters: {
+    search: filterRules.search,
+    status: filterRules.oneOf(STATUSES),
+    role_id: filterRules.id,
+  },
+  sorts: ["name", "joined_at"],
+};
 
 export function UsersScreen() {
   const t = useTranslations("users");
   const tp = useTranslations("pages.users");
   const can = useCan();
   const { user } = useSession();
-  const params = useTableParams();
+  const params = useTableParams(KNOWN);
   const { search, status, role_id } = params.filters;
   const list = useListUsersQuery({
     ...toListQuery(params),
@@ -211,7 +220,7 @@ export function UsersScreen() {
         params={params}
         isLoading={list.isLoading}
         isFetching={list.isFetching}
-        isError={list.isError}
+        error={list.error}
         onRefresh={list.refetch}
         rowActions={rowActions}
         toolbar={

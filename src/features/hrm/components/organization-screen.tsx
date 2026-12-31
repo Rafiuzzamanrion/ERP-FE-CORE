@@ -21,13 +21,13 @@ import {
   type OrgKind,
   type OrgTab,
 } from "../types/hrm.types";
-import { DepartmentTree, OrgTable } from "./org-list";
+import { DepartmentTree, ORG_PARAMS, OrgTable } from "./org-list";
 import { OrgUnitModal } from "./org-unit-modal";
 
 /** Who reports to whom today. */
 function OrgChart() {
   const t = useTranslations("hrm.org");
-  const { data, isLoading, refetch } = useGetOrgChartQuery();
+  const { data, isLoading, error, refetch } = useGetOrgChartQuery();
   const nodes = useMemo(
     () =>
       data?.map((person) => ({
@@ -41,14 +41,14 @@ function OrgChart() {
     [data]
   );
   if (isLoading) return <LoadingSkeleton surface="page" />;
-  if (!nodes) return <ErrorState onRetry={refetch} />;
+  if (!nodes) return <ErrorState error={error} onRetry={refetch} />;
   return (
     <OrgTree label={t("chart")} nodes={nodes} searchLabel={t("chartSearch")} />
   );
 }
 
 function OrgContent({ kind }: { kind: OrgKind }) {
-  const { state } = useTableParams().filters;
+  const { state } = useTableParams(ORG_PARAMS).filters;
   // A tree of archived departments would miss the ones above them.
   return kind === "departments" && !state ? (
     <DepartmentTree />

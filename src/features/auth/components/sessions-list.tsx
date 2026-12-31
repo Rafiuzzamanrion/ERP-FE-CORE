@@ -17,13 +17,13 @@ import { useEndSessionMutation, useListSessionsQuery } from "../auth.api";
 /** Where this person is signed in. The API puts the current session first. */
 export function SessionsList() {
   const t = useTranslations("account");
-  const { data, isLoading, isError, refetch } = useListSessionsQuery();
+  const { data, isLoading, error, refetch } = useListSessionsQuery();
   const [end] = useEndSessionMutation();
   const { ask, dialog } = useConfirm();
   const act = useApiAction();
 
   if (isLoading) return <LoadingSkeleton count={2} />;
-  if (isError || !data) return <ErrorState onRetry={refetch} />;
+  if (error || !data) return <ErrorState error={error} onRetry={refetch} />;
   return (
     <>
       <ul className="divide-y">

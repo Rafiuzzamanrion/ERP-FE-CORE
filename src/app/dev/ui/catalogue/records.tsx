@@ -149,6 +149,14 @@ export function Records() {
               onReveal={async () => "0000001234"}
             />
           </State>
+          <State name="May be cleared">
+            <MaskedValue
+              label="NID"
+              value="•••• 1234"
+              onReveal={async () => "0000001234"}
+              onClear={() => toast.info("Asks first")}
+            />
+          </State>
           <State name="Not for this person">
             <MaskedValue label="NID" value="•••• 1234" />
           </State>

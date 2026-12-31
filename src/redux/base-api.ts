@@ -79,6 +79,10 @@ export const baseApi = createApi({
     "Employee",
     "EmployeeDocument",
     "HrmSettings",
+    "Lifecycle",
+    "Import",
+    "Approval",
+    "ApprovalSettings",
   ],
   endpoints: () => ({}),
 });

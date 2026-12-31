@@ -122,6 +122,26 @@ export const FESTIVAL_GROUPS = [
   "other",
 ] as const;
 
+/** Changes that need approval. A pay rise comes with payroll. */
+export const LIFECYCLE_TYPES = [
+  "confirmation",
+  "probation_extension",
+  "promotion",
+  "transfer",
+  "grade_change",
+  "employment_type_change",
+  "contract_renewal",
+] as const;
+export type LifecycleType = (typeof LIFECYCLE_TYPES)[number];
+
+export type LifecycleStatus =
+  | "draft"
+  | "pending_approval"
+  | "approved"
+  | "rejected"
+  | "cancelled"
+  | "applied";
+
 export interface Job {
   id: string;
   effective_from: string;
@@ -134,7 +154,7 @@ export interface Job {
   cost_centre: Ref | null;
   manager: PersonRef | null;
   employment_type: EmploymentType;
-  reason: "hire" | "correction" | "change";
+  reason: "hire" | "correction" | "change" | LifecycleType;
   note: string;
 }
 
@@ -187,6 +207,7 @@ export interface Employee
   present_address: Address | null;
   permanent_address: Address | null;
   contract_end_date: string | null;
+  probation_end_date: string | null;
   custom: Record<string, CustomValue>;
   can_delete: boolean;
   created_at: string;
@@ -252,12 +273,116 @@ export interface HrmSettings {
   email_document_reminders: boolean;
   next_employee_code: string;
   document_max_bytes: number;
+  probation_months: number;
+  probation_extension_months: number;
+  confirmation_reminder_days: number[];
+  contract_reminder_days: number[];
 }
 
-export type HrmSettingsInput = Pick<
+export type HrmSettingsInput = Omit<
   HrmSettings,
-  "employee_code_pattern" | "email_document_reminders"
+  "next_employee_code" | "document_max_bytes"
 >;
+
+export interface LifecycleChange {
+  /** Such as "designation". */
+  key: string;
+  kind: "text" | "date" | "employment_type";
+  before: string | null;
+  value: string | null;
+}
+
+export interface LifecycleAction {
+  id: string;
+  employee: PersonRef;
+  type: LifecycleType;
+  status: LifecycleStatus;
+  effective_from: string;
+  is_back_dated: boolean;
+  changes: LifecycleChange[];
+  reason: string;
+  note: string;
+  document_id: string | null;
+  approval_request_id: string | null;
+  applied_at: string | null;
+  /** Why it could not be applied on its day: the code of an error. */
+  problem: string | null;
+  created_at: string;
+  created_by: string | null;
+  can_cancel: boolean;
+}
+
+export interface LifecycleInput {
+  type: LifecycleType;
+  effective_from: string;
+  /** Only what changes. */
+  changes: Record<string, string | null>;
+  reason: string;
+  note: string;
+  document_id: string | null;
+}
+
+export interface LifecycleListQuery extends ListQuery {
+  status?: LifecycleStatus;
+  type?: LifecycleType;
+  department_id?: string;
+  search?: string;
+  sort?: string;
+}
+
+export const DUE_KINDS = ["confirmation", "contract"] as const;
+export type DueKind = (typeof DUE_KINDS)[number];
+
+/** Somebody whose probation or contract ends soon. */
+export interface DueRow {
+  employee: PersonRef;
+  kind: DueKind;
+  due_on: string;
+  days_left: number;
+  department: string;
+  is_requested: boolean;
+}
+
+export interface DueListQuery extends ListQuery {
+  kind?: DueKind;
+  department_id?: string;
+  search?: string;
+}
+
+export interface EmployeeImport {
+  id: string;
+  file_name: string;
+  status: "uploaded" | "validated" | "importing" | "done" | "failed";
+  total_rows: number;
+  valid_rows: number;
+  error_rows: number;
+  warning_rows: number;
+  checked_at: string | null;
+  /** The code of an error. */
+  problem: string | null;
+  has_file: boolean;
+  can_start: boolean;
+  created_at: string;
+  created_by: string | null;
+  finished_at: string | null;
+}
+
+export const IMPORT_LEVELS = ["error", "warning"] as const;
+export type ImportLevel = (typeof IMPORT_LEVELS)[number];
+
+export interface ImportRow {
+  row: number;
+  employee_code: string | null;
+  messages: { level: ImportLevel; column: string; message: string }[];
+}
+
+/** Sent while a file is being imported. */
+export interface ImportProgress {
+  import_id: string;
+  done: number;
+  total: number;
+  status: EmployeeImport["status"];
+}
 
 export const CUSTOM_FIELD_TYPES = [
   "text",
@@ -306,13 +431,23 @@ export const EMPLOYEE_TABS = [
   "personal",
   "contacts",
   "documents",
+  "changes",
   "custom",
 ] as const;
 export type EmployeeTab = (typeof EMPLOYEE_TABS)[number];
 
 export const HRM_SETTINGS_TABS = [
   { slug: "employee-code", label: "code" },
+  { slug: "probation", label: "probation" },
   { slug: "custom-fields", label: "fields" },
   { slug: "document-types", label: "types" },
 ] as const;
 export type HrmSettingsTab = (typeof HRM_SETTINGS_TABS)[number]["slug"];
+
+export const LIFECYCLE_TABS = [
+  "due",
+  "pending",
+  "scheduled",
+  "applied",
+] as const;
+export type LifecycleTab = (typeof LIFECYCLE_TABS)[number];

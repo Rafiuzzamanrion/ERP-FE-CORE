@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Route } from "next";
 import { useCallback, useMemo } from "react";
+import { z } from "zod";
 
 export interface TableSort {
   id: string;
@@ -10,7 +11,31 @@ export interface TableSort {
 }
 
 export const DEFAULT_LIMIT = 20;
-const RESERVED = new Set(["page", "limit", "sort"]);
+/** More would be too large a number for the database. */
+const MAX_PAGE = 1_000_000;
+
+/** The usual kinds of filters, with the limits of the API. */
+export const filterRules = {
+  search: z.string().transform((text) => text.slice(0, 120)),
+  id: z.guid(),
+  /** A day, such as 2026-12-30. */
+  date: z.iso.date(),
+  code: z.string().max(80),
+  oneOf: <const T extends readonly string[]>(values: T) => z.enum(values),
+};
+
+type FilterShape = Record<string, z.ZodType<string>>;
+
+/** What a list understands in its address. Everything else there is ignored, so that
+ * an old or mistyped link never reaches the API. Keep it outside the component. */
+export interface KnownParams<TFilters extends FilterShape = FilterShape> {
+  filters?: TFilters;
+  sorts?: readonly string[];
+}
+
+type FilterValues<TFilters extends FilterShape> = {
+  [Key in keyof TFilters]?: z.output<TFilters[Key]>;
+};
 
 function wholeNumber(value: string | null, fallback: number, max: number) {
   const number = Number(value);
@@ -19,16 +44,30 @@ function wholeNumber(value: string | null, fallback: number, max: number) {
     : fallback;
 }
 
-export function readTableParams(params: URLSearchParams) {
-  const sort = params.get("sort");
+function readSort(value: string | null, sorts: readonly string[]) {
+  const id = value?.replace(/^-/, "");
+  return id && sorts.includes(id)
+    ? { id, desc: value?.startsWith("-") === true }
+    : null;
+}
+
+export function readTableParams<
+  TFilters extends FilterShape = Record<never, never>,
+>(
+  params: URLSearchParams,
+  { filters, sorts = [] }: KnownParams<TFilters> = {}
+) {
+  const values: Record<string, string> = {};
+  for (const [key, rule] of Object.entries(filters ?? {})) {
+    const result = rule.safeParse(params.get(key) || undefined);
+    if (result.success) values[key] = result.data;
+  }
   return {
-    page: wholeNumber(params.get("page"), 1, Number.MAX_SAFE_INTEGER),
+    page: wholeNumber(params.get("page"), 1, MAX_PAGE),
     // The API refuses more than 100.
     limit: wholeNumber(params.get("limit"), DEFAULT_LIMIT, 100),
-    sort: sort ? { id: sort.replace(/^-/, ""), desc: sort[0] === "-" } : null,
-    filters: Object.fromEntries(
-      [...params].filter(([key, value]) => !RESERVED.has(key) && value)
-    ),
+    sort: readSort(params.get("sort"), sorts),
+    filters: values as FilterValues<TFilters>,
   };
 }
 
@@ -61,7 +100,9 @@ export function changeTableParams(params: URLSearchParams, changes: Changes) {
 
 /** The page, sorting and filters of a table. They live in the address, so that links,
  * reloading and the back button keep them. */
-export function useTableParams() {
+export function useTableParams<
+  TFilters extends FilterShape = Record<never, never>,
+>(known?: KnownParams<TFilters>) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -77,13 +118,14 @@ export function useTableParams() {
 
   return useMemo(
     () => ({
-      ...readTableParams(searchParams),
+      ...readTableParams(searchParams, known),
       setPage: (page: number) => change({ page }),
       setLimit: (limit: number) => change({ limit }),
       setSort: (sort: TableSort | null) =>
         change({ sort: sort && `${sort.desc ? "-" : ""}${sort.id}` }),
       setFilters: change,
+      clear: () => router.replace(pathname as Route, { scroll: false }),
     }),
-    [change, searchParams]
+    [change, known, pathname, router, searchParams]
   );
 }

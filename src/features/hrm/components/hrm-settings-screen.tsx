@@ -46,6 +46,8 @@ import {
   customFieldValues,
   documentTypeSchema,
   documentTypeValues,
+  probationSchema,
+  probationValues,
 } from "../schemas/settings.schema";
 import {
   CUSTOM_FIELD_TYPES,
@@ -55,7 +57,15 @@ import {
   type CustomFieldInput,
   type DocumentType,
   type HrmSettings,
+  type HrmSettingsInput,
 } from "../types/hrm.types";
+
+/** The API saves all settings at once, and each form shows some of them. */
+const toInput = ({
+  next_employee_code: _next,
+  document_max_bytes: _max,
+  ...input
+}: HrmSettings): HrmSettingsInput => input;
 
 function CodeForm({ settings }: { settings: HrmSettings }) {
   const t = useTranslations("hrm.settings");
@@ -73,7 +83,7 @@ function CodeForm({ settings }: { settings: HrmSettings }) {
   });
   const submit = handleSubmit(async (body) => {
     setAlert(null);
-    const { error } = await save(body);
+    const { error } = await save({ ...toInput(settings), ...body });
     if (error) {
       setAlert(
         applyApiError(error, {
@@ -124,11 +134,77 @@ function CodeForm({ settings }: { settings: HrmSettings }) {
   );
 }
 
-function CodeTab() {
-  const { data, isLoading, refetch } = useGetHrmSettingsQuery();
+const PROBATION_FIELDS = [
+  "probation_months",
+  "probation_extension_months",
+  "confirmation_reminder_days",
+  "contract_reminder_days",
+] as const;
+
+function ProbationForm({ settings }: { settings: HrmSettings }) {
+  const t = useTranslations("hrm.settings");
+  const tc = useTranslations("hrm");
+  const tv = useTranslations("validation");
+  const te = useTranslations("errors");
+  const [alert, setAlert] = useState<string | null>(null);
+  const [save, { isLoading }] = useUpdateHrmSettingsMutation();
+  const { control, handleSubmit, setError } = useForm({
+    resolver: zodResolver(probationSchema(tv)),
+    defaultValues: probationValues(settings),
+  });
+  const submit = handleSubmit(async (body) => {
+    setAlert(null);
+    const { error } = await save({ ...toInput(settings), ...body });
+    if (error) {
+      setAlert(
+        applyApiError(error, {
+          fields: [...PROBATION_FIELDS],
+          setError,
+          t: te,
+        })
+      );
+    } else toast.success(t("saved"));
+  });
+  const field = (name: (typeof PROBATION_FIELDS)[number], hint: string) => (
+    <FormInput
+      control={control}
+      name={name}
+      label={t(name)}
+      hint={hint}
+      required={name.startsWith("probation")}
+    />
+  );
+  return (
+    <form onSubmit={submit} noValidate className="max-w-3xl space-y-4">
+      <FormAlert message={alert} />
+      <SectionCard title={t("probationTitle")} description={t("probationHint")}>
+        <div className="grid gap-5 sm:grid-cols-2">
+          {field("probation_months", t("statutory"))}
+          {field("probation_extension_months", t("statutory"))}
+        </div>
+      </SectionCard>
+      <SectionCard title={t("remindersEnd")}>
+        <div className="grid gap-5 sm:grid-cols-2">
+          {field("confirmation_reminder_days", t("reminderHint"))}
+          {field("contract_reminder_days", t("reminderHint"))}
+        </div>
+      </SectionCard>
+      <LoadingButton type="submit" isLoading={isLoading}>
+        {tc("save")}
+      </LoadingButton>
+    </form>
+  );
+}
+
+function SettingsTab({
+  form: Form,
+}: {
+  form: (props: { settings: HrmSettings }) => ReactNode;
+}) {
+  const { data, isLoading, error, refetch } = useGetHrmSettingsQuery();
   if (isLoading) return <LoadingSkeleton surface="page" />;
-  if (!data) return <ErrorState onRetry={refetch} />;
-  return <CodeForm settings={data} />;
+  if (!data) return <ErrorState error={error} onRetry={refetch} />;
+  return <Form settings={data} />;
 }
 
 interface SettingRow {
@@ -140,7 +216,12 @@ interface SettingListProps<T extends SettingRow> {
   kind: "custom-fields" | "document-types";
   title: string;
   addLabel: string;
-  query: { data?: T[]; isLoading: boolean; refetch: () => void };
+  query: {
+    data?: T[];
+    isLoading: boolean;
+    error?: unknown;
+    refetch: () => void;
+  };
   nameOf: (row: T) => string;
   heads: string[];
   cells: (row: T) => ReactNode[];
@@ -200,7 +281,8 @@ function SettingList<T extends SettingRow>({
     },
   ];
   if (query.isLoading) return <LoadingSkeleton surface="page" />;
-  if (!query.data) return <ErrorState onRetry={query.refetch} />;
+  if (!query.data)
+    return <ErrorState error={query.error} onRetry={query.refetch} />;
   const rows = query.data.toSorted(
     (a, b) => Number(isArchived(a)) - Number(isArchived(b))
   );
@@ -470,7 +552,8 @@ function DocumentTypesTab() {
 }
 
 const TABS: Record<HrmSettingsTab, () => ReactNode> = {
-  "employee-code": CodeTab,
+  "employee-code": () => <SettingsTab form={CodeForm} />,
+  probation: () => <SettingsTab form={ProbationForm} />,
   "custom-fields": CustomFieldsTab,
   "document-types": DocumentTypesTab,
 };

@@ -74,7 +74,7 @@ export function TenantDetailScreen({ tenantId }: { tenantId: string }) {
     return isMissing ? (
       <EmptyState title={t("notFound")} action={back} />
     ) : (
-      <ErrorState onRetry={refetch} />
+      <ErrorState error={error} onRetry={refetch} />
     );
   }
 

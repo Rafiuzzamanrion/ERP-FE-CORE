@@ -5,12 +5,15 @@ import {
   LuBriefcaseBusiness,
   LuBuilding2,
   LuCircleUser,
+  LuClipboardCheck,
   LuLayers,
   LuLayoutDashboard,
+  LuListChecks,
   LuNetwork,
   LuScrollText,
   LuShieldCheck,
   LuSlidersHorizontal,
+  LuTrendingUp,
   LuUserCog,
   LuUsers,
 } from "react-icons/lu";
@@ -26,7 +29,7 @@ export interface NavItem {
   permission?: string;
   module?: ModuleCode;
   /** A number behind the name. */
-  count?: "unread";
+  count?: "unread" | "approvals";
 }
 
 export interface NavSection {
@@ -44,7 +47,16 @@ export const nav: Record<"tenant" | "platform", NavSection[]> = {
   tenant: [
     {
       key: "overview",
-      items: [{ key: "dashboard", href: "/app", icon: LuLayoutDashboard }],
+      items: [
+        { key: "dashboard", href: "/app", icon: LuLayoutDashboard },
+        {
+          key: "approvals",
+          href: "/app/approvals",
+          icon: LuClipboardCheck,
+          permission: "approvals.task.decide",
+          count: "approvals",
+        },
+      ],
     },
     {
       key: "hrm",
@@ -54,6 +66,13 @@ export const nav: Record<"tenant" | "platform", NavSection[]> = {
           href: "/app/hrm/employees",
           icon: LuBriefcaseBusiness,
           permission: "hrm.employee.read",
+          module: "hrm",
+        },
+        {
+          key: "lifecycle",
+          href: "/app/hrm/lifecycle",
+          icon: LuTrendingUp,
+          permission: "hrm.lifecycle.read",
           module: "hrm",
         },
         {
@@ -86,6 +105,12 @@ export const nav: Record<"tenant" | "platform", NavSection[]> = {
           href: "/app/settings/roles",
           icon: LuShieldCheck,
           permission: "rbac.role.read",
+        },
+        {
+          key: "approvalSettings",
+          href: "/app/settings/approvals",
+          icon: LuListChecks,
+          permission: "approvals.workflow.manage",
         },
         {
           key: "audit",

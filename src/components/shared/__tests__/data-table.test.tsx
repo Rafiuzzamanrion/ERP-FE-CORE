@@ -2,11 +2,13 @@ import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Button } from "@/components/ui/button";
+import { FilterBar } from "@/components/shared/filter-bar";
 import { renderWithProviders } from "@/test/render";
 
 import { DataTable, type DataTableColumn } from "../data-table/data-table";
 import {
   changeTableParams,
+  filterRules,
   readTableParams,
   useTableParams,
 } from "../data-table/use-table-params";
@@ -35,8 +37,18 @@ const meta = { page: 1, limit: 20, total: 45, total_pages: 3 };
 
 type Props = Partial<Parameters<typeof DataTable<Row>>[0]>;
 
+const KNOWN = {
+  filters: {
+    search: filterRules.search,
+    status: filterRules.oneOf(["active", "invited"]),
+    department_id: filterRules.id,
+    from: filterRules.date,
+  },
+  sorts: ["name"],
+} as const;
+
 function People(props: Props) {
-  const params = useTableParams();
+  const params = useTableParams(KNOWN);
   return (
     <DataTable
       label="People"
@@ -59,7 +71,8 @@ beforeEach(() => navigation.replace.mockClear());
 
 describe("table params", () => {
   it("reads the address, and distrusts it", () => {
-    const read = (query: string) => readTableParams(new URLSearchParams(query));
+    const read = (query: string) =>
+      readTableParams(new URLSearchParams(query), KNOWN);
     expect(read("page=3&limit=50&sort=-name&status=active")).toEqual({
       page: 3,
       limit: 50,
@@ -72,6 +85,27 @@ describe("table params", () => {
       sort: null,
       filters: {},
     });
+  });
+
+  it("keeps only what the list knows, and only when it is well formed", () => {
+    const read = (query: string) =>
+      readTableParams(new URLSearchParams(query), KNOWN);
+    const id = "0193f5b0-7c1e-7a50-8000-0123456789ab";
+    expect(
+      read(`q=x&utm_source=mail&status=active&department_id=${id}`).filters
+    ).toEqual({ status: "active", department_id: id });
+    expect(
+      read("status=gone&department_id=5&from=2026-13-40&sort=-salary")
+    ).toEqual({ page: 1, limit: 20, sort: null, filters: {} });
+    expect(read("from=2026-12-30").filters).toEqual({ from: "2026-12-30" });
+    expect(read("page=99999999999").page).toBe(1);
+    expect(read(`search=${"a".repeat(300)}`).filters.search).toHaveLength(120);
+  });
+
+  it("knows no filter unless the list names it", () => {
+    expect(
+      readTableParams(new URLSearchParams("status=active&sort=name")).filters
+    ).toEqual({});
   });
 
   it("goes back to page 1 when anything else changes", () => {
@@ -135,13 +169,49 @@ describe("DataTable", () => {
     expect(screen.getByText("No results")).toBeInTheDocument();
   });
 
+  it("offers to clear a filter that the API refuses", async () => {
+    const error = { status: 422, data: { code: "VALIDATION_ERROR" } };
+    const { user } = show({ data: undefined, error }, "status=active&page=2");
+    expect(screen.getByText("This filter is not valid")).toBeInTheDocument();
+    expect(screen.queryByText(/on our side/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(lastUrl()).toBe("/app/users");
+  });
+
+  it("never blames the server for a refusal", () => {
+    show({
+      data: undefined,
+      error: { status: 403, data: { code: "FORBIDDEN" } },
+    });
+    expect(screen.queryByText(/on our side/)).toBeNull();
+    expect(
+      screen.getByText("You do not have permission to do this.")
+    ).toBeInTheDocument();
+  });
+
+  it("keeps its buttons on the first row when the filters wrap", () => {
+    show({
+      toolbar: <FilterBar values={{}} onChange={vi.fn()} />,
+      onRefresh: vi.fn(),
+    });
+    const row = screen.getByRole("group", { name: "Table tools" });
+    expect(row).toHaveClass("items-start");
+    expect(row).toContainElement(
+      screen.getByRole("button", { name: "Columns" })
+    );
+  });
+
   it("shows loading and errors in place", async () => {
     const onRefresh = vi.fn();
     const { unmount } = show({ data: undefined, isLoading: true });
     expect(screen.getByRole("table")).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByText("Nothing here yet")).toBeNull();
     unmount();
-    const { user } = show({ data: undefined, isError: true, onRefresh });
+    const { user } = show({
+      data: undefined,
+      error: { status: 500, data: null },
+      onRefresh,
+    });
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(onRefresh).toHaveBeenCalledTimes(1);
   });

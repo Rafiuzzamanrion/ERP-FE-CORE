@@ -7,6 +7,7 @@ import {
   LuTriangleAlert,
 } from "react-icons/lu";
 
+import { ListError } from "@/components/shared/data-table/list-error";
 import { DeltaChip } from "@/components/shared/delta-chip";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorBoundary } from "@/components/shared/error-boundary";
@@ -60,6 +61,24 @@ export function Feedback() {
               { label: "First day" },
             ]}
           />
+          <ProgressSteps
+            orientation="vertical"
+            label="Approval, refused"
+            current={1}
+            steps={[
+              {
+                label: "Line manager",
+                detail: "Anybody of them",
+                content: (
+                  <p className="text-xs text-muted-foreground">
+                    Lina approved it on 2 Dec 2026
+                  </p>
+                ),
+              },
+              { label: "HR manager", state: "failed" },
+              { label: "Director", state: "skipped" },
+            ]}
+          />
         </Demo>
         <Demo name="ui/alert, shared/form/form-alert">
           {alerts.map(([variant, Icon, title]) => (
@@ -90,6 +109,15 @@ export function Feedback() {
           action={<Button>Create invoice</Button>}
         />
         <ErrorState onRetry={() => toast.info("Trying again")} />
+      </Pair>
+      <Pair>
+        <Demo name="shared/data-table/list-error, a filter that is refused">
+          <ListError
+            error={{ status: 422, data: { code: "VALIDATION_ERROR" } }}
+            onClear={() => toast.info("Filters cleared")}
+            onRetry={() => toast.info("Trying again")}
+          />
+        </Demo>
       </Pair>
       <Pair>
         <Demo name="ui/skeleton, shared/loading-skeleton" className="flex-col">

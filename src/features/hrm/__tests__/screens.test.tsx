@@ -70,6 +70,7 @@ const rahim: Employee = {
   present_address: null,
   permanent_address: null,
   contract_end_date: null,
+  probation_end_date: null,
   custom: { size: "XL" },
   can_delete: false,
   created_at: "2026-01-01T00:00:00Z",

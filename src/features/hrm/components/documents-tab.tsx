@@ -33,6 +33,7 @@ import { toast } from "@/lib/toast";
 import {
   useAddDocumentMutation,
   useArchiveDocumentMutation,
+  useClearDocumentNumberMutation,
   useLinkDocumentMutation,
   useListDocumentsQuery,
   useListDocumentTypesQuery,
@@ -241,7 +242,7 @@ function VersionsModal({
   onClose: () => void;
 }) {
   const t = useTranslations("hrm.documents");
-  const { data, isLoading, refetch } = useListVersionsQuery(document.id);
+  const { data, isLoading, error, refetch } = useListVersionsQuery(document.id);
   const { view, download, preview } = useOpenDocument();
   return (
     <Modal
@@ -250,7 +251,9 @@ function VersionsModal({
       title={t("versionsTitle", { title: document.title })}
     >
       {isLoading ? <LoadingSkeleton /> : null}
-      {!isLoading && !data ? <ErrorState onRetry={refetch} /> : null}
+      {!isLoading && !data ? (
+        <ErrorState error={error} onRetry={refetch} />
+      ) : null}
       <ul className="divide-y">
         {data?.map((row) => (
           <li
@@ -310,7 +313,8 @@ export function DocumentsTab({ employeeId }: { employeeId: string }) {
   const [versionsOf, setVersionsOf] = useState<EmployeeDocument | null>(null);
   const [archive] = useArchiveDocumentMutation();
   const [reveal] = useRevealDocumentNumberMutation();
-  const { data, isLoading, refetch } = useListDocumentsQuery({
+  const [clearNumber] = useClearDocumentNumberMutation();
+  const { data, isLoading, error, refetch } = useListDocumentsQuery({
     employeeId,
     state,
   });
@@ -335,6 +339,21 @@ export function DocumentsTab({ employeeId }: { employeeId: string }) {
       label: t("documents.replace"),
       onSelect: (row) => setForm({ replaces: row }),
       isHidden: (row) => !canManage || isArchived(row),
+    },
+    {
+      label: t("clearNumber.confirm"),
+      isDestructive: true,
+      isHidden: (row) => !canManage || !canSeeNumbers || !row.number,
+      onSelect: ({ id }) => {
+        const label = t("documents.fields.number");
+        ask({
+          title: t("clearNumber.title", { label }),
+          description: t("clearNumber.description"),
+          confirmLabel: t("clearNumber.confirm"),
+          isDestructive: true,
+          run: () => act(clearNumber(id), t("clearNumber.done", { label })),
+        });
+      },
     },
     {
       label: t("archive"),
@@ -390,7 +409,9 @@ export function DocumentsTab({ employeeId }: { employeeId: string }) {
         ) : null}
       </div>
       {isLoading ? <LoadingSkeleton surface="page" /> : null}
-      {!isLoading && !data ? <ErrorState onRetry={refetch} /> : null}
+      {!isLoading && !data ? (
+        <ErrorState error={error} onRetry={refetch} />
+      ) : null}
       {data?.length === 0 ? (
         <EmptyState icon={LuFileText} title={t("documents.empty")} />
       ) : null}

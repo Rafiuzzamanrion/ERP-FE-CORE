@@ -46,7 +46,7 @@ export function Navigation() {
             label="Example tabs"
             tabs={[
               { href: "/dev/ui", label: "Overview" },
-              { href: "/login", label: "Login" },
+              { href: "/login", label: "Login", count: 3 },
               { href: "/register", label: "Register" },
             ]}
           />

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { Code } from "./code";
@@ -18,6 +19,8 @@ interface MaskedValueProps {
    * said so. Without this there is no button: the person may not see it.
    */
   onReveal?: () => Promise<string | null>;
+  /** Removes the saved value. Ask first. Without this there is no button. */
+  onClear?: () => void;
   className?: string;
 }
 
@@ -26,6 +29,7 @@ export function MaskedValue({
   label,
   value,
   onReveal,
+  onClear,
   className,
 }: MaskedValueProps) {
   const t = useTranslations("masked");
@@ -59,6 +63,16 @@ export function MaskedValue({
         >
           {t(whole ? "hide" : "show")}
         </LoadingButton>
+      ) : null}
+      {onClear ? (
+        <Button
+          variant="ghost"
+          size="xs"
+          aria-label={t("clearOf", { label })}
+          onClick={onClear}
+        >
+          {t("clear")}
+        </Button>
       ) : null}
     </span>
   );

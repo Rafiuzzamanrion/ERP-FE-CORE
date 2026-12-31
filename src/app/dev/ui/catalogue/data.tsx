@@ -17,7 +17,10 @@ import {
   DataTable,
   type DataTableColumn,
 } from "@/components/shared/data-table/data-table";
-import { useTableParams } from "@/components/shared/data-table/use-table-params";
+import {
+  filterRules,
+  useTableParams,
+} from "@/components/shared/data-table/use-table-params";
 import { DateTime } from "@/components/shared/date-time";
 import { DetailsList } from "@/components/shared/details-list";
 import { FilterBar } from "@/components/shared/filter-bar";
@@ -120,9 +123,17 @@ const filters = [
   },
 ];
 
+const KNOWN = {
+  filters: {
+    search: filterRules.search,
+    status: filterRules.oneOf(["active", "deactivated"]),
+  },
+  sorts: ["name", "salary"],
+};
+
 /** Does in the browser what the API does for a real table. */
 function TableDemo() {
-  const params = useTableParams();
+  const params = useTableParams(KNOWN);
   const { page, limit, sort } = params;
   const { search = "", status } = params.filters;
   const { rows, total } = useMemo(() => {
@@ -187,7 +198,7 @@ function TableState({ state }: { state: "loading" | "empty" | "error" }) {
       meta={undefined}
       params={{ ...params, filters: {} }}
       isLoading={state === "loading"}
-      isError={state === "error"}
+      error={state === "error" ? { status: 500 } : undefined}
     />
   );
 }

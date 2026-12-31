@@ -6,11 +6,14 @@ import { usePathname } from "next/navigation";
 
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { isUnder } from "@/config/nav";
 
 export interface NavTab {
   href: Route;
   label: string;
+  /** A number behind the name. Zero shows nothing. */
+  count?: number;
 }
 
 interface NavTabsProps {
@@ -39,7 +42,14 @@ export function NavTabs({ tabs, label, className }: NavTabsProps) {
               // The page is the panel, so there is none to point at.
               aria-controls={undefined}
             >
-              <Link href={tab.href}>{tab.label}</Link>
+              <Link href={tab.href}>
+                {tab.label}{" "}
+                {tab.count ? (
+                  <Badge variant="secondary" className="tabular-nums">
+                    {tab.count}
+                  </Badge>
+                ) : null}
+              </Link>
             </TabsTrigger>
           ))}
         </TabsList>

@@ -3,9 +3,12 @@
 import { useTranslations } from "next-intl";
 import { LuBellOff } from "react-icons/lu";
 
-import { useTableParams } from "@/components/shared/data-table/use-table-params";
+import { ListError } from "@/components/shared/data-table/list-error";
+import {
+  filterRules,
+  useTableParams,
+} from "@/components/shared/data-table/use-table-params";
 import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { LoadingButton } from "@/components/shared/loading-button";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
@@ -22,16 +25,18 @@ import {
 import type { NotificationArea } from "../types/notifications.types";
 import { NotificationItem } from "./notification-item";
 
+const KNOWN = { filters: { show: filterRules.oneOf(["unread"]) } };
+
 /** The bell listens for new ones, and reloads this list too. */
 export function NotificationsScreen({ area }: { area: NotificationArea }) {
   const t = useTranslations("notifications");
   const tp = useTranslations(
     area === "platform" ? "pages.platformNotifications" : "pages.notifications"
   );
-  const params = useTableParams();
+  const params = useTableParams(KNOWN);
   const { page, limit } = params;
   const isUnreadOnly = params.filters.show === "unread";
-  const { data, isLoading, isError, refetch } = useListNotificationsQuery({
+  const { data, isLoading, error, refetch } = useListNotificationsQuery({
     area,
     query: { page, limit, unread_only: isUnreadOnly || undefined },
   });
@@ -42,8 +47,10 @@ export function NotificationsScreen({ area }: { area: NotificationArea }) {
 
   const list = () => {
     if (isLoading) return <LoadingSkeleton className="p-6" />;
-    if (isError)
-      return <ErrorState className="border-none" onRetry={refetch} />;
+    if (error)
+      return (
+        <ListError error={error} onRetry={refetch} onClear={params.clear} />
+      );
     if (!data?.data.length) {
       return (
         <EmptyState
@@ -94,7 +101,7 @@ export function NotificationsScreen({ area }: { area: NotificationArea }) {
         ]}
       />
       <Card className="overflow-hidden p-0">{list()}</Card>
-      {data && !isError ? (
+      {data && !error ? (
         <Pagination
           meta={data.meta}
           onPageChange={params.setPage}

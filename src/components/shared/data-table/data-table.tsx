@@ -43,11 +43,11 @@ import { cn } from "@/lib/utils";
 import type { PageMeta } from "@/types/api";
 
 import { EmptyState } from "../empty-state";
-import { ErrorState } from "../error-state";
 import { IconButton } from "../icon-button";
 import { Pagination } from "../pagination";
 import { RowMenu, type RowAction } from "../row-menu";
 import { TableFrame, TableScroll } from "../table-frame";
+import { ListError } from "./list-error";
 import type { useTableParams } from "./use-table-params";
 
 const features = tableFeatures({
@@ -66,6 +66,11 @@ export type DataTableColumn<TRow extends RowData> = ColumnDef<
 
 export type { RowAction };
 
+/** From useTableParams, whichever filters the list knows. */
+type TableParams = Omit<ReturnType<typeof useTableParams>, "filters"> & {
+  filters: Record<string, string | undefined>;
+};
+
 interface DataTableProps<TRow extends RowData & { id: string }> {
   /** Names the table for screen readers. */
   label: string;
@@ -73,10 +78,11 @@ interface DataTableProps<TRow extends RowData & { id: string }> {
   columns: DataTableColumn<TRow>[];
   data: TRow[] | undefined;
   meta: PageMeta | undefined;
-  params: ReturnType<typeof useTableParams>;
+  params: TableParams;
   isLoading?: boolean;
   isFetching?: boolean;
-  isError?: boolean;
+  /** The error of the query, if it failed. */
+  error?: unknown;
   onRefresh?: () => void;
   /** Usually a FilterBar. */
   toolbar?: ReactNode;
@@ -112,7 +118,7 @@ export function DataTable<TRow extends RowData & { id: string }>({
   params,
   isLoading = false,
   isFetching = false,
-  isError = false,
+  error,
   onRefresh,
   toolbar,
   actions,
@@ -129,6 +135,7 @@ export function DataTable<TRow extends RowData & { id: string }>({
   const [columnVisibility, setColumnVisibility] = useState<
     Record<string, boolean>
   >(() => Object.fromEntries(initiallyHidden.map((id) => [id, false])));
+  const isError = Boolean(error);
   const isSelectable = Boolean(bulkActions);
   const hasActions = Boolean(rowActions?.length);
 
@@ -197,7 +204,7 @@ export function DataTable<TRow extends RowData & { id: string }>({
   const selected = data.filter((row) => rowSelection[row.id]);
   const hideable = table.getAllLeafColumns().filter((c) => c.getCanHide());
   const width = table.getVisibleLeafColumns().length;
-  const isFiltered = Object.keys(params.filters).length > 0;
+  const isFiltered = Object.values(params.filters).some(Boolean);
   const hasTools = Boolean(
     toolbar || actions || onRefresh || hideable.length > 1
   );
@@ -223,7 +230,11 @@ export function DataTable<TRow extends RowData & { id: string }>({
         <TableRow className="hover:bg-transparent">
           <TableCell colSpan={width} className="whitespace-normal">
             {isError ? (
-              <ErrorState className="border-none" onRetry={onRefresh} />
+              <ListError
+                error={error}
+                onRetry={onRefresh}
+                onClear={params.clear}
+              />
             ) : (
               <EmptyState
                 className="border-none"
@@ -264,7 +275,12 @@ export function DataTable<TRow extends RowData & { id: string }>({
   return (
     <div className={cn("space-y-3", className)}>
       {hasTools ? (
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div
+          role="group"
+          aria-label={t("tools")}
+          // The buttons stay on the first row when the filters need two.
+          className="flex flex-wrap items-start justify-end gap-2"
+        >
           <div className="min-w-0 flex-1 max-sm:basis-full">{toolbar}</div>
           {onRefresh ? (
             <IconButton

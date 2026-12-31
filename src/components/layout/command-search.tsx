@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { IconType } from "react-icons";
 import { LuSearch } from "react-icons/lu";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   CommandDialog,
@@ -24,6 +25,8 @@ export interface CommandSection {
     key: string;
     label: string;
     icon: IconType;
+    /** A number behind the name. */
+    count?: number;
     onSelect: () => void;
   }[];
 }
@@ -86,6 +89,11 @@ export function CommandSearch({ sections }: { sections: CommandSection[] }) {
                 >
                   <item.icon aria-hidden />
                   {item.label}
+                  {item.count ? (
+                    <Badge variant="secondary" className="ms-auto tabular-nums">
+                      {item.count}
+                    </Badge>
+                  ) : null}
                 </CommandItem>
               ))}
             </CommandGroup>

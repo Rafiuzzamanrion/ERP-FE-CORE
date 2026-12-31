@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
 import { LuInfo } from "react-icons/lu";
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FormInput } from "@/components/shared/form/form-input";
 import { FormModal } from "@/components/shared/form/form-modal";
+import { SchemaModal } from "@/components/shared/form/schema-modal";
 import { IconButton } from "@/components/shared/icon-button";
 import { Modal } from "@/components/shared/modal";
 import { useConfirm } from "@/components/shared/use-confirm";
@@ -66,8 +68,31 @@ function FormModalDemo({ onClose }: { onClose: () => void }) {
   );
 }
 
+const schema = z.object({
+  name: z.string().trim().min(1, { error: "Fill this in" }),
+});
+
+function SchemaModalDemo({ onClose }: { onClose: () => void }) {
+  return (
+    <SchemaModal
+      title="A form with rules"
+      description="Its schema checks it. It says when it worked, and closes."
+      schema={schema}
+      values={{ name: "" }}
+      save={async () => ({})}
+      isLoading={false}
+      saved={({ name }) => `${name} saved`}
+      onClose={onClose}
+    >
+      {(control) => <FormInput control={control} name="name" label="Name" />}
+    </SchemaModal>
+  );
+}
+
 export function Overlays() {
-  const [open, setOpen] = useState<"modal" | "form" | "confirm" | null>(null);
+  const [open, setOpen] = useState<
+    "modal" | "form" | "schema" | "confirm" | null
+  >(null);
   const [isWide, setIsWide] = useState(true);
   const [density, setDensity] = useState("cosy");
   const { ask, dialog } = useConfirm();
@@ -79,12 +104,15 @@ export function Overlays() {
       description="Open one to see it. The screenshot tests open all of them."
     >
       <Pair>
-        <Demo name="ui/dialog, ui/alert-dialog, shared/modal, shared/form/form-modal, shared/confirm-dialog, shared/use-confirm">
+        <Demo name="ui/dialog, ui/alert-dialog, shared/modal, shared/form/form-modal, shared/form/schema-modal, shared/confirm-dialog, shared/use-confirm">
           <Button variant="outline" onClick={() => setOpen("modal")}>
             Open modal
           </Button>
           <Button variant="outline" onClick={() => setOpen("form")}>
             Open form
+          </Button>
+          <Button variant="outline" onClick={() => setOpen("schema")}>
+            Open form with rules
           </Button>
           <Button variant="outline" onClick={() => setOpen("confirm")}>
             Open confirmation
@@ -185,6 +213,7 @@ export function Overlays() {
       >
         <p>Any content goes here.</p>
       </Modal>
+      {open === "schema" ? <SchemaModalDemo onClose={close} /> : null}
       {open === "form" ? <FormModalDemo onClose={close} /> : null}
       <ConfirmDialog
         open={open === "confirm"}

@@ -3,7 +3,7 @@ import type { FetchBaseQueryError } from "@reduxjs/toolkit/query/react";
 import { toApiDate } from "@/lib/date";
 import { saveFile } from "@/lib/save-file";
 import { baseApi } from "@/redux/base-api";
-import type { ApiResponse, Paginated } from "@/types/api";
+import type { ApiResponse, ListQuery, Paginated } from "@/types/api";
 
 import type {
   Contact,
@@ -14,15 +14,23 @@ import type {
   DocumentInput,
   DocumentType,
   DocumentTypeInput,
+  DueListQuery,
+  DueRow,
   Employee,
   EmployeeDocument,
   EmployeeFilter,
+  EmployeeImport,
   EmployeeListItem,
   EmployeeListQuery,
   HrmSettings,
   HrmSettingsInput,
+  ImportLevel,
+  ImportRow,
   JobInput,
   JobRow,
+  LifecycleAction,
+  LifecycleInput,
+  LifecycleListQuery,
   OrgChartPerson,
   OrgInput,
   OrgKind,
@@ -37,6 +45,8 @@ const dataOf = <T>(response: ApiResponse<T>) => response.data;
 const ORG_CHANGED = ["Organization", "Employee", "AuditLog"] as const;
 const EMPLOYEE_CHANGED = ["Employee", "Organization", "AuditLog"] as const;
 const DOCUMENT_CHANGED = ["EmployeeDocument", "Employee", "AuditLog"] as const;
+const LIFECYCLE_CHANGED = ["Lifecycle", "Approval", "AuditLog"] as const;
+const IMPORT_CHANGED = ["Import", "AuditLog"] as const;
 const SETTINGS_CHANGED = ["HrmSettings", "AuditLog"] as const;
 
 /** The API sends at most this many rows at once. */
@@ -55,6 +65,18 @@ const documentBody = ({ file, ...values }: DocumentInput) => {
   }
   return body;
 };
+
+const SHEET =
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+/** Saves an Excel file from the API: a file does not belong in the store. */
+const sheetOf = (url: string) => ({
+  url,
+  headers: { Accept: SHEET },
+  responseHandler: (response: Response) =>
+    response.ok ? response.blob() : response.json(),
+  timeout: 120_000,
+});
 
 export const hrmApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -126,6 +148,18 @@ export const hrmApi = baseApi.injectEndpoints({
         url: `/hrm/legal-entities/${id}/logo`,
         method: file ? "PUT" : "DELETE",
         body: file ? fileBody(file) : undefined,
+      }),
+      invalidatesTags: ORG_CHANGED,
+    }),
+
+    clearEntityNumber: build.mutation<
+      void,
+      { id: string; field: "tin" | "bin" }
+    >({
+      query: ({ id, field }) => ({
+        url: `/hrm/legal-entities/${id}/clear-number`,
+        method: "POST",
+        body: { field },
       }),
       invalidatesTags: ORG_CHANGED,
     }),
@@ -204,6 +238,14 @@ export const hrmApi = baseApi.injectEndpoints({
       }),
       transformResponse: dataOf<{ value: string | null }>,
       invalidatesTags: ["AuditLog"],
+    }),
+    clearNumber: build.mutation<void, { id: string; field: PersonalNumber }>({
+      query: ({ id, field }) => ({
+        url: `/hrm/employees/${id}/clear-number`,
+        method: "POST",
+        body: { field },
+      }),
+      invalidatesTags: EMPLOYEE_CHANGED,
     }),
     listJobHistory: build.query<JobRow[], string>({
       query: (id) => `/hrm/employees/${id}/job-history`,
@@ -316,12 +358,119 @@ export const hrmApi = baseApi.injectEndpoints({
       transformResponse: dataOf<{ value: string | null }>,
       invalidatesTags: ["AuditLog"],
     }),
+    clearDocumentNumber: build.mutation<void, string>({
+      query: (id) => ({
+        url: `/hrm/documents/${id}/clear-number`,
+        method: "POST",
+      }),
+      invalidatesTags: DOCUMENT_CHANGED,
+    }),
     archiveDocument: build.mutation<void, { id: string; isRestore?: boolean }>({
       query: ({ id, isRestore }) => ({
         url: `/hrm/documents/${id}/${isRestore ? "restore" : "archive"}`,
         method: "POST",
       }),
       invalidatesTags: DOCUMENT_CHANGED,
+    }),
+
+    // --- Lifecycle -----------------------------------------------------------------
+
+    listLifecycle: build.query<Paginated<LifecycleAction>, LifecycleListQuery>({
+      query: (params) => ({ url: "/hrm/lifecycle", params: { ...params } }),
+      providesTags: ["Lifecycle"],
+    }),
+    listDue: build.query<Paginated<DueRow>, DueListQuery>({
+      query: (params) => ({ url: "/hrm/lifecycle/due", params: { ...params } }),
+      providesTags: ["Lifecycle", "Employee"],
+    }),
+    listLifecycleOf: build.query<LifecycleAction[], string>({
+      query: (employeeId) => `/hrm/employees/${employeeId}/lifecycle`,
+      transformResponse: dataOf<LifecycleAction[]>,
+      providesTags: ["Lifecycle"],
+    }),
+    requestLifecycle: build.mutation<
+      LifecycleAction,
+      { employeeId: string; body: LifecycleInput }
+    >({
+      query: ({ employeeId, body }) => ({
+        url: `/hrm/employees/${employeeId}/lifecycle`,
+        method: "POST",
+        body,
+      }),
+      transformResponse: dataOf<LifecycleAction>,
+      invalidatesTags: LIFECYCLE_CHANGED,
+    }),
+    cancelLifecycle: build.mutation<void, string>({
+      query: (id) => ({ url: `/hrm/lifecycle/${id}/cancel`, method: "POST" }),
+      invalidatesTags: LIFECYCLE_CHANGED,
+    }),
+
+    // --- Import --------------------------------------------------------------------
+
+    listImports: build.query<Paginated<EmployeeImport>, ListQuery>({
+      query: (params) => ({ url: "/hrm/imports", params: { ...params } }),
+      providesTags: ["Import"],
+    }),
+    getImport: build.query<EmployeeImport, string>({
+      query: (id) => `/hrm/imports/${id}`,
+      transformResponse: dataOf<EmployeeImport>,
+      providesTags: ["Import"],
+    }),
+    listImportRows: build.query<
+      Paginated<ImportRow>,
+      { id: string; query: ListQuery & { level?: ImportLevel } }
+    >({
+      query: ({ id, query }) => ({
+        url: `/hrm/imports/${id}/rows`,
+        params: { ...query },
+      }),
+      providesTags: ["Import"],
+    }),
+    uploadImport: build.mutation<EmployeeImport, File>({
+      query: (file) => ({
+        url: "/hrm/imports",
+        method: "POST",
+        body: fileBody(file),
+        timeout: 120_000,
+      }),
+      transformResponse: dataOf<EmployeeImport>,
+      invalidatesTags: IMPORT_CHANGED,
+    }),
+    checkImport: build.mutation<EmployeeImport, string>({
+      query: (id) => ({
+        url: `/hrm/imports/${id}/check`,
+        method: "POST",
+        timeout: 120_000,
+      }),
+      transformResponse: dataOf<EmployeeImport>,
+      invalidatesTags: IMPORT_CHANGED,
+    }),
+    startImport: build.mutation<EmployeeImport, string>({
+      query: (id) => ({ url: `/hrm/imports/${id}/start`, method: "POST" }),
+      transformResponse: dataOf<EmployeeImport>,
+      invalidatesTags: IMPORT_CHANGED,
+    }),
+    downloadImportTemplate: build.mutation<null, void>({
+      queryFn: async (_arg, _api, _options, baseQuery) => {
+        const { data, error } = await baseQuery(
+          sheetOf("/hrm/imports/template")
+        );
+        if (error) return { error };
+        saveFile(data as Blob, "employees-template.xlsx");
+        return { data: null };
+      },
+    }),
+    /** The rows with errors, to correct and upload again. */
+    downloadImportErrors: build.mutation<null, string>({
+      queryFn: async (id, _api, _options, baseQuery) => {
+        const { data, error } = await baseQuery(
+          sheetOf(`/hrm/imports/${id}/errors`)
+        );
+        if (error) return { error };
+        saveFile(data as Blob, "employees-errors.xlsx");
+        return { data: null };
+      },
+      invalidatesTags: ["AuditLog"],
     }),
 
     // --- Settings ------------------------------------------------------------------
@@ -388,6 +537,22 @@ export const hrmApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useCancelLifecycleMutation,
+  useCheckImportMutation,
+  useDownloadImportErrorsMutation,
+  useDownloadImportTemplateMutation,
+  useGetImportQuery,
+  useListDueQuery,
+  useListImportRowsQuery,
+  useListImportsQuery,
+  useListLifecycleOfQuery,
+  useListLifecycleQuery,
+  useRequestLifecycleMutation,
+  useStartImportMutation,
+  useUploadImportMutation,
+  useClearDocumentNumberMutation,
+  useClearEntityNumberMutation,
+  useClearNumberMutation,
   useListOrgQuery,
   useListOrgOptionsQuery,
   useListDepartmentTreeQuery,

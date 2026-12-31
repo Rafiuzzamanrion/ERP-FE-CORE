@@ -10,6 +10,7 @@ import {
   type DataTableColumn,
 } from "@/components/shared/data-table/data-table";
 import {
+  filterRules,
   toListQuery,
   useTableParams,
 } from "@/components/shared/data-table/use-table-params";
@@ -28,19 +29,24 @@ import { formatMoney } from "@/lib/money";
 import { useInUseText } from "../hooks/use-in-use-text";
 import {
   useArchiveOrgMutation,
+  useClearEntityNumberMutation,
   useListDepartmentTreeQuery,
   useListOrgOptionsQuery,
   useListOrgQuery,
 } from "../hrm.api";
 import { hasField } from "../schemas/organization.schema";
-import {
-  RECORD_STATES,
-  type OrgKind,
-  type OrgUnit,
-  type RecordState,
-} from "../types/hrm.types";
+import { RECORD_STATES, type OrgKind, type OrgUnit } from "../types/hrm.types";
 import { MoveDepartmentModal } from "./move-department-modal";
 import { OrgUnitModal } from "./org-unit-modal";
+
+/** What the lists of the organisation understand in their address. */
+export const ORG_PARAMS = {
+  filters: {
+    search: filterRules.search,
+    state: filterRules.oneOf(RECORD_STATES),
+  },
+  sorts: ["name", "code", "rank"],
+};
 
 /** What somebody can do with a record, and the dialogs for it. */
 function useOrgActions(kind: OrgKind) {
@@ -50,6 +56,8 @@ function useOrgActions(kind: OrgKind) {
   const inUse = useInUseText();
   const { ask, dialog } = useConfirm();
   const [archive] = useArchiveOrgMutation();
+  const canSeeNumbers = useCan()("hrm.employee.sensitive.read");
+  const [clearNumber] = useClearEntityNumberMutation();
   const [editing, setEditing] = useState<OrgUnit | null>(null);
 
   const actions: RowAction<OrgUnit>[] = canManage
@@ -59,6 +67,26 @@ function useOrgActions(kind: OrgKind) {
           onSelect: setEditing,
           isHidden: (row) => row.archived_at !== null,
         },
+        ...(["tin", "bin"] as const).map((field): RowAction<OrgUnit> => {
+          const label = t(`org.fields.${field}`);
+          return {
+            label: t("clearNumber.of", { label }),
+            isDestructive: true,
+            isHidden: (row) => !canSeeNumbers || !row[field],
+            onSelect: ({ id }) =>
+              ask({
+                title: t("clearNumber.title", { label }),
+                description: t("clearNumber.description"),
+                confirmLabel: t("clearNumber.confirm"),
+                isDestructive: true,
+                run: () =>
+                  act(
+                    clearNumber({ id, field }),
+                    t("clearNumber.done", { label })
+                  ),
+              }),
+          };
+        }),
         {
           label: t("archive"),
           isDestructive: true,
@@ -216,14 +244,14 @@ function useStateFilter() {
 /** A list of one kind of record. */
 export function OrgTable({ kind }: { kind: OrgKind }) {
   const t = useTranslations("hrm");
-  const params = useTableParams();
+  const params = useTableParams(ORG_PARAMS);
   const { search, state } = params.filters;
   const list = useListOrgQuery({
     kind,
     query: {
       ...toListQuery(params),
       search,
-      state: state as RecordState | undefined,
+      state,
     },
   });
   const columns = useOrgColumns(kind);
@@ -239,7 +267,7 @@ export function OrgTable({ kind }: { kind: OrgKind }) {
         params={params}
         isLoading={list.isLoading}
         isFetching={list.isFetching}
-        isError={list.isError}
+        error={list.error}
         onRefresh={list.refetch}
         rowActions={actions}
         toolbar={
@@ -265,7 +293,7 @@ interface TreeNode extends OrgTreeNode {
 /** Departments in use, below each other. Archived ones are in the plain list. */
 export function DepartmentTree() {
   const t = useTranslations("hrm");
-  const params = useTableParams();
+  const params = useTableParams(ORG_PARAMS);
   const stateFilter = useStateFilter();
   const tree = useListDepartmentTreeQuery();
   // The tree is short. The dialogs need the whole records.
@@ -279,7 +307,8 @@ export function DepartmentTree() {
     : [];
 
   if (tree.isLoading) return <LoadingSkeleton surface="page" />;
-  if (!tree.data) return <ErrorState onRetry={tree.refetch} />;
+  if (!tree.data)
+    return <ErrorState error={tree.error} onRetry={tree.refetch} />;
 
   const nodes = tree.data.map(
     ({ id, parent_id, name, code, head, employee_count }): TreeNode => ({

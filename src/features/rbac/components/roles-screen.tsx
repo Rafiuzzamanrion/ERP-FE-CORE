@@ -30,7 +30,7 @@ export function RolesScreen() {
   const router = useRouter();
   const canManage = useCan()("rbac.role.manage");
   const params = useTableParams();
-  const { data, isLoading, isFetching, isError, refetch } = useListRolesQuery();
+  const { data, isLoading, isFetching, error, refetch } = useListRolesQuery();
   const [remove] = useDeleteRoleMutation();
   const { ask, dialog } = useConfirm();
   const act = useApiAction();
@@ -140,7 +140,7 @@ export function RolesScreen() {
         params={params}
         isLoading={isLoading}
         isFetching={isFetching}
-        isError={isError}
+        error={error}
         onRefresh={refetch}
         rowActions={rowActions}
       />

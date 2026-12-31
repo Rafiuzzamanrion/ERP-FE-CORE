@@ -6,11 +6,51 @@ import {
   CUSTOM_FIELD_TYPES,
   type CustomField,
   type DocumentType,
+  type HrmSettings,
 } from "../types/hrm.types";
 import { hrmRules } from "./fields";
 
 /** The API checks the same: {seq} once, and nothing that is hard to read aloud. */
 const PATTERN = /^(?:[A-Za-z0-9/_.-]|\{year\}|\{seq(?::0[2-8])?\})+$/;
+
+/** Days before an end, such as "30, 7, 0". */
+const dayList = (t: Translate) =>
+  z.string().transform((text, context) => {
+    const parts = text
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const isValid = parts.every(
+      (part) => /^\d+$/.test(part) && Number(part) <= 365
+    );
+    if (isValid && parts.length <= 10) return parts.map(Number);
+    context.addIssue({ code: "custom", message: t("days") });
+    return z.NEVER;
+  });
+
+const months = (t: Translate) =>
+  z
+    .string()
+    .trim()
+    .refine((text) => /^\d+$/.test(text) && Number(text) <= 24, {
+      error: t("months"),
+    })
+    .transform(Number);
+
+export const probationValues = (settings: HrmSettings) => ({
+  probation_months: String(settings.probation_months),
+  probation_extension_months: String(settings.probation_extension_months),
+  confirmation_reminder_days: settings.confirmation_reminder_days.join(", "),
+  contract_reminder_days: settings.contract_reminder_days.join(", "),
+});
+
+export const probationSchema = (t: Translate) =>
+  z.object({
+    probation_months: months(t),
+    probation_extension_months: months(t),
+    confirmation_reminder_days: dayList(t),
+    contract_reminder_days: dayList(t),
+  });
 
 export const codePatternSchema = (t: Translate) =>
   z.object({
@@ -73,16 +113,5 @@ export const documentTypeSchema = (t: Translate) =>
     name: hrmRules(t).text,
     requires_number: z.boolean(),
     requires_expiry: z.boolean(),
-    reminder_days: z.string().transform((text, context) => {
-      const parts = text
-        .split(",")
-        .map((part) => part.trim())
-        .filter(Boolean);
-      const isValid = parts.every(
-        (part) => /^\d+$/.test(part) && Number(part) <= 365
-      );
-      if (isValid && parts.length <= 10) return parts.map(Number);
-      context.addIssue({ code: "custom", message: t("days") });
-      return z.NEVER;
-    }),
+    reminder_days: dayList(t),
   });

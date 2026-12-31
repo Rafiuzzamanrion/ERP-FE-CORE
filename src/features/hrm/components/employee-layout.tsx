@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
-import { LuTrash2 } from "react-icons/lu";
+import { LuChevronDown, LuTrash2 } from "react-icons/lu";
 
 import { PictureAvatar } from "@/components/shared/avatar-with-name";
 import { Code } from "@/components/shared/code";
@@ -16,6 +16,12 @@ import { PageHeader } from "@/components/shared/page-header";
 import { ImageUpload } from "@/components/shared/upload/image-upload";
 import { useConfirm } from "@/components/shared/use-confirm";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useApiAction } from "@/hooks/use-api-action";
 import { useCan } from "@/hooks/use-can";
 
@@ -24,9 +30,56 @@ import {
   useGetEmployeeQuery,
   useSetPhotoMutation,
 } from "../hrm.api";
-import { EMPLOYEE_TABS, type Employee } from "../types/hrm.types";
+import { typesFor } from "../schemas/lifecycle.schema";
+import {
+  EMPLOYEE_TABS,
+  type Employee,
+  type EmployeeTab,
+  type LifecycleType,
+} from "../types/hrm.types";
 import { employeeHref } from "./employees-screen";
+import { LifecycleModal } from "./lifecycle-modal";
 import { EmployeeStatusBadge } from "./status";
+
+/** Tabs that need more than seeing the employee. */
+const NEEDS: Partial<Record<EmployeeTab, string>> = {
+  documents: "hrm.document.read",
+  changes: "hrm.lifecycle.read",
+};
+
+/** What the person may ask for, for this employee. */
+function LifecycleMenu({ employee }: { employee: Employee }) {
+  const t = useTranslations("hrm.lifecycle");
+  const [type, setType] = useState<LifecycleType | null>(null);
+  const types = typesFor(employee);
+  if (!useCan()("hrm.lifecycle.request") || types.length === 0) return null;
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button>
+            {t("actions")}
+            <LuChevronDown aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {types.map((name) => (
+            <DropdownMenuItem key={name} onSelect={() => setType(name)}>
+              {t(`types.${name}`)}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {type ? (
+        <LifecycleModal
+          employeeId={employee.id}
+          type={type}
+          onClose={() => setType(null)}
+        />
+      ) : null}
+    </>
+  );
+}
 
 function PhotoModal({
   employee,
@@ -108,6 +161,7 @@ function EmployeeHeader({ employee }: { employee: Employee }) {
                 {t("delete")}
               </Button>
             ) : null}
+            <LifecycleMenu employee={employee} />
           </>
         }
       />
@@ -149,8 +203,8 @@ export function EmployeeLayout({
       <EmployeeHeader employee={data} />
       <NavTabs
         label={t("employee.tabs")}
-        tabs={EMPLOYEE_TABS.filter(
-          (tab) => tab !== "documents" || can("hrm.document.read")
+        tabs={EMPLOYEE_TABS.filter((tab) =>
+          can(NEEDS[tab] ?? "hrm.employee.read")
         ).map((tab) => ({
           href: employeeHref(employeeId, tab),
           label: t(`employee.${tab}`),

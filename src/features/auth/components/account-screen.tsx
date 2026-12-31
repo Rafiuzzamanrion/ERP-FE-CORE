@@ -18,10 +18,10 @@ import { SessionsList } from "./sessions-list";
 export function AccountScreen() {
   const t = useTranslations("account");
   const tp = useTranslations("pages.account");
-  const { data: me, isLoading, refetch } = useGetMeQuery();
+  const { data: me, isLoading, error, refetch } = useGetMeQuery();
 
   if (isLoading) return <LoadingSkeleton variant="page" />;
-  if (!me) return <ErrorState onRetry={refetch} />;
+  if (!me) return <ErrorState error={error} onRetry={refetch} />;
 
   const isOn = me.two_factor_required;
   const Icon = isOn ? LuShieldCheck : LuShieldOff;

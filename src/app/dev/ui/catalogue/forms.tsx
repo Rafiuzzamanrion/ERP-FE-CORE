@@ -16,6 +16,8 @@ import { FormCode } from "@/components/shared/form/form-code";
 import { FormCombobox } from "@/components/shared/form/form-combobox";
 import { FormDatePicker } from "@/components/shared/form/form-date-picker";
 import { FormInput } from "@/components/shared/form/form-input";
+import { FormMultiSelect } from "@/components/shared/form/form-multi-select";
+import { FormPerson } from "@/components/shared/form/form-person";
 import { FormPhone } from "@/components/shared/form/form-phone";
 import { FormSelect } from "@/components/shared/form/form-select";
 import { FormSwitch } from "@/components/shared/form/form-switch";
@@ -73,6 +75,11 @@ const departments = [
   { value: "sales", label: "Sales" },
 ];
 
+const people = [
+  { id: "1", name: "Sadia Karim" },
+  { id: "2", name: "Rahim Uddin" },
+];
+
 const states = [
   { name: "Rest", props: {} },
   { name: "Focus", props: { className: FOCUSED } },
@@ -90,6 +97,8 @@ const schema = z.object({
   timezone: z.string(),
   about: z.string().min(1, { error: "Write a line" }),
   modules: z.array(z.string()).min(1, { error: "Choose at least one" }),
+  branches: z.array(z.string()).min(1, { error: "Choose at least one" }),
+  delegate: z.string().min(1, { error: "Choose one" }),
   terms: z.boolean().refine((value) => value, { error: "Accept to continue" }),
   alerts: z.boolean(),
 });
@@ -108,6 +117,8 @@ function FormDemo({ isChecked = false }: { isChecked?: boolean }) {
       timezone: "Asia/Dhaka",
       about: "",
       modules: isChecked ? [] : ["hrm"],
+      branches: isChecked ? [] : ["hr", "sales"],
+      delegate: "",
       terms: false,
       alerts: true,
     },
@@ -164,6 +175,23 @@ function FormDemo({ isChecked = false }: { isChecked?: boolean }) {
           name="modules"
           label="Modules"
           options={modules}
+        />
+        <FormMultiSelect
+          control={control}
+          name="branches"
+          label="Departments"
+          emptyLabel="All departments"
+          options={departments}
+        />
+        <FormPerson
+          control={control}
+          name="delegate"
+          label="Approves instead"
+          people={people}
+          isLoading={false}
+          onSearch={() => undefined}
+          searchLabel="Search people"
+          required
         />
         <FormCheckbox
           control={control}

@@ -46,6 +46,19 @@ describe("MaskedValue", () => {
     expect(screen.getByRole("button", { name: "Show NID" })).toBeEnabled();
   });
 
+  it("offers to clear only what is saved", async () => {
+    const onClear = vi.fn();
+    const { user } = renderWithProviders(
+      <>
+        <MaskedValue label="NID" value="•••• 7890" onClear={onClear} />
+        <MaskedValue label="TIN" value={null} onClear={onClear} />
+      </>
+    );
+    expect(screen.queryByRole("button", { name: "Clear TIN" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Clear NID" }));
+    expect(onClear).toHaveBeenCalledTimes(1);
+  });
+
   it("has no button without the right, and none for nothing", () => {
     renderWithProviders(
       <>

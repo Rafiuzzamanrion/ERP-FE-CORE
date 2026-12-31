@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 
 import { useSession } from "@/components/providers/session-provider";
 import { filterNav, findNavItem, nav } from "@/config/nav";
+import { useCountTasksQuery } from "@/features/approvals/approvals.api";
 import { useGetUnreadCountQuery } from "@/features/notifications/notifications.api";
 
 import type { SidebarSection } from "./sidebar-frame";
@@ -21,6 +22,13 @@ export function useShellNav(area: Area) {
   const { data: unread } = useGetUnreadCountQuery(area, {
     skip: !hasNotifications,
   });
+  const { data: approvals } = useCountTasksQuery(undefined, {
+    skip:
+      area === "platform" ||
+      !hasNotifications ||
+      !("approvals.task.decide" in session.permissions),
+  });
+  const counts = { unread, approvals };
   const sections = filterNav(nav[area], {
     permissions:
       area === "platform"
@@ -35,7 +43,7 @@ export function useShellNav(area: Area) {
       label: t(`items.${item.key}`),
       href: item.href,
       icon: item.icon,
-      count: item.count === "unread" ? unread : undefined,
+      count: item.count && counts[item.count],
       isActive: item.href === current?.href,
     })),
   }));

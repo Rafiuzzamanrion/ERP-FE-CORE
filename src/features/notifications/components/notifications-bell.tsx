@@ -32,14 +32,20 @@ interface AreaProps {
 
 function LatestNotifications({ area }: AreaProps) {
   const t = useTranslations("shell");
-  const { data, isLoading, isError, refetch } = useListNotificationsQuery({
+  const { data, isLoading, error, refetch } = useListNotificationsQuery({
     area,
     query: { limit: 10 },
   });
 
   if (isLoading) return <LoadingSkeleton className="p-4" count={3} />;
-  if (isError)
-    return <ErrorState className="border-none py-8" onRetry={refetch} />;
+  if (error)
+    return (
+      <ErrorState
+        className="border-none py-8"
+        error={error}
+        onRetry={refetch}
+      />
+    );
   if (!data?.data.length) {
     return (
       <EmptyState

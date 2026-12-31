@@ -20,6 +20,9 @@ export interface KnownError {
 /** Which form field a code belongs to, when the form has it. */
 const FIELD_OF_CODE: Record<string, string> = {
   INVALID_DOCUMENT: "file",
+  INVALID_IMPORT_FILE: "file",
+  IMPORT_FILE_TOO_LARGE: "file",
+  IMPORT_TOO_MANY_ROWS: "file",
   DOCUMENT_TOO_LARGE: "file",
   EMAIL_TAKEN: "email",
   PHONE_TAKEN: "phone",
@@ -48,6 +51,14 @@ export function toApiError(error: unknown): KnownError {
     }
   }
   return { code: "UNKNOWN", errors: [] };
+}
+
+/** The API understood the request and refused it. Not a fault of the server. */
+export function isRefused(error: unknown): boolean {
+  if (typeof error !== "object" || error === null || !("status" in error))
+    return false;
+  const { status } = error;
+  return typeof status === "number" && status >= 400 && status < 500;
 }
 
 export function errorKey(code: string): ErrorKey {

@@ -9,6 +9,7 @@ import {
   type DataTableColumn,
 } from "@/components/shared/data-table/data-table";
 import {
+  filterRules,
   toListQuery,
   useTableParams,
 } from "@/components/shared/data-table/use-table-params";
@@ -32,6 +33,16 @@ import { isSignInEvent, SIGN_IN_PREFIX } from "../utils/sign-in";
 import { AuditDetailSheet } from "./audit-detail-sheet";
 
 const ENTITIES = Object.keys(messages.labels.entities);
+const KNOWN = {
+  filters: {
+    search: filterRules.search,
+    action: filterRules.code,
+    entity_type: filterRules.code,
+    from: filterRules.date,
+    to: filterRules.date,
+  },
+  sorts: ["created_at"],
+};
 
 const isPlatformOnly = (code: string) => code.startsWith("platform.");
 
@@ -46,7 +57,7 @@ export function AuditScreen({ area }: { area: AuditArea }) {
   const canExport = useCan()(
     area === "platform" ? "platform.audit.export" : "audit.log.export"
   );
-  const params = useTableParams();
+  const params = useTableParams(KNOWN);
   const { search, action, entity_type, from, to } = params.filters;
   const { page, limit, sort } = toListQuery(params);
   const filter = {
@@ -153,7 +164,7 @@ export function AuditScreen({ area }: { area: AuditArea }) {
         params={params}
         isLoading={list.isLoading}
         isFetching={list.isFetching}
-        isError={list.isError}
+        error={list.error}
         onRefresh={list.refetch}
         rowActions={[{ label: t("details"), onSelect: setOpened }]}
         toolbar={

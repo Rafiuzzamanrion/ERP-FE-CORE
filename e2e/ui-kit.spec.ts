@@ -25,6 +25,7 @@ const groups = [
 const overlays = [
   ["Open modal", "dialog"],
   ["Open form", "dialog"],
+  ["Open form with rules", "dialog"],
   ["Open confirmation", "alertdialog"],
   ["Sheet, right", "dialog"],
   ["Sheet, bottom", "dialog"],

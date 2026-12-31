@@ -1,11 +1,16 @@
 import { useTranslations } from "next-intl";
-import { LuCheck } from "react-icons/lu";
+import type { ReactNode } from "react";
+import { LuCheck, LuMinus, LuX } from "react-icons/lu";
 
 import { cn } from "@/lib/utils";
 
 export interface Step {
   label: string;
   detail?: string;
+  /** How it ended, when it is neither done nor still to come. */
+  state?: "failed" | "skipped";
+  /** More about the step, under it. Only when the steps are below each other. */
+  content?: ReactNode;
 }
 
 interface ProgressStepsProps {
@@ -14,6 +19,8 @@ interface ProgressStepsProps {
   steps: Step[];
   /** The position of the current step, from 0. All are done when it is past the last. */
   current: number;
+  /** "vertical" at every width, for a narrow place or steps with content. */
+  orientation?: "horizontal" | "vertical";
   className?: string;
 }
 
@@ -21,26 +28,34 @@ export function ProgressSteps({
   label,
   steps,
   current,
+  orientation = "horizontal",
   className,
 }: ProgressStepsProps) {
   const t = useTranslations("steps");
+  const isRow = orientation === "horizontal";
   return (
     <ol
       aria-label={label}
       className={cn(
-        "flex flex-col gap-4 md:flex-row md:items-center md:gap-3",
+        "flex flex-col gap-4",
+        isRow && "md:flex-row md:items-center md:gap-3",
         className
       )}
     >
       {steps.map((step, index) => {
-        const isDone = index < current;
-        const isCurrent = index === current;
+        const isDone = !step.state && index < current;
+        const isCurrent = !step.state && index === current;
+        const note = isDone ? "done" : step.state;
         const isLast = index === steps.length - 1;
         return (
           <li
             key={step.label}
             aria-current={isCurrent ? "step" : undefined}
-            className={cn("flex items-center gap-3", !isLast && "md:flex-1")}
+            className={cn(
+              "flex gap-3",
+              step.content ? "items-start" : "items-center",
+              isRow && !isLast && "md:flex-1"
+            )}
           >
             <span
               className={cn(
@@ -48,35 +63,51 @@ export function ProgressSteps({
                 isDone && "bg-brand text-brand-foreground",
                 isCurrent &&
                   "border-2 border-brand bg-card text-brand-soft-foreground ring-4 ring-brand-soft",
-                !isDone && !isCurrent && "bg-muted text-muted-foreground"
+                step.state === "failed" &&
+                  "bg-destructive-soft text-destructive",
+                !isDone &&
+                  !isCurrent &&
+                  step.state !== "failed" &&
+                  "bg-muted text-muted-foreground"
               )}
               aria-hidden
             >
               {isDone ? (
                 <LuCheck className="size-3.5" strokeWidth={3} />
+              ) : step.state === "failed" ? (
+                <LuX className="size-3.5" strokeWidth={3} />
+              ) : step.state === "skipped" ? (
+                <LuMinus className="size-3.5" strokeWidth={3} />
               ) : (
                 index + 1
               )}
             </span>
-            <span className="leading-snug md:whitespace-nowrap">
+            <div
+              className={cn(
+                "min-w-0 leading-snug",
+                isRow ? "md:whitespace-nowrap" : "flex-1"
+              )}
+            >
               <span
                 className={cn(
                   "block text-[13px] font-semibold",
-                  !isDone && !isCurrent && "text-muted-foreground"
+                  !isDone &&
+                    !isCurrent &&
+                    step.state !== "failed" &&
+                    "text-muted-foreground"
                 )}
               >
                 {step.label}
-                {isDone ? (
-                  <span className="sr-only"> ({t("done")})</span>
-                ) : null}
+                {note ? <span className="sr-only"> ({t(note)})</span> : null}
               </span>
               {step.detail ? (
                 <span className="block text-xs text-muted-foreground">
                   {step.detail}
                 </span>
               ) : null}
-            </span>
-            {isLast ? null : (
+              {step.content}
+            </div>
+            {isLast || !isRow ? null : (
               <span
                 className={cn(
                   "hidden h-0.5 min-w-6 flex-1 rounded-full md:block",

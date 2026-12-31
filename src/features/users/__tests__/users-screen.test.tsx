@@ -75,11 +75,14 @@ beforeEach(() => setAddress("/"));
 
 describe("UsersScreen", () => {
   it("asks the API for what the address says", async () => {
-    setAddress("/?search=ami&status=active&role_id=r1&sort=-name&page=2&x=1");
+    const role_id = "0193f5b0-7c1e-7a50-8000-0123456789ab";
+    setAddress(
+      `/?search=ami&status=active&role_id=${role_id}&sort=-name&page=2&x=1`
+    );
     const { api } = setup();
     await screen.findByText("Active Amina");
     expect(api.of("GET /users")[0]?.query).toEqual({
-      ...{ search: "ami", status: "active", role_id: "r1" },
+      ...{ search: "ami", status: "active", role_id },
       ...{ sort: "-name", page: "2", limit: "20" },
     });
   });

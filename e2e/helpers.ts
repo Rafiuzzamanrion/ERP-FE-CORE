@@ -155,6 +155,13 @@ function runSql(sql: string) {
 
 /** What refers to other rows comes first. */
 const HRM_TABLES = [
+  "approval_delegations",
+  "approval_requests",
+  "approval_workflows",
+  "approval_settings",
+  "employee_imports",
+  "hrm_lifecycle_reminders",
+  "hrm_lifecycle_actions",
   "employee_document_reminders",
   "employee_documents",
   "hrm_document_types",
@@ -181,6 +188,16 @@ export function removeHrmGuests() {
     begin;
     create temp table e on commit drop as
       select id from employees where first_name = 'E2E';
+    create temp table r on commit drop as
+      select id from approval_requests where subject_id in (
+        select id from hrm_lifecycle_actions
+        where employee_id in (select id from e));
+    delete from notifications
+      where data->>'request_id' in (select id::text from r);
+    delete from approval_requests where id in (select id from r);
+    delete from approval_delegations where reason like 'E2E %';
+    delete from employee_imports where file_name like 'e2e-%';
+    delete from hrm_lifecycle_actions where employee_id in (select id from e);
     delete from employee_document_reminders where document_id in (
       select id from employee_documents where employee_id in (select id from e));
     delete from employee_documents where employee_id in (select id from e);

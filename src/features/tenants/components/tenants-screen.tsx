@@ -10,6 +10,7 @@ import {
   type DataTableColumn,
 } from "@/components/shared/data-table/data-table";
 import {
+  filterRules,
   toListQuery,
   useTableParams,
 } from "@/components/shared/data-table/use-table-params";
@@ -23,12 +24,20 @@ import type { TenantListItem } from "../types/tenants.types";
 import { TenantStatusBadge } from "./tenant-badges";
 
 const STATUSES = ["active", "suspended"] as const;
+const KNOWN = {
+  filters: {
+    search: filterRules.search,
+    status: filterRules.oneOf(STATUSES),
+    plan: filterRules.code,
+  },
+  sorts: ["name", "created_at"],
+};
 
 export function TenantsScreen() {
   const t = useTranslations("tenants");
   const tp = useTranslations("pages.tenants");
   const router = useRouter();
-  const params = useTableParams();
+  const params = useTableParams(KNOWN);
   const { search, status, plan } = params.filters;
   const list = useListTenantsQuery({
     ...toListQuery(params),
@@ -88,7 +97,7 @@ export function TenantsScreen() {
         params={params}
         isLoading={list.isLoading}
         isFetching={list.isFetching}
-        isError={list.isError}
+        error={list.error}
         onRefresh={list.refetch}
         rowActions={[
           {

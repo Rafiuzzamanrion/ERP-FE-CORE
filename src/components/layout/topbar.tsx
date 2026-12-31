@@ -45,6 +45,7 @@ export function Topbar({ area }: { area: Area }) {
               key: item.key,
               label: item.label,
               icon: item.icon,
+              count: item.count,
               onSelect: () => router.push(item.href),
             })),
           })),

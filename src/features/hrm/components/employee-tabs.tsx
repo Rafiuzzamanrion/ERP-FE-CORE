@@ -23,6 +23,7 @@ import { formatCalendarDate } from "@/lib/date";
 
 import {
   useCancelJobMutation,
+  useClearNumberMutation,
   useDeleteContactMutation,
   useGetEmployeeQuery,
   useListContactsQuery,
@@ -41,6 +42,7 @@ import {
 } from "../types/hrm.types";
 import { useReveal } from "../hooks/use-reveal";
 import { addressText } from "./address-fields";
+import { ChangesTab } from "./changes-tab";
 import { DocumentsTab } from "./documents-tab";
 import {
   ContactModal,
@@ -184,7 +186,9 @@ function JobTab({ employee }: TabProps) {
   const { ask, dialog } = useConfirm();
   const [cancel] = useCancelJobMutation();
   const [changing, setChanging] = useState<"plan" | "correct" | null>(null);
-  const { data, isLoading, refetch } = useListJobHistoryQuery(employee.id);
+  const { data, isLoading, error, refetch } = useListJobHistoryQuery(
+    employee.id
+  );
 
   const askToCancel = (row: JobRow) =>
     ask({
@@ -205,7 +209,7 @@ function JobTab({ employee }: TabProps) {
   };
 
   if (isLoading) return <LoadingSkeleton surface="page" />;
-  if (!data) return <ErrorState onRetry={refetch} />;
+  if (!data) return <ErrorState error={error} onRetry={refetch} />;
   const newestFirst = data.toSorted((a, b) =>
     b.effective_from.localeCompare(a.effective_from)
   );
@@ -280,8 +284,13 @@ function JobTab({ employee }: TabProps) {
 
 function PersonalTab({ employee }: TabProps) {
   const t = useTranslations("hrm");
-  const canSeeNumbers = useCan()("hrm.employee.sensitive.read");
+  const can = useCan();
+  const canSeeNumbers = can("hrm.employee.sensitive.read");
+  const canClear = canSeeNumbers && can("hrm.employee.update");
+  const act = useApiAction();
+  const { ask, dialog } = useConfirm();
   const [reveal] = useRevealNumberMutation();
+  const [clear] = useClearNumberMutation();
   const show = useReveal();
   const number = (field: PersonalNumber) => ({
     label: t(`fields.${field}`),
@@ -294,6 +303,24 @@ function PersonalTab({ employee }: TabProps) {
         onReveal={
           canSeeNumbers
             ? () => show(reveal({ id: employee.id, field }))
+            : undefined
+        }
+        onClear={
+          canClear
+            ? () => {
+                const label = t(`fields.${field}`);
+                ask({
+                  title: t("clearNumber.title", { label }),
+                  description: t("clearNumber.description"),
+                  confirmLabel: t("clearNumber.confirm"),
+                  isDestructive: true,
+                  run: () =>
+                    act(
+                      clear({ id: employee.id, field }),
+                      t("clearNumber.done", { label })
+                    ),
+                });
+              }
             : undefined
         }
       />
@@ -346,6 +373,7 @@ function PersonalTab({ employee }: TabProps) {
       >
         <DetailsList items={PERSONAL_NUMBERS.map(number)} />
       </SectionCard>
+      {dialog}
     </div>
   );
 }
@@ -357,7 +385,7 @@ function EmergencyContacts({ employeeId }: { employeeId: string }) {
   const { ask, dialog } = useConfirm();
   const [remove] = useDeleteContactMutation();
   const [editing, setEditing] = useState<Contact | "new" | null>(null);
-  const { data, isLoading, refetch } = useListContactsQuery(employeeId);
+  const { data, isLoading, error, refetch } = useListContactsQuery(employeeId);
   const actions = [
     { label: t("edit"), onSelect: (contact: Contact) => setEditing(contact) },
     {
@@ -390,7 +418,9 @@ function EmergencyContacts({ employeeId }: { employeeId: string }) {
       }
     >
       {isLoading ? <LoadingSkeleton /> : null}
-      {!isLoading && !data ? <ErrorState onRetry={refetch} /> : null}
+      {!isLoading && !data ? (
+        <ErrorState error={error} onRetry={refetch} />
+      ) : null}
       {data?.length === 0 ? (
         <EmptyState icon={LuUsers} title={t("employee.noContacts")} />
       ) : null}
@@ -477,9 +507,9 @@ function ContactsTab({ employee }: TabProps) {
 
 function CustomTab({ employee }: TabProps) {
   const t = useTranslations("hrm");
-  const { data, isLoading, refetch } = useListCustomFieldsQuery();
+  const { data, isLoading, error, refetch } = useListCustomFieldsQuery();
   if (isLoading) return <LoadingSkeleton surface="page" />;
-  if (!data) return <ErrorState onRetry={refetch} />;
+  if (!data) return <ErrorState error={error} onRetry={refetch} />;
 
   const valueOf = (key: string, type: string) => {
     const value = employee.custom[key];
@@ -539,6 +569,7 @@ const TABS: Record<TabName, (props: TabProps) => ReactNode> = {
   personal: PersonalTab,
   contacts: ContactsTab,
   documents: ({ employee }) => <DocumentsTab employeeId={employee.id} />,
+  changes: ({ employee }) => <ChangesTab employeeId={employee.id} />,
   custom: CustomTab,
 };
 

@@ -1,5 +1,6 @@
 import { io, type Socket } from "socket.io-client";
 
+import type { ImportProgress } from "@/features/hrm/types/hrm.types";
 import type { AppNotification } from "@/features/notifications/types/notifications.types";
 import type { SessionBridge } from "@/redux/session-bridge";
 
@@ -8,6 +9,7 @@ import { publicEnv } from "./env";
 /** What the server sends. The browser never sends anything back. */
 export interface ServerEvents {
   notification: (notification: AppNotification) => void;
+  "hrm.import.progress": (progress: ImportProgress) => void;
 }
 
 export type AppSocket = Socket<ServerEvents>;

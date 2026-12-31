@@ -27,7 +27,7 @@ export function PlansScreen() {
   const label = useLabel();
   const canManage = useCan()("platform.plan.manage");
   const params = useTableParams();
-  const { data, isLoading, isFetching, isError, refetch } = useListPlansQuery();
+  const { data, isLoading, isFetching, error, refetch } = useListPlansQuery();
   const [editing, setEditing] = useState<Plan | null>(null);
   const rows = useMemo(
     () => data?.map((plan) => ({ ...plan, id: plan.code })),
@@ -95,7 +95,7 @@ export function PlansScreen() {
         params={params}
         isLoading={isLoading}
         isFetching={isFetching}
-        isError={isError}
+        error={error}
         onRefresh={refetch}
         rowActions={
           canManage ? [{ label: t("edit"), onSelect: setEditing }] : undefined

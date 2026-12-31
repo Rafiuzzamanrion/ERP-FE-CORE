@@ -16,7 +16,8 @@
     "pickDate": "Pick a date",
     "clearFilters": "Clear filters",
     "all": "All",
-    "noMatches": "No matches"
+    "noMatches": "No matches",
+    "save": "Save"
   },
   "table": {
     "rowsPerPage": "Rows per page",
@@ -27,6 +28,7 @@
     "goToPage": "Go to page {page}",
     "columns": "Columns",
     "refresh": "Refresh",
+    "tools": "Table tools",
     "sortBy": "Sort by {column}",
     "rowActions": "Actions",
     "selectAll": "Select all rows on this page",
@@ -50,6 +52,9 @@
   "states": {
     "errorTitle": "Something went wrong",
     "errorDescription": "This is on our side. Try again in a moment.",
+    "refusedTitle": "This cannot be shown",
+    "filterTitle": "This filter is not valid",
+    "filterDescription": "The link may be old or mistyped. Clear the filters to see the whole list.",
     "notFoundTitle": "Page not found",
     "notFoundDescription": "The page does not exist, or it has moved."
   },
@@ -84,7 +89,10 @@
       "staff": "Platform users",
       "employees": "Employees",
       "organization": "Organization",
-      "hrmSettings": "HRM settings"
+      "hrmSettings": "HRM settings",
+      "approvals": "Approvals",
+      "approvalSettings": "Approval settings",
+      "lifecycle": "Lifecycle"
     }
   },
   "shell": {
@@ -203,7 +211,23 @@
     },
     "hrmSettings": {
       "title": "HRM settings",
-      "description": "Employee codes, your own fields and types of documents."
+      "description": "Employee codes, probation, your own fields and types of documents."
+    },
+    "approvals": {
+      "title": "Approvals",
+      "description": "What waits for your decision, and what you asked for."
+    },
+    "approvalSettings": {
+      "title": "Approval settings",
+      "description": "Who approves what, in which order, and when somebody is reminded."
+    },
+    "lifecycle": {
+      "title": "Lifecycle",
+      "description": "Confirmations, promotions, transfers and other changes, from the request to the day they start."
+    },
+    "importEmployees": {
+      "title": "Import employees",
+      "description": "Add many employees from one Excel or CSV file."
     }
   },
   "auth": {
@@ -628,7 +652,8 @@
       "users": "Users",
       "rbac": "Roles",
       "audit": "Audit log",
-      "hrm": "Human resources"
+      "hrm": "Human resources",
+      "approvals": "Approvals"
     },
     "resources": {
       "tenants_tenant": "Company",
@@ -638,7 +663,12 @@
       "hrm_org": "Organization",
       "hrm_employee": "Employees",
       "hrm_document": "Employee documents",
-      "hrm_settings": "HRM settings"
+      "hrm_settings": "HRM settings",
+      "approvals_task": "Decisions",
+      "approvals_request": "Requests",
+      "approvals_workflow": "Workflows",
+      "approvals_delegation": "Delegations",
+      "hrm_lifecycle": "Lifecycle"
     },
     "permissions": {
       "tenants_tenant_read": "See the company's details and modules",
@@ -661,7 +691,15 @@
       "hrm_employee_sensitive_read": "See full NID, TIN and passport numbers",
       "hrm_document_read": "See employees' documents",
       "hrm_document_manage": "Add, replace and archive employees' documents",
-      "hrm_settings_manage": "Change the settings of HRM"
+      "hrm_settings_manage": "Change the settings of HRM",
+      "approvals_task_decide": "Decide what waits for one's approval",
+      "approvals_request_read": "See requests for approval",
+      "approvals_workflow_manage": "Change who approves what",
+      "approvals_delegation_manage": "Let somebody else approve for a while",
+      "hrm_lifecycle_request": "Ask for promotions, transfers and confirmations",
+      "hrm_lifecycle_read": "See promotions, transfers and confirmations",
+      "hrm_lifecycle_manage": "Cancel promotions, transfers and confirmations",
+      "hrm_employee_import": "Import employees from a file"
     },
     "entities": {
       "tenant": "Company",
@@ -681,7 +719,12 @@
       "document": "Employee document",
       "custom_field": "Custom field",
       "document_type": "Document type",
-      "settings": "HRM settings"
+      "settings": "HRM settings",
+      "approval_request": "Approval",
+      "approval_workflow": "Approval workflow",
+      "approval_delegation": "Delegation",
+      "approval_settings": "Approval settings",
+      "employee_import": "Employee import"
     },
     "auditActions": {
       "tenants_tenant_register": "Company registered",
@@ -767,7 +810,29 @@
       "hrm_document_download": "Employee document downloaded",
       "hrm_document_reveal": "Document number shown",
       "hrm_document_replace": "Employee document replaced",
-      "hrm_settings_update": "HRM settings changed"
+      "hrm_settings_update": "HRM settings changed",
+      "hrm_employee_number_clear": "Personal number cleared",
+      "hrm_document_number_clear": "Document number cleared",
+      "hrm_legal_entity_number_clear": "Tax number cleared",
+      "hrm_lifecycle_request": "Job change asked for",
+      "hrm_lifecycle_cancel": "Job change cancelled",
+      "hrm_lifecycle_apply": "Approved job change applied",
+      "hrm_import_upload": "Employee file uploaded",
+      "hrm_import_download_errors": "Rows with errors downloaded",
+      "hrm_import_done": "Employees imported",
+      "hrm_import_failed": "Employee import failed",
+      "hrm_import_delete_file": "Employee file deleted",
+      "approvals_request_submit": "Approval asked for",
+      "approvals_request_approve": "Approved",
+      "approvals_request_reject": "Rejected",
+      "approvals_request_withdrawn": "Request withdrawn",
+      "approvals_request_cancelled": "Request cancelled",
+      "approvals_request_escalate": "Approval passed on after waiting too long",
+      "approvals_delegation_create": "Delegation added",
+      "approvals_delegation_delete": "Delegation ended",
+      "approvals_workflow_create": "Approval workflow added",
+      "approvals_workflow_update": "Approval workflow changed",
+      "approvals_settings_update": "Approval settings changed"
     },
     "auditFields": {
       "name": "Name",
@@ -853,12 +918,97 @@
       "contract_end_date": "Contract ends on",
       "relation": "Relation",
       "custom": "Custom fields",
-      "user_id": "Account"
+      "user_id": "Account",
+      "type": "Type",
+      "problem": "Problem",
+      "delegate_user_id": "Approves instead",
+      "starts_on": "First day",
+      "ends_on": "Last day",
+      "import_id": "Import",
+      "file_name": "File",
+      "active": "Active",
+      "priority": "Priority",
+      "conditions": "Conditions",
+      "steps": "Steps",
+      "reminder_hours": "Remind after hours",
+      "escalation_hours": "Pass on after hours",
+      "email_notifications": "Emails",
+      "probation_months": "Probation in months",
+      "probation_extension_months": "Longest extension in months",
+      "confirmation_reminder_days": "Reminders before probation ends",
+      "contract_reminder_days": "Reminders before a contract ends",
+      "probation_end_date": "Probation ends on"
     },
     "auditReasons": {
       "wrong_password": "Wrong password",
       "unknown_account": "No such account",
       "disabled_account": "The account is disabled"
+    },
+    "subjects": {
+      "hrm_lifecycle_confirmation": "Confirmation",
+      "hrm_lifecycle_probation_extension": "Probation extension",
+      "hrm_lifecycle_promotion": "Promotion",
+      "hrm_lifecycle_transfer": "Transfer",
+      "hrm_lifecycle_grade_change": "Grade change",
+      "hrm_lifecycle_employment_type_change": "Employment type change",
+      "hrm_lifecycle_contract_renewal": "Contract renewal"
+    },
+    "facts": {
+      "employee": "Employee",
+      "effective_from": "From",
+      "reason": "Reason",
+      "note": "Note",
+      "department": "Department",
+      "branch": "Branch",
+      "legal_entity": "Legal entity",
+      "cost_centre": "Cost centre",
+      "manager": "Manager",
+      "designation": "Designation",
+      "grade": "Grade",
+      "employment_type": "Employment type",
+      "probation_end_date": "Probation ends on",
+      "contract_end_date": "Contract ends on"
+    },
+    "importColumns": {
+      "employee_code": "Employee code",
+      "branch": "Branch",
+      "department": "Department",
+      "designation": "Designation",
+      "grade": "Grade",
+      "cost_centre": "Cost centre",
+      "manager": "Manager",
+      "contact_name": "Emergency contact: name",
+      "contact_relation": "Emergency contact: relation",
+      "contact_phone": "Emergency contact: phone",
+      "first_name": "First name",
+      "last_name": "Last name",
+      "name_bn": "Name in Bangla",
+      "join_date": "Joining date",
+      "status": "Status",
+      "employment_type": "Employment type",
+      "contract_end_date": "Contract ends on",
+      "work_email": "Work email",
+      "personal_email": "Personal email",
+      "phone": "Phone",
+      "alternate_phone": "Other phone",
+      "date_of_birth": "Date of birth",
+      "gender": "Gender",
+      "marital_status": "Marital status",
+      "blood_group": "Blood group",
+      "festival_group": "Festival group",
+      "nid": "NID",
+      "tin": "TIN",
+      "passport_number": "Passport number",
+      "present_address_line": "Present address: house and road",
+      "present_address_area": "Present address: area",
+      "present_address_upazila": "Present address: upazila",
+      "present_address_district": "Present address: district",
+      "present_address_postcode": "Present address: postcode",
+      "permanent_address_line": "Permanent address: house and road",
+      "permanent_address_area": "Permanent address: area",
+      "permanent_address_upazila": "Permanent address: upazila",
+      "permanent_address_district": "Permanent address: district",
+      "permanent_address_postcode": "Permanent address: postcode"
     }
   },
   "validation": {
@@ -886,7 +1036,13 @@
     "days": "Enter whole days from 0 to 365, such as 30, 7, 0",
     "pattern": "Use '{seq}' or '{seq:04}' once, and no spaces",
     "pastDay": "Choose today or an earlier day",
-    "futureDay": "Choose a day after today"
+    "futureDay": "Choose a day after today",
+    "hours": "Enter whole hours from 1 to 720",
+    "endBeforeStart": "Choose a day from the first day on",
+    "amountRange": "The highest amount is below the lowest",
+    "somethingNew": "Choose something new",
+    "commentToReject": "Say why you reject it",
+    "months": "Enter whole months from 0 to 24"
   },
   "errors": {
     "UNKNOWN": "Something went wrong. Try again in a moment.",
@@ -914,6 +1070,7 @@
     "PASSWORD_REQUIRED": "Choose a password to finish.",
     "GOOGLE_SIGN_IN_DISABLED": "Google sign-in is not available.",
     "NOT_IMPLEMENTED": "This is not available yet.",
+    "NUMBER_REQUIRED": "This type of document needs a number. Replace the document instead.",
     "TENANT_NOT_FOUND": "Company not found.",
     "TENANT_SUSPENDED": "This company's account is suspended.",
     "TENANT_STATUS_UNCHANGED": "The company already has this status.",
@@ -957,10 +1114,31 @@
     "DOCUMENT_NOT_FOUND": "Document not found.",
     "DOCUMENT_REPLACED": "There is a newer version of this document.",
     "INVALID_DOCUMENT": "Use a PDF, JPEG, PNG, WebP or Word (.docx) file.",
-    "DOCUMENT_TOO_LARGE": "The file is too large."
+    "DOCUMENT_TOO_LARGE": "The file is too large.",
+    "NO_APPROVAL_WORKFLOW": "Nobody has set up who approves this. Ask your administrator.",
+    "NO_APPROVER": "Nobody else in the company can approve this. Ask your administrator.",
+    "APPROVAL_PENDING": "This is waiting for approval already.",
+    "APPROVAL_NOT_FOUND": "This request does not exist, or you may not see it.",
+    "APPROVAL_CLOSED": "This has been decided already.",
+    "DEFAULT_WORKFLOW": "The default workflow stays active and has no conditions.",
+    "DELEGATION_OVERLAP": "Somebody approves for this person on some of these days already.",
+    "LIFECYCLE_PENDING": "A change of this kind is waiting for this person already.",
+    "LIFECYCLE_CLOSED": "This change can no longer be cancelled.",
+    "INVALID_IMPORT_FILE": "We cannot read this file. Use the template, saved as .xlsx or .csv.",
+    "IMPORT_FILE_TOO_LARGE": "This file is too large.",
+    "IMPORT_TOO_MANY_ROWS": "This file has too many rows. Split it into smaller files.",
+    "IMPORT_COLUMNS": "The columns of this file do not match the template.",
+    "NOTHING_TO_IMPORT": "No row of this file can be imported.",
+    "IMPORT_CHECK_OLD": "The check is more than 30 minutes old. Check the file again.",
+    "IMPORT_CLOSED": "This file is being imported, or has been already.",
+    "IMPORT_FILE_GONE": "This file has been deleted. Upload it again.",
+    "IMPORT_FILE_CHANGED": "The file is not the one that was checked. Upload it again.",
+    "IMPORT_ROWS_CHANGED": "The company's data changed since the check. Check the file again."
   },
   "steps": {
-    "done": "done"
+    "done": "done",
+    "failed": "refused",
+    "skipped": "not needed"
   },
   "checklist": {
     "progress": "{done} of {total}",
@@ -971,7 +1149,9 @@
     "show": "Show",
     "hide": "Hide",
     "showOf": "Show {label}",
-    "hideOf": "Hide {label}"
+    "hideOf": "Hide {label}",
+    "clear": "Clear",
+    "clearOf": "Clear {label}"
   },
   "timeline": {
     "current": "Now",
@@ -989,6 +1169,13 @@
     "nobody": "Nobody"
   },
   "hrm": {
+    "clearNumber": {
+      "of": "Clear {label}",
+      "title": "Clear {label}?",
+      "description": "The saved number is removed and cannot be brought back. The audit log records who cleared it, not the number.",
+      "confirm": "Clear number",
+      "done": "{label} cleared"
+    },
     "none": "None",
     "choose": "Choose",
     "edit": "Edit",
@@ -1213,7 +1400,8 @@
       "notLinked": "No account",
       "archivedField": "{label} (archived)",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "changes": "Changes"
     },
     "fields": {
       "first_name": "First name",
@@ -1251,7 +1439,8 @@
       "relation": "Relation",
       "contactPhone": "Phone",
       "contactAddress": "Address",
-      "emergencyHint": "Somebody to call in an emergency. You can leave it empty."
+      "emergencyHint": "Somebody to call in an emergency. You can leave it empty.",
+      "probation_end_date": "Probation ends on"
     },
     "job": {
       "history": "Job history",
@@ -1276,7 +1465,14 @@
       "reasons": {
         "hire": "Joined",
         "correction": "Correction",
-        "change": "Change"
+        "change": "Change",
+        "confirmation": "Confirmation",
+        "probation_extension": "Probation extension",
+        "promotion": "Promotion",
+        "transfer": "Transfer",
+        "grade_change": "Grade change",
+        "employment_type_change": "Employment type change",
+        "contract_renewal": "Contract renewal"
       }
     },
     "documents": {
@@ -1365,7 +1561,338 @@
       "created": "{name} added",
       "updated": "{name} saved",
       "noFields": "No fields of your own yet",
-      "showArchived": "Show archived"
+      "showArchived": "Show archived",
+      "probation": "Probation",
+      "probationTitle": "Probation",
+      "probationHint": "Decides when a new employee's probation ends.",
+      "statutory": "Statutory value, unverified. It will come from the rule sets.",
+      "probation_months": "Months of probation",
+      "probation_extension_months": "Longest extension in months",
+      "remindersEnd": "Reminders before an end",
+      "confirmation_reminder_days": "Days before probation ends",
+      "contract_reminder_days": "Days before a contract ends"
+    },
+    "lifecycle": {
+      "tabs": {
+        "label": "Lifecycle",
+        "due": "Due soon",
+        "pending": "Pending approval",
+        "scheduled": "Scheduled",
+        "applied": "Applied"
+      },
+      "types": {
+        "confirmation": "Confirmation",
+        "probation_extension": "Probation extension",
+        "promotion": "Promotion",
+        "transfer": "Transfer",
+        "grade_change": "Grade change",
+        "employment_type_change": "Employment type change",
+        "contract_renewal": "Contract renewal"
+      },
+      "status": {
+        "draft": "Draft",
+        "pending_approval": "Pending approval",
+        "approved": "Scheduled",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled",
+        "applied": "Applied"
+      },
+      "actions": "Actions",
+      "now": "Now",
+      "then": "From {date}",
+      "thenOpen": "From the chosen day",
+      "effective_from": "From",
+      "reason": "Reason",
+      "note": "Note for the approvers",
+      "document": "Document",
+      "noDocument": "None",
+      "send": "Send for approval",
+      "sent": "Sent for approval",
+      "backDated": "This day has passed. Payroll of past periods may need a correction later.",
+      "backDatedShort": "Back-dated",
+      "columns": {
+        "employee": "Employee",
+        "type": "Type",
+        "change": "Change",
+        "effective_from": "From",
+        "kind": "Ends",
+        "due_on": "On",
+        "days_left": "Time left",
+        "department": "Department",
+        "requestedBy": "Requested by",
+        "applied_at": "Applied"
+      },
+      "kinds": {
+        "confirmation": "Probation",
+        "contract": "Contract"
+      },
+      "daysLeft": "{days, plural, =0 {Today} one {# day} other {# days}}",
+      "overdue": "{days, plural, one {# day late} other {# days late}}",
+      "start": {
+        "confirmation": "Start confirmation",
+        "contract": "Start renewal"
+      },
+      "requested": "Requested",
+      "search": "Search employees",
+      "empty": {
+        "due": "Nothing ends in the next 60 days",
+        "pending": "Nothing waits for approval",
+        "scheduled": "Nothing is scheduled",
+        "applied": "Nothing has been applied yet"
+      },
+      "noChanges": "No changes yet",
+      "noChangesHint": "Promotions, transfers and confirmations appear here.",
+      "cancel": "Cancel change",
+      "cancelTitle": "Cancel this change?",
+      "cancelHint": "It is not applied, and nobody can approve it any more.",
+      "cancelled": "Change cancelled",
+      "askedBy": "Asked for by {name}, {date}",
+      "problem": "This could not be applied: {reason}",
+      "view": "Show approval",
+      "notApplied": "Not applied"
+    },
+    "import": {
+      "open": "Import",
+      "steps": {
+        "label": "Import",
+        "download": "Download template",
+        "upload": "Upload",
+        "check": "Check",
+        "import": "Import"
+      },
+      "templateTitle": "1. Download the template",
+      "templateHint": "It has a column for each field, your own fields too, and a sheet with your branches, departments and designations.",
+      "template": "Download template",
+      "uploadTitle": "2. Upload the filled-in file",
+      "uploadHint": "We check every row first. Nothing is saved yet.",
+      "file": "File",
+      "types": "Excel or CSV",
+      "upload": "Upload and check",
+      "unknown": "Not in the template: {names}",
+      "repeated": "More than once: {names}",
+      "missing": "Missing: {names}",
+      "rows": "Rows",
+      "valid": "Valid",
+      "errors": "With errors",
+      "warnings": "With warnings",
+      "results": "Messages",
+      "columns": {
+        "row": "Row",
+        "employee_code": "Employee code",
+        "messages": "Messages"
+      },
+      "level": "Show",
+      "levels": {
+        "error": "Errors",
+        "warning": "Warnings"
+      },
+      "error": "Error",
+      "warning": "Warning",
+      "noMessages": "No messages",
+      "noMessagesHint": "Every row can be imported.",
+      "downloadErrors": "Download rows with errors",
+      "downloaded": "The file is in your downloads",
+      "checkAgain": "Check again",
+      "checked": "File checked",
+      "start": "Import valid rows",
+      "startTitle": "{count, plural, one {Import # employee?} other {Import # employees?}}",
+      "startHint": "Rows with errors are left out. If anything fails, nobody is added.",
+      "started": "Import started",
+      "oldCheck": "The check is too old. Check the file again to import it.",
+      "progress": "{done} of {total}",
+      "importing": "Importing",
+      "done": "{count, plural, one {# employee added} other {# employees added}}",
+      "failed": "The import failed and nobody was added. {reason}",
+      "toEmployees": "Show employees",
+      "another": "Import another file",
+      "history": "Past imports",
+      "historyEmpty": "No imports yet",
+      "historyColumns": {
+        "file": "File",
+        "status": "Status",
+        "rows": "Rows",
+        "by": "By",
+        "at": "Uploaded"
+      },
+      "status": {
+        "uploaded": "Uploaded",
+        "validated": "Checked",
+        "importing": "Importing",
+        "done": "Done",
+        "failed": "Failed"
+      },
+      "notAllowed": "You cannot import employees",
+      "notFound": "This import does not exist",
+      "fileGone": "The file has been deleted, so it can no longer be imported."
+    }
+  },
+  "approvals": {
+    "tabs": {
+      "label": "Approvals",
+      "waiting": "Waiting for me",
+      "requested": "Requested by me",
+      "delegations": "Delegations"
+    },
+    "search": "Search requests",
+    "columns": {
+      "summary": "Request",
+      "type": "Type",
+      "requestedBy": "Requested by",
+      "since": "Waiting since",
+      "requestedAt": "Requested",
+      "step": "Step",
+      "status": "Status"
+    },
+    "stepOf": "{step} of {total}",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn",
+      "cancelled": "Cancelled"
+    },
+    "escalated": "Passed on to you",
+    "onBehalf": "For {name}",
+    "emptyWaiting": "Nothing waits for you",
+    "emptyWaitingHint": "Requests that need your decision appear here.",
+    "emptyRequested": "You have not asked for anything",
+    "emptyRequestedHint": "Your requests and who decides them appear here.",
+    "requestedByOn": "Requested by {name}, {date}",
+    "facts": "What changes",
+    "factChange": "{before} → {after}",
+    "nothing": "none",
+    "steps": "Who decides",
+    "step": {
+      "line_manager": "Line manager",
+      "line_manager_level": "Line manager, level {level}",
+      "department_head": "Head of department",
+      "role": "Role",
+      "user": "Chosen person",
+      "any_one": "One of them decides",
+      "all": "All of them decide"
+    },
+    "decision": {
+      "open": "Not decided yet",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "skipped": "Not needed",
+      "expired": "Passed on"
+    },
+    "comment": "Comment",
+    "commentHint": "Needed when you reject.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "withdraw": "Withdraw request",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "withdrawn": "Request withdrawn",
+    "withdrawTitle": "Withdraw this request?",
+    "withdrawHint": "Nobody can approve it afterwards. You can ask again.",
+    "delegation": {
+      "add": "Let somebody approve",
+      "title": "Let somebody else approve",
+      "hint": "New requests in these days go to them too. What waits for you already stays with you.",
+      "user": "Instead of",
+      "delegate": "Approves instead",
+      "searchPeople": "Search people",
+      "starts_on": "First day",
+      "ends_on": "Last day",
+      "types": "Only for",
+      "allTypes": "Everything",
+      "reason": "Reason",
+      "added": "Delegation starts on {date}",
+      "end": "End",
+      "endTitle": "End this delegation?",
+      "endHint": "{name} keeps the requests they already have.",
+      "ended": "Delegation ended",
+      "active": "Active",
+      "planned": "Planned",
+      "status": "Status",
+      "empty": "No delegations",
+      "emptyHint": "Going away? Let a colleague approve for you meanwhile.",
+      "banner": "You approve for {name} until {date}.",
+      "list": "Delegations",
+      "userHint": "Leave it empty for yourself."
+    },
+    "settings": {
+      "subject": "What is approved",
+      "workflows": "Workflows",
+      "workflowsHint": "The first active workflow whose conditions fit is used. The highest priority is looked at first.",
+      "noSubjects": "Nothing needs approval yet",
+      "noSubjectsHint": "Modules of your plan add what can be approved.",
+      "add": "New workflow",
+      "edit": "Edit workflow",
+      "name": "Name",
+      "priority": "Priority",
+      "priorityHint": "The highest number is looked at first.",
+      "active": "Active",
+      "inactive": "Not active",
+      "activeHint": "A workflow that is not active is never picked.",
+      "default": "Default",
+      "defaultHint": "The default is used when no other fits. It stays active and has no conditions.",
+      "conditions": "Conditions",
+      "conditionsHint": "Leave a condition empty to match everything.",
+      "stepsColumn": "Steps",
+      "status": "Status",
+      "everything": "Everything",
+      "amountFrom": "Amount from",
+      "amountTo": "Amount to",
+      "from": "From {amount}",
+      "to": {
+        "role": "Role",
+        "user": "One person"
+      },
+      "departments": "Departments",
+      "branches": "Branches",
+      "entities": "Legal entities",
+      "countDepartments": "{count, plural, one {# department} other {# departments}}",
+      "countBranches": "{count, plural, one {# branch} other {# branches}}",
+      "countEntities": "{count, plural, one {# legal entity} other {# legal entities}}",
+      "steps": "Steps",
+      "step": "Step {number}",
+      "addStep": "Add step",
+      "moveUp": "Move step {number} up",
+      "moveDown": "Move step {number} down",
+      "removeStep": "Remove step {number}",
+      "approver": "Who approves",
+      "level": "Level",
+      "levels": {
+        "1": "Direct manager",
+        "2": "Manager of the manager",
+        "3": "One more level up"
+      },
+      "role": "Role",
+      "person": "Person",
+      "mode": "If there are several",
+      "after": "Pass on after hours",
+      "afterHint": "Empty uses the general setting.",
+      "passTo": "Pass on to",
+      "passToDefault": "HR manager or owner",
+      "kinds": {
+        "line_manager": "Line manager",
+        "department_head": "Head of department",
+        "role": "Role",
+        "user": "One person"
+      },
+      "modes": {
+        "any_one": "One of them decides",
+        "all": "All of them decide"
+      },
+      "saved": "{name} saved",
+      "test": "Test",
+      "testHint": "See which workflow and which people a request would get. Nothing is sent.",
+      "employee": "Employee",
+      "amount": "Amount in taka",
+      "run": "Test",
+      "picks": "Uses {name}",
+      "general": "Reminders",
+      "reminder": "Remind after hours",
+      "escalation": "Pass on after hours",
+      "hoursHint": "Calendar hours, also on holidays.",
+      "email": "Also send emails",
+      "emailHint": "To the approver for a new request, and to the requester for a decision.",
+      "savedSettings": "Approval settings saved",
+      "upTo": "Up to {amount}"
     }
   }
 }
